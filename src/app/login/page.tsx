@@ -252,11 +252,12 @@ function LoginFormContent() {
             </div>
           </div>
 
-          <div className="relative my-5 flex items-center justify-center">
-            <div className="h-px w-full bg-slate-200" />
-            <span className="bg-white px-3 text-[11px] font-medium text-slate-400">
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200" />
+            <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-slate-400">
               OR PREVIEW PRODUCT
             </span>
+            <div className="h-px flex-1 bg-slate-200" />
           </div>
 
           <button

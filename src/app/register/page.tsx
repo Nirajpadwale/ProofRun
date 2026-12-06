@@ -192,7 +192,7 @@ export default function CompanyRegisterPage() {
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-800">
                     1-Line Website Script Tag
@@ -210,7 +210,7 @@ export default function CompanyRegisterPage() {
                 </code>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-800">
                     REST API Quick Test
@@ -223,7 +223,7 @@ export default function CompanyRegisterPage() {
                     Copy
                   </button>
                 </div>
-                <pre className="mt-2 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2.5 text-[10px] leading-relaxed text-slate-700">
+                <pre className="mt-2 whitespace-pre-wrap break-all rounded-lg border border-slate-200 bg-white p-2.5 text-[10px] leading-relaxed text-slate-700">
                   {curlSnippet}
                 </pre>
               </div>
