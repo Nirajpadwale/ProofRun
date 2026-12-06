@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/components/layout/SessionProvider";
 import { useToast } from "@/components/layout/ToastProvider";
-import { LockGuardIcon, ProofRunLogoMark } from "@/components/ui/Icons";
+import { LockGuardIcon, ProofRunLogo } from "@/components/ui/Icons";
 
 export default function CompanyLoginPage() {
   const router = useRouter();
@@ -62,16 +62,16 @@ export default function CompanyLoginPage() {
   return (
     <div className="mx-auto max-w-md py-8">
       <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <ProofRunLogoMark className="h-7 w-7" />
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">
-              Company & Authority Sign In
-            </h1>
-            <p className="text-xs text-slate-500">
-              Sign in with your company credentials to review & approve held actions.
-            </p>
-          </div>
+        <div className="mb-4 border-b border-slate-100 pb-4">
+          <ProofRunLogo className="h-9 w-auto" />
+        </div>
+        <div>
+          <h1 className="text-lg font-bold text-slate-900">
+            Company & Authority Sign In
+          </h1>
+          <p className="text-xs text-slate-500">
+            Sign in with your company credentials to review & approve held actions.
+          </p>
         </div>
 
         <form onSubmit={handleLogin} className="mt-5 space-y-4">

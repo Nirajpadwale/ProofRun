@@ -11,7 +11,7 @@ import {
   NavGridIcon,
   NavInboxIcon,
   NavSlidersIcon,
-  ProofRunLogoMark,
+  ProofRunLogo,
   BriefcaseDealIcon,
   DatabaseSyncIcon,
   LockGuardIcon,
@@ -84,12 +84,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2 whitespace-nowrap"
+              className="flex shrink-0 items-center whitespace-nowrap"
+              aria-label="ProofRun Home"
             >
-              <ProofRunLogoMark className="h-7 w-7 shrink-0" />
-              <span className="text-[17px] font-bold tracking-tight text-slate-900">
-                Proof<span className="text-[#2563EB]">Run</span>
-              </span>
+              <ProofRunLogo className="h-8 w-auto sm:h-9" />
             </Link>
 
             <nav

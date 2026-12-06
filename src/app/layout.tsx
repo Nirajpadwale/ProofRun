@@ -6,9 +6,9 @@ import { ToastProvider } from "@/components/layout/ToastProvider";
 import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
-  title: "ProofRun — AI Verification & Approval Layer for Invoices",
+  title: "ProofRun — The Seatbelt for AI Work",
   description:
-    "Verify AI-extracted invoice claims against trusted business records and policy rules before payment.",
+    "Verify AI-proposed invoices, customer refunds, customer replies, and CRM updates against business records and policy rules before execution.",
 };
 
 export default async function RootLayout({

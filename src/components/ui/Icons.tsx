@@ -6,29 +6,21 @@ interface IconProps {
 
 export function ProofRunLogoMark({ className = "h-7 w-7" }: IconProps) {
   return (
-    <svg
-      viewBox="0 0 28 28"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect width="28" height="28" rx="7" fill="#2563EB" />
-      <path
-        d="M8.5 14.25L12.1 17.85L19.75 10.2"
-        stroke="#FFFFFF"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M7 7.5H21"
-        stroke="#93C5FD"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-    </svg>
+    <img
+      src="/logo-mark.png"
+      alt="ProofRun"
+      className={`${className} shrink-0 object-contain select-none`}
+    />
+  );
+}
+
+export function ProofRunLogo({ className = "h-9 w-auto" }: IconProps) {
+  return (
+    <img
+      src="/logo.png"
+      alt="ProofRun — The Seatbelt for AI Work"
+      className={`${className} shrink-0 object-contain select-none`}
+    />
   );
 }
 
