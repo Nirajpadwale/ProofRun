@@ -237,7 +237,9 @@ export default function ClientWebsiteSimulatorPage() {
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label htmlFor="sim-inv-number" className="font-semibold text-slate-700">Invoice Number</label>
+                  <label htmlFor="sim-inv-number" className="font-semibold text-slate-700">
+                    Invoice Number
+                  </label>
                   <input
                     id="sim-inv-number"
                     type="text"
@@ -247,7 +249,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="sim-inv-vendor" className="font-semibold text-slate-700">Vendor</label>
+                  <label htmlFor="sim-inv-vendor" className="font-semibold text-slate-700">
+                    Vendor
+                  </label>
                   <input
                     id="sim-inv-vendor"
                     type="text"
@@ -257,7 +261,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="sim-inv-po" className="font-semibold text-slate-700">PO Number</label>
+                  <label htmlFor="sim-inv-po" className="font-semibold text-slate-700">
+                    PO Number
+                  </label>
                   <input
                     id="sim-inv-po"
                     type="text"
@@ -267,7 +273,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="sim-inv-amount" className="font-semibold text-slate-700">Total Amount (₹)</label>
+                  <label htmlFor="sim-inv-amount" className="font-semibold text-slate-700">
+                    Total Amount (₹)
+                  </label>
                   <input
                     id="sim-inv-amount"
                     type="number"
@@ -297,7 +305,9 @@ export default function ClientWebsiteSimulatorPage() {
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 <SendPlaneIcon className="h-3.5 w-3.5" />
-                {submitting ? "Verifying via ProofRun API..." : "Upload Invoice on Client Site"}
+                {submitting
+                  ? "Verifying via ProofRun API..."
+                  : "Upload Invoice on Client Site"}
               </button>
             </div>
           )}
@@ -333,7 +343,9 @@ export default function ClientWebsiteSimulatorPage() {
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <label htmlFor="sim-ref-order" className="font-semibold text-slate-700">Order ID</label>
+                  <label htmlFor="sim-ref-order" className="font-semibold text-slate-700">
+                    Order ID
+                  </label>
                   <input
                     id="sim-ref-order"
                     type="text"
@@ -343,7 +355,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="sim-ref-message" className="font-semibold text-slate-700">Customer Refund Request</label>
+                  <label htmlFor="sim-ref-message" className="font-semibold text-slate-700">
+                    Customer Refund Request
+                  </label>
                   <textarea
                     id="sim-ref-message"
                     rows={3}
@@ -369,7 +383,9 @@ export default function ClientWebsiteSimulatorPage() {
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 <SendPlaneIcon className="h-3.5 w-3.5" />
-                {submitting ? "Verifying Refund via ProofRun API..." : "Submit Refund on Client Site"}
+                {submitting
+                  ? "Verifying Refund via ProofRun API..."
+                  : "Submit Refund on Client Site"}
               </button>
             </div>
           )}
@@ -378,7 +394,9 @@ export default function ClientWebsiteSimulatorPage() {
             <div className="mt-4 space-y-4">
               <div className="space-y-3 text-xs">
                 <div>
-                  <label htmlFor="sim-crm-deal" className="font-semibold text-slate-700">Deal ID</label>
+                  <label htmlFor="sim-crm-deal" className="font-semibold text-slate-700">
+                    Deal ID
+                  </label>
                   <input
                     id="sim-crm-deal"
                     type="text"
@@ -388,7 +406,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="sim-crm-notes" className="font-semibold text-slate-700">CRM Notes / Proposed Change</label>
+                  <label htmlFor="sim-crm-notes" className="font-semibold text-slate-700">
+                    CRM Notes / Proposed Change
+                  </label>
                   <textarea
                     id="sim-crm-notes"
                     rows={3}
@@ -414,7 +434,9 @@ export default function ClientWebsiteSimulatorPage() {
                 className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
               >
                 <SendPlaneIcon className="h-3.5 w-3.5" />
-                {submitting ? "Verifying CRM Update via ProofRun API..." : "Submit CRM Update on Client Site"}
+                {submitting
+                  ? "Verifying CRM Update via ProofRun API..."
+                  : "Submit CRM Update on Client Site"}
               </button>
             </div>
           )}
@@ -427,8 +449,8 @@ export default function ClientWebsiteSimulatorPage() {
           </h2>
           {!result ? (
             <p className="mt-6 text-center text-xs text-slate-500">
-              Submit any request on the left to observe ProofRun intercepting, verifying, billing,
-              and reverting the decision back to the client website.
+              Submit any request on the left to observe ProofRun intercepting, verifying,
+              billing, and reverting the decision back to the client website.
             </p>
           ) : (
             <div className="mt-4 space-y-4">
@@ -458,8 +480,8 @@ export default function ClientWebsiteSimulatorPage() {
                     Execution Held on Client Website ({result.status})
                   </p>
                   <p className="mt-1">
-                    Your company&apos;s authority must log into ProofRun, review the flagged checks, and
-                    approve or reject before it reverts back.
+                    Your company&apos;s authority must log into ProofRun, review the flagged
+                    checks, and approve or reject before it reverts back.
                   </p>
                 </div>
               )}

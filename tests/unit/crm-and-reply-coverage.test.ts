@@ -6,26 +6,40 @@ const { mockPrisma, mockCallLLM } = vi.hoisted(() => {
     findUnique: vi.fn(),
     findFirst: vi.fn(),
     findMany: vi.fn().mockResolvedValue([]),
-    create: vi.fn().mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
-      id: "new-1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      ...data,
-    })),
+    create: vi
+      .fn()
+      .mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "new-1",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...data,
+      })),
     createMany: vi.fn().mockResolvedValue({ count: 1 }),
     deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     updateMany: vi.fn().mockResolvedValue({ count: 1 }),
-    update: vi.fn().mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
-      id: "upd-1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      ...data,
-    })),
-    upsert: vi.fn().mockImplementation(async ({ create, update }: { create: Record<string, unknown>; update: Record<string, unknown> }) => ({
-      id: "ups-1",
-      ...create,
-      ...update,
-    })),
+    update: vi
+      .fn()
+      .mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "upd-1",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...data,
+      })),
+    upsert: vi
+      .fn()
+      .mockImplementation(
+        async ({
+          create,
+          update,
+        }: {
+          create: Record<string, unknown>;
+          update: Record<string, unknown>;
+        }) => ({
+          id: "ups-1",
+          ...create,
+          ...update,
+        })
+      ),
   });
 
   return {
@@ -332,7 +346,10 @@ describe("CRM Context, Applier, Reviewer Actions & Reply Drafter", () => {
         reviewerName: "Director",
         reviewerRole: "SALES_DIRECTOR",
         decision,
-        edits: decision === "EDIT_APPLY" ? { dealStage: "Negotiation", dealValue: 420000 } : undefined,
+        edits:
+          decision === "EDIT_APPLY"
+            ? { dealStage: "Negotiation", dealValue: 420000 }
+            : undefined,
         comment: "Approved by sales director",
       });
       expect(res.ok).toBe(true);
@@ -341,7 +358,8 @@ describe("CRM Context, Applier, Reviewer Actions & Reply Drafter", () => {
 
   it("extracts CRM update types (Won, Lost, Lead) and drafts replies with simulatedDraft", async () => {
     const wonProposal = await extractCrmUpdateProposal({
-      rawInputText: "Customer signed proposal! Mark DEAL-2001 Won for ₹5,00,000 by 2026-12-30.",
+      rawInputText:
+        "Customer signed proposal! Mark DEAL-2001 Won for ₹5,00,000 by 2026-12-30.",
       updateTypeHint: "Mark deal as won",
       context: {
         account: null,

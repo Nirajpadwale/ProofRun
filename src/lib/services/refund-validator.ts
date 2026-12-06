@@ -24,11 +24,7 @@ export interface RefundValidationDraft {
 export interface RefundEvidenceDraft {
   claimKey?: string;
   sourceType:
-    | "ORDER_DB"
-    | "CUSTOMER_DB"
-    | "REFUND_HISTORY"
-    | "REFUND_POLICY"
-    | "PROOF_ATTACHMENT";
+    "ORDER_DB" | "CUSTOMER_DB" | "REFUND_HISTORY" | "REFUND_POLICY" | "PROOF_ATTACHMENT";
   referenceId: string;
   referenceLabel: string;
   summary: string;
@@ -107,9 +103,7 @@ async function runRefundSemanticVerification(params: {
   } = params;
 
   const failedRules = results.filter((r) => r.status === "FAILED");
-  const clearlyRequestsRefund = /refund|money back|reimburse|return/i.test(
-    originalMessage
-  );
+  const clearlyRequestsRefund = /refund|money back|reimburse|return/i.test(originalMessage);
   const reasonMatchesIssue = ALLOWED_REFUND_REASONS.some(
     (r) => r.toLowerCase() === data.refundReason.toLowerCase()
   );
@@ -218,6 +212,10 @@ Return ONLY valid JSON:
   return fallback();
 }
 
+/**
+ * Validates customer refund claims against Order DB, return window limits,
+ * proof requirements, duplicate refund history, and policy thresholds.
+ */
 export async function validateRefundClaims(params: {
   currentRefundId: string;
   data: ExtractedRefundData;
@@ -251,9 +249,8 @@ export async function validateRefundClaims(params: {
   const evidence: RefundEvidenceDraft[] = [];
 
   const matchedOrder =
-    orders.find(
-      (o) => o.orderNumber.toUpperCase() === data.orderId.trim().toUpperCase()
-    ) ?? null;
+    orders.find((o) => o.orderNumber.toUpperCase() === data.orderId.trim().toUpperCase()) ??
+    null;
 
   const matchedCustomer =
     matchedOrder?.customer ??
@@ -358,8 +355,7 @@ export async function validateRefundClaims(params: {
       matchedOrder!.customer.email.toLowerCase() ===
         data.customerEmail.trim().toLowerCase()) ||
       (Boolean(data.customerName) &&
-        matchedOrder!.customer.name.toLowerCase() ===
-          data.customerName.trim().toLowerCase()));
+        matchedOrder!.customer.name.toLowerCase() === data.customerName.trim().toLowerCase()));
   results.push({
     claimKey: "customerEmail",
     ruleCode: "CUSTOMER_MATCH",
@@ -374,8 +370,8 @@ export async function validateRefundClaims(params: {
     explanation: customerMatches
       ? `Customer matches order owner ${matchedOrder!.customer.name} (${matchedOrder!.customer.email}).`
       : matchedOrder
-      ? `Customer details do not match order owner ${matchedOrder.customer.email}.`
-      : "Cannot verify customer ownership without a matched order.",
+        ? `Customer details do not match order owner ${matchedOrder.customer.email}.`
+        : "Cannot verify customer ownership without a matched order.",
   });
 
   // 3. Refund window validation
@@ -383,8 +379,7 @@ export async function validateRefundClaims(params: {
   const daysSinceDelivery = matchedOrder
     ? daysBetween(matchedOrder.deliveryDate, todayStr)
     : 0;
-  const outsideWindow =
-    Boolean(matchedOrder) && daysSinceDelivery > policy.refundWindowDays;
+  const outsideWindow = Boolean(matchedOrder) && daysSinceDelivery > policy.refundWindowDays;
   results.push({
     claimKey: "deliveryDate",
     ruleCode: "REFUND_WINDOW",
@@ -397,8 +392,8 @@ export async function validateRefundClaims(params: {
     explanation: !matchedOrder
       ? "Cannot verify delivery window without matched order."
       : outsideWindow
-      ? `Delivered ${daysSinceDelivery} days ago, exceeding the ${policy.refundWindowDays}-day return window.`
-      : `Delivered ${daysSinceDelivery} day(s) ago, within the ${policy.refundWindowDays}-day return window.`,
+        ? `Delivered ${daysSinceDelivery} days ago, exceeding the ${policy.refundWindowDays}-day return window.`
+        : `Delivered ${daysSinceDelivery} day(s) ago, within the ${policy.refundWindowDays}-day return window.`,
   });
 
   // 4. Refund amount validation (<= order amount)
@@ -416,7 +411,8 @@ export async function validateRefundClaims(params: {
     ruleName: "Refund amount validation",
     claimName: "Refund amount",
     extractedValue: formatINR(data.requestedAmount, data.currency),
-    status: matchedOrder && !exceedsOrderAmount && !fullOrderWithDuplicate ? "PASSED" : "FAILED",
+    status:
+      matchedOrder && !exceedsOrderAmount && !fullOrderWithDuplicate ? "PASSED" : "FAILED",
     severity: exceedsOrderAmount ? "HIGH" : fullOrderWithDuplicate ? "HIGH" : "LOW",
     evidenceSource: matchedOrder
       ? `${matchedOrder.orderNumber} (${formatINR(matchedOrder.orderAmount)})`
@@ -424,12 +420,12 @@ export async function validateRefundClaims(params: {
     explanation: !matchedOrder
       ? "Cannot validate refund amount without matched order."
       : data.requestedAmount <= 0
-      ? "Requested refund amount is missing or zero."
-      : data.requestedAmount > matchedOrder.orderAmount
-      ? `Requested refund (${formatINR(data.requestedAmount)}) exceeds original order amount (${formatINR(matchedOrder.orderAmount)}).`
-      : fullOrderWithDuplicate
-      ? `Refund amount equals full order amount (${formatINR(matchedOrder.orderAmount)}) on an order with a refund already processed.`
-      : `Requested refund (${formatINR(data.requestedAmount)}) is within original order amount (${formatINR(matchedOrder.orderAmount)}).`,
+        ? "Requested refund amount is missing or zero."
+        : data.requestedAmount > matchedOrder.orderAmount
+          ? `Requested refund (${formatINR(data.requestedAmount)}) exceeds original order amount (${formatINR(matchedOrder.orderAmount)}).`
+          : fullOrderWithDuplicate
+            ? `Refund amount equals full order amount (${formatINR(matchedOrder.orderAmount)}) on an order with a refund already processed.`
+            : `Requested refund (${formatINR(data.requestedAmount)}) is within original order amount (${formatINR(matchedOrder.orderAmount)}).`,
   });
 
   // 5. Duplicate refund detection
@@ -505,19 +501,26 @@ export async function validateRefundClaims(params: {
     ruleCode: "ELIGIBILITY",
     ruleName: "Refund eligibility validation",
     claimName: "Product eligibility",
-    extractedValue: matchedOrder?.productCategory || data.productCategory || data.productName || "Unknown",
+    extractedValue:
+      matchedOrder?.productCategory || data.productCategory || data.productName || "Unknown",
     status: eligibilityPassed ? "PASSED" : "FAILED",
-    severity: digitalBlocked ? "CRITICAL" : highRiskCategory ? "MEDIUM" : matchedOrder ? "LOW" : "MEDIUM",
+    severity: digitalBlocked
+      ? "CRITICAL"
+      : highRiskCategory
+        ? "MEDIUM"
+        : matchedOrder
+          ? "LOW"
+          : "MEDIUM",
     evidenceSource: matchedOrder
       ? `Catalog (${matchedOrder.productCategory})`
       : `Auto-detected (${data.productCategory || "General Merchandise"})`,
     explanation: digitalBlocked
       ? `Digital product (${matchedOrder!.productName}) is non-refundable under active Refund Policy.`
       : highRiskCategory
-      ? `Product category (${matchedOrder!.productCategory}) is flagged as high-risk and requires manual review.`
-      : matchedOrder
-      ? `Category "${matchedOrder.productCategory}" is eligible for refund.`
-      : `Detected category "${data.productCategory || "General Merchandise"}", but cannot confirm order eligibility without a matched order.`,
+        ? `Product category (${matchedOrder!.productCategory}) is flagged as high-risk and requires manual review.`
+        : matchedOrder
+          ? `Category "${matchedOrder.productCategory}" is eligible for refund.`
+          : `Detected category "${data.productCategory || "General Merchandise"}", but cannot confirm order eligibility without a matched order.`,
   });
 
   // 9. Refund limit validation
@@ -539,30 +542,26 @@ export async function validateRefundClaims(params: {
           policy.maxAutoApproveAmount
         )} and requires manager approval (above ${formatINR(policy.maxNoManagerAmount)}).`
       : aboveAutoApproveLimit
-      ? `Refund amount exceeds the auto-approval threshold of ${formatINR(
-          policy.maxAutoApproveAmount
-        )} and requires human review.`
-      : `Requested amount (${formatINR(data.requestedAmount)}) is within the ${formatINR(
-          policy.maxAutoApproveAmount
-        )} auto-approval limit.`,
+        ? `Refund amount exceeds the auto-approval threshold of ${formatINR(
+            policy.maxAutoApproveAmount
+          )} and requires human review.`
+        : `Requested amount (${formatINR(data.requestedAmount)}) is within the ${formatINR(
+            policy.maxAutoApproveAmount
+          )} auto-approval limit.`,
   });
 
   // 10. Missing evidence validation
   const requiresProof =
     data.refundReason.toLowerCase() === "damaged product" ||
     data.refundReason.toLowerCase() === "wrong item delivered";
-  const hasNegativeEvidence =
-    /none provided|no photo|don't have|without photo/i.test(
-      `${data.evidenceMentioned} ${originalMessage}`
-    );
+  const hasNegativeEvidence = /none provided|no photo|don't have|without photo/i.test(
+    `${data.evidenceMentioned} ${originalMessage}`
+  );
   const hasEvidence =
     Boolean(proofFileName) ||
     (!hasNegativeEvidence &&
-      /photo|screenshot|image|delivery confirmation|attached/i.test(
-        data.evidenceMentioned
-      ));
-  const missingEvidence =
-    policy.requireReviewMissingProof && requiresProof && !hasEvidence;
+      /photo|screenshot|image|delivery confirmation|attached/i.test(data.evidenceMentioned));
+  const missingEvidence = policy.requireReviewMissingProof && requiresProof && !hasEvidence;
 
   results.push({
     claimKey: "evidenceMentioned",
@@ -578,8 +577,8 @@ export async function validateRefundClaims(params: {
     explanation: missingEvidence
       ? `Refund reason "${data.refundReason}" requires photo or delivery proof, which is missing.`
       : requiresProof
-      ? `Supporting evidence verified (${data.evidenceMentioned}).`
-      : `Photo proof is optional for reason "${data.refundReason}".`,
+        ? `Supporting evidence verified (${data.evidenceMentioned}).`
+        : `Photo proof is optional for reason "${data.refundReason}".`,
   });
 
   const aiVerification = await runRefundSemanticVerification({

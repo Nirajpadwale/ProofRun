@@ -32,9 +32,6 @@ export async function GET(
     return NextResponse.json({ refundRequest, events });
   } catch (err) {
     console.error("GET /api/refunds/audit/[refundId] error:", err);
-    return NextResponse.json(
-      { error: "Failed to load refund audit trail" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load refund audit trail" }, { status: 500 });
   }
 }

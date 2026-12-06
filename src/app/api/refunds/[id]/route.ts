@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
 
@@ -63,9 +60,6 @@ export async function GET(
     });
   } catch (err) {
     console.error("GET /api/refunds/[id] error:", err);
-    return NextResponse.json(
-      { error: "Failed to load refund details" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load refund details" }, { status: 500 });
   }
 }

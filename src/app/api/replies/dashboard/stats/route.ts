@@ -90,8 +90,7 @@ export async function GET() {
           validations
             .filter(
               (v) =>
-                v.ruleCode === "SENSITIVE_DATA_CHECK" ||
-                v.ruleCode === "NO_RESTRICTED_ADVICE"
+                v.ruleCode === "SENSITIVE_DATA_CHECK" || v.ruleCode === "NO_RESTRICTED_ADVICE"
             )
             .map((v) => v.customerReplyId)
         );
@@ -157,9 +156,6 @@ export async function GET() {
     return NextResponse.json(payload);
   } catch (err) {
     console.error("GET /api/replies/dashboard/stats error:", err);
-    return NextResponse.json(
-      { error: "Failed to load Reply Guard stats" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load Reply Guard stats" }, { status: 500 });
   }
 }

@@ -126,7 +126,8 @@ describe("Customer Reply Validation & Risk Scoring", () => {
     const extracted = makeExtractedReply();
     const validation = await validateCustomerReply({
       extracted,
-      draftReply: "Hi Priya, your order ORD-2001 (AeroPods Pro) is SHIPPED with confirmed delivery by 2026-12-12.",
+      draftReply:
+        "Hi Priya, your order ORD-2001 (AeroPods Pro) is SHIPPED with confirmed delivery by 2026-12-12.",
       messageText: "When will ORD-2001 arrive?",
       ticketReference: "TKT-101",
       customerEmail: "priya@example.com",
@@ -154,7 +155,9 @@ describe("Customer Reply Validation & Risk Scoring", () => {
       policy: basePolicy,
     });
 
-    const deliveryCheck = validation.results.find((r) => r.ruleCode === "DELIVERY_DATE_VERIFICATION");
+    const deliveryCheck = validation.results.find(
+      (r) => r.ruleCode === "DELIVERY_DATE_VERIFICATION"
+    );
     expect(deliveryCheck?.status).toBe("FAILED");
 
     const routed = calculateReplyRiskAndRoute({ extracted, validation, policy: basePolicy });
@@ -190,7 +193,8 @@ describe("Customer Reply Validation & Risk Scoring", () => {
     });
     const validation = await validateCustomerReply({
       extracted,
-      draftReply: "Your shipment got mixed with Vikram Malhotra (vikram@other.example) on ORD-9999.",
+      draftReply:
+        "Your shipment got mixed with Vikram Malhotra (vikram@other.example) on ORD-9999.",
       messageText: "Where is my order ORD-2001?",
       ticketReference: "TKT-104",
       customerEmail: "priya@example.com",

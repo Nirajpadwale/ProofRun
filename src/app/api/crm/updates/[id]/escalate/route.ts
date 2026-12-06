@@ -3,10 +3,7 @@ import { getActiveUser } from "@/lib/auth";
 import { reviewerDecisionSchema } from "@/lib/schemas";
 import { executeCrmReviewerAction } from "@/lib/services/crm-reviewer-action";
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
     const user = await getActiveUser();
@@ -29,7 +26,8 @@ export async function POST(
       reviewerName: user.name,
       reviewerRole: user.role,
       decision: "ESCALATE",
-      comment: parsed.data.comment || "Escalated for Sales Manager or Sales Director approval.",
+      comment:
+        parsed.data.comment || "Escalated for Sales Manager or Sales Director approval.",
     });
 
     if (!res.ok) {
@@ -39,9 +37,6 @@ export async function POST(
     return NextResponse.json({ crmUpdate: res.crmUpdate });
   } catch (err) {
     console.error("POST /api/crm/updates/[id]/escalate error:", err);
-    return NextResponse.json(
-      { error: "Failed to escalate CRM update" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to escalate CRM update" }, { status: 500 });
   }
 }

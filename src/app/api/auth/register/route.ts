@@ -1,18 +1,11 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import {
-  AUTH_COOKIE_NAME,
-  hashPassword,
-  signAuthCookie,
-} from "@/lib/auth";
+import { AUTH_COOKIE_NAME, hashPassword, signAuthCookie } from "@/lib/auth";
 import { companyRegisterSchema } from "@/lib/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { rateLimitedResponse } from "@/lib/shared/api-response";
-import {
-  generateRawApiKey,
-  provisionTenantStarterData,
-} from "@/lib/services/saas-gateway";
+import { generateRawApiKey, provisionTenantStarterData } from "@/lib/services/saas-gateway";
 import { WorkflowType } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -49,8 +42,7 @@ export async function POST(request: Request) {
         currency: "INR",
         industry: parsed.data.industry.trim() || "Enterprise",
         websiteUrl: parsed.data.websiteUrl.trim(),
-        webhookUrl:
-          parsed.data.webhookUrl.trim() || "/api/v1/simulator/callback",
+        webhookUrl: parsed.data.webhookUrl.trim() || "/api/v1/simulator/callback",
         webhookSecret: `whsec_${crypto.randomBytes(12).toString("hex")}`,
         walletBalance: 1000,
         monthlySpend: 0,

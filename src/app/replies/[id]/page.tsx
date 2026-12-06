@@ -131,9 +131,7 @@ export default function ReplyDetailPage() {
         if (!active || !data.reply) return;
         setReply(data.reply);
         setFinalReplyText(
-          data.reply.finalReply ||
-            data.reply.suggestedSaferReply ||
-            data.reply.draftReply
+          data.reply.finalReply || data.reply.suggestedSaferReply || data.reply.draftReply
         );
       })
       .finally(() => {
@@ -145,20 +143,12 @@ export default function ReplyDetailPage() {
   }, [replyId]);
 
   const handleAction = async (
-    endpoint:
-      | "approve-send"
-      | "edit-send"
-      | "reject"
-      | "request-revision"
-      | "escalate"
+    endpoint: "approve-send" | "edit-send" | "reject" | "request-revision" | "escalate"
   ) => {
     if (!reply) return;
     setSubmitting(true);
     try {
-      const body =
-        endpoint === "edit-send"
-          ? { finalReplyText, comment }
-          : { comment };
+      const body = endpoint === "edit-send" ? { finalReplyText, comment } : { comment };
 
       const res = await fetch(`/api/replies/${reply.id}/${endpoint}`, {
         method: "POST",
@@ -172,9 +162,7 @@ export default function ReplyDetailPage() {
 
       setReply(data.reply);
       setFinalReplyText(
-        data.reply.finalReply ||
-          data.reply.suggestedSaferReply ||
-          data.reply.draftReply
+        data.reply.finalReply || data.reply.suggestedSaferReply || data.reply.draftReply
       );
       setComment("");
       addToast({
@@ -187,8 +175,8 @@ export default function ReplyDetailPage() {
           data.reply.status === "SENT"
             ? "success"
             : data.reply.status === "REJECTED"
-            ? "error"
-            : "warning",
+              ? "error"
+              : "warning",
       });
     } catch (err) {
       addToast({
@@ -269,8 +257,8 @@ export default function ReplyDetailPage() {
               {reply.order?.orderNumber
                 ? ` · ${reply.order.orderNumber}`
                 : reply.customerMessage.orderNumberRaw
-                ? ` · ${reply.customerMessage.orderNumberRaw}`
-                : ""}
+                  ? ` · ${reply.customerMessage.orderNumberRaw}`
+                  : ""}
             </h1>
             <p className="mt-1 text-sm text-slate-600">{reply.aiExplanation}</p>
           </div>
@@ -289,9 +277,7 @@ export default function ReplyDetailPage() {
         {isSent && (
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-green-200 bg-green-50/70 px-4 py-3 text-xs text-[#15803D]">
             <SendPlaneIcon className="h-4 w-4 shrink-0" />
-            <span className="font-semibold">
-              Delivered via Outbox ({reply.outboxChannel})
-            </span>
+            <span className="font-semibold">Delivered via Outbox ({reply.outboxChannel})</span>
             {reply.sentAt && (
               <span className="text-green-700">
                 · Sent at {new Date(reply.sentAt).toLocaleString()}
@@ -323,7 +309,10 @@ export default function ReplyDetailPage() {
             </p>
             {reply.customerMessage.attachmentFileName && (
               <p className="mt-2 text-xs text-slate-500">
-                Attachment: <span className="font-semibold text-slate-700">{reply.customerMessage.attachmentFileName}</span>
+                Attachment:{" "}
+                <span className="font-semibold text-slate-700">
+                  {reply.customerMessage.attachmentFileName}
+                </span>
               </p>
             )}
           </section>
@@ -331,9 +320,7 @@ export default function ReplyDetailPage() {
           {/* AI Draft vs Flagged Issues */}
           <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
-                Original AI Draft Reply
-              </h2>
+              <h2 className="text-sm font-bold text-slate-900">Original AI Draft Reply</h2>
               <span className="text-xs text-slate-500">Tone: {reply.tone}</span>
             </div>
             <div
@@ -375,9 +362,7 @@ export default function ReplyDetailPage() {
                     Use Suggested Safer Reply
                   </button>
                 </div>
-                <p className="mt-2 text-sm text-slate-800">
-                  {reply.suggestedSaferReply}
-                </p>
+                <p className="mt-2 text-sm text-slate-800">{reply.suggestedSaferReply}</p>
               </div>
             )}
           </section>
@@ -430,8 +415,8 @@ export default function ReplyDetailPage() {
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2.5 text-xs text-[#6D28D9]">
                 <LockGuardIcon className="h-4 w-4 shrink-0" />
                 <span>
-                  Compliance Officer role has read-only access to reply audit trails and
-                  policy settings. Switch role to Support Lead or Admin to send or edit.
+                  Compliance Officer role has read-only access to reply audit trails and policy
+                  settings. Switch role to Support Lead or Admin to send or edit.
                 </span>
               </div>
             ) : (
@@ -560,9 +545,7 @@ export default function ReplyDetailPage() {
                 </div>
                 <div className="rounded-lg bg-slate-50 p-2.5">
                   <dt className="text-slate-500">Order Status</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">
-                    {reply.order.status}
-                  </dd>
+                  <dd className="mt-0.5 font-semibold text-slate-900">{reply.order.status}</dd>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-2.5">
                   <dt className="text-slate-500">Confirmed Delivery ETA</dt>
@@ -628,9 +611,7 @@ export default function ReplyDetailPage() {
                     {Math.round(claim.confidence * 100)}% conf.
                   </span>
                 </div>
-                <p className="mt-0.5 font-medium text-slate-900">
-                  {claim.extractedValue}
-                </p>
+                <p className="mt-0.5 font-medium text-slate-900">{claim.extractedValue}</p>
               </div>
             ))}
           </div>

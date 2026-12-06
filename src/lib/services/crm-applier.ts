@@ -24,11 +24,16 @@ export async function applyCrmMutation(params: {
 }> {
   const { organizationId, extracted, context, overrides } = params;
 
-  const finalStage = (overrides?.dealStage || extracted.dealStage || context.deal?.stage || "Qualified").trim();
+  const finalStage = (
+    overrides?.dealStage ||
+    extracted.dealStage ||
+    context.deal?.stage ||
+    "Qualified"
+  ).trim();
   const finalValue =
     overrides?.dealValue !== undefined
       ? overrides.dealValue
-      : extracted.dealValue ?? context.deal?.dealValue ?? 0;
+      : (extracted.dealValue ?? context.deal?.dealValue ?? 0);
   const finalCloseDate =
     overrides?.expectedCloseDate ||
     extracted.expectedCloseDate ||
@@ -72,7 +77,8 @@ export async function applyCrmMutation(params: {
   if (
     !contactId &&
     accountId &&
-    (extracted.updateType === "Create new contact" || extracted.updateType === "Create new lead") &&
+    (extracted.updateType === "Create new contact" ||
+      extracted.updateType === "Create new lead") &&
     extracted.contactName &&
     extracted.contactName !== "Not specified"
   ) {
@@ -94,8 +100,7 @@ export async function applyCrmMutation(params: {
   }
 
   if (dealId) {
-    const nextStatus =
-      finalStage === "Won" ? "WON" : finalStage === "Lost" ? "LOST" : "OPEN";
+    const nextStatus = finalStage === "Won" ? "WON" : finalStage === "Lost" ? "LOST" : "OPEN";
 
     const updatedDeal = await prisma.crmDeal.update({
       where: { id: dealId },
@@ -133,7 +138,10 @@ export async function applyCrmMutation(params: {
     };
   }
 
-  if (accountId && (extracted.updateType === "Create new deal" || extracted.updateType === "Create new lead")) {
+  if (
+    accountId &&
+    (extracted.updateType === "Create new deal" || extracted.updateType === "Create new lead")
+  ) {
     const createdDeal = await prisma.crmDeal.create({
       data: {
         organizationId,
@@ -141,7 +149,10 @@ export async function applyCrmMutation(params: {
         primaryContactId: contactId,
         ownerEmployeeId: resolvedOwnerId,
         dealCode: extracted.dealCode || `DEAL-${Math.floor(3000 + Math.random() * 6999)}`,
-        dealName: extracted.dealName !== "Unlinked Deal" ? extracted.dealName : `${extracted.accountName} Opportunity`,
+        dealName:
+          extracted.dealName !== "Unlinked Deal"
+            ? extracted.dealName
+            : `${extracted.accountName} Opportunity`,
         productService: extracted.productOrService || "ProofRun Enterprise",
         dealValue: finalValue > 0 ? finalValue : 250000,
         stage: finalStage || "Qualified",

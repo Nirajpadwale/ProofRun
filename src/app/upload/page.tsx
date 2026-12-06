@@ -78,9 +78,24 @@ export default function UploadPage() {
     setUploadProgress(15);
 
     const stepTimers: ReturnType<typeof setTimeout>[] = [];
-    stepTimers.push(setTimeout(() => { setActiveStep(1); setUploadProgress(40); }, 350));
-    stepTimers.push(setTimeout(() => { setActiveStep(2); setUploadProgress(65); }, 750));
-    stepTimers.push(setTimeout(() => { setActiveStep(3); setUploadProgress(85); }, 1150));
+    stepTimers.push(
+      setTimeout(() => {
+        setActiveStep(1);
+        setUploadProgress(40);
+      }, 350)
+    );
+    stepTimers.push(
+      setTimeout(() => {
+        setActiveStep(2);
+        setUploadProgress(65);
+      }, 750)
+    );
+    stepTimers.push(
+      setTimeout(() => {
+        setActiveStep(3);
+        setUploadProgress(85);
+      }, 1150)
+    );
 
     try {
       const formData = new FormData();
@@ -109,8 +124,8 @@ export default function UploadPage() {
           data.invoice.status === "AUTO_APPROVED"
             ? "success"
             : data.invoice.status === "BLOCKED"
-            ? "error"
-            : "warning",
+              ? "error"
+              : "warning",
       });
 
       setTimeout(() => {
@@ -152,8 +167,8 @@ export default function UploadPage() {
           Upload & Verify Invoice
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Upload a PDF or image invoice to run AI extraction, claim generation,
-          deterministic policy checks, and risk routing.
+          Upload a PDF or image invoice to run AI extraction, claim generation, deterministic
+          policy checks, and risk routing.
         </p>
       </div>
 
@@ -215,7 +230,8 @@ export default function UploadPage() {
               Drag and drop your invoice PDF or image
             </span>
             <span className="mt-1 block max-w-sm text-xs leading-relaxed text-slate-600">
-              Supports PDF, PNG, JPG, or WEBP up to 10 MB. Runs with OpenAI/Gemini when configured or automatically via built-in extraction.
+              Supports PDF, PNG, JPG, or WEBP up to 10 MB. Runs with OpenAI/Gemini when
+              configured or automatically via built-in extraction.
             </span>
 
             <span className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700">
@@ -225,7 +241,8 @@ export default function UploadPage() {
 
             {selectedFile && (
               <span className="mt-3 block text-xs font-medium tabular-nums text-slate-600">
-                Selected: {selectedFile.name} ({Math.max(1, Math.round(selectedFile.size / 1024))} KB)
+                Selected: {selectedFile.name} (
+                {Math.max(1, Math.round(selectedFile.size / 1024))} KB)
               </span>
             )}
           </button>
@@ -249,8 +266,8 @@ export default function UploadPage() {
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            Every uploaded PDF or image invoice runs through deterministic validation against your
-            vendor master, purchase orders, and payment policies.
+            Every uploaded PDF or image invoice runs through deterministic validation against
+            your vendor master, purchase orders, and payment policies.
           </p>
 
           <div className="mt-4 space-y-2.5">
@@ -302,7 +319,8 @@ export default function UploadPage() {
                   Verification Complete · {result.invoice.invoiceNumber}
                 </h2>
                 <p className="text-xs text-slate-600">
-                  Extractor: {result.extractorMode} · Redirecting to detailed verification view...
+                  Extractor: {result.extractorMode} · Redirecting to detailed verification
+                  view...
                 </p>
               </div>
             </div>
@@ -328,11 +346,15 @@ export default function UploadPage() {
               <dl className="mt-2 grid grid-cols-2 gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 text-xs">
                 <div>
                   <dt className="text-slate-500">Vendor</dt>
-                  <dd className="mt-0.5 font-semibold text-slate-900">{result.extracted.vendorName}</dd>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    {result.extracted.vendorName}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">Invoice #</dt>
-                  <dd className="mt-0.5 font-semibold tabular-nums text-slate-900">{result.extracted.invoiceNumber}</dd>
+                  <dd className="mt-0.5 font-semibold tabular-nums text-slate-900">
+                    {result.extracted.invoiceNumber}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">Amount</dt>
@@ -342,15 +364,21 @@ export default function UploadPage() {
                 </div>
                 <div>
                   <dt className="text-slate-500">PO Number</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-slate-900">{result.extracted.poNumber || "—"}</dd>
+                  <dd className="mt-0.5 font-mono font-semibold text-slate-900">
+                    {result.extracted.poNumber || "—"}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">GSTIN</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-slate-900">{result.extracted.vendorGstNumber || "—"}</dd>
+                  <dd className="mt-0.5 font-mono font-semibold text-slate-900">
+                    {result.extracted.vendorGstNumber || "—"}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">Bank Account</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-slate-900">{result.extracted.bankAccountNumber || "—"}</dd>
+                  <dd className="mt-0.5 font-mono font-semibold text-slate-900">
+                    {result.extracted.bankAccountNumber || "—"}
+                  </dd>
                 </div>
               </dl>
             </div>

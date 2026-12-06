@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { DynamicOutcomeChart as OutcomeChart, OutcomeDatum } from "@/components/dashboard/DynamicOutcomeChart";
+import {
+  DynamicOutcomeChart as OutcomeChart,
+  OutcomeDatum,
+} from "@/components/dashboard/DynamicOutcomeChart";
 import {
   AlertTriangleOutlineIcon,
   ArrowRightThinIcon,
@@ -227,10 +230,7 @@ export default function DashboardPage() {
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
-            <h2
-              id="problem-solution-heading"
-              className="text-sm font-bold text-slate-900"
-            >
+            <h2 id="problem-solution-heading" className="text-sm font-bold text-slate-900">
               Problem and Solution: Safe AI Workflow Automation
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -243,19 +243,22 @@ export default function DashboardPage() {
             <div className="rounded-xl border border-slate-200/80 bg-[#FAFBFF] p-3">
               <p className="text-xs font-bold text-[#1D4ED8]">Intelligent Systems</p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
-                Extracts claims and cross-checks POs, order ledgers, KB policies, and CRM history before execution.
+                Extracts claims and cross-checks POs, order ledgers, KB policies, and CRM
+                history before execution.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-[#FAFBFF] p-3">
               <p className="text-xs font-bold text-[#15803D]">Workflow Optimization</p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
-                Low-risk work auto-approves instantly; risky items escalate with evidence for human review.
+                Low-risk work auto-approves instantly; risky items escalate with evidence for
+                human review.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-[#FAFBFF] p-3">
               <p className="text-xs font-bold text-slate-900">Team Productivity</p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
-                Eliminates manual cross-checking across finance, support, and RevOps with immutable audit trails.
+                Eliminates manual cross-checking across finance, support, and RevOps with
+                immutable audit trails.
               </p>
             </div>
           </div>
@@ -273,12 +276,17 @@ export default function DashboardPage() {
             <Card key={card.label} className="flex flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${card.dotColor}`} aria-hidden="true" />
+                  <span
+                    className={`h-2 w-2 rounded-full ${card.dotColor}`}
+                    aria-hidden="true"
+                  />
                   <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                     {card.label}
                   </p>
                 </div>
-                <div className={`flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/80 ${card.iconColor}`}>
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/80 ${card.iconColor}`}
+                >
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
@@ -350,7 +358,10 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1" style={{ maxHeight: "300px" }}>
+            <div
+              className="flex-1 space-y-2.5 overflow-y-auto pr-1"
+              style={{ maxHeight: "300px" }}
+            >
               {recentActivity.map((ev) => (
                 <Link
                   key={ev.id}

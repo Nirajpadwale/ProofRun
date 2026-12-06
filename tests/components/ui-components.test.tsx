@@ -1,7 +1,10 @@
 import React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { RiskBadge, StatusBadge, ValidationBadge } from "@/components/ui/Badge";
+import { PaginationControls } from "@/components/ui/PaginationControls";
+import { PipelineStepper } from "@/components/upload/PipelineStepper";
 import ReviewsPage from "@/app/reviews/page";
 
 describe("UI Components", () => {
@@ -92,5 +95,27 @@ describe("UI Components", () => {
     expect(screen.getByText("Critical")).toBeInTheDocument();
     expect(screen.getByText("(95)")).toBeInTheDocument();
     expect(screen.getByText("2 failed")).toBeInTheDocument();
+  });
+
+  it("renders PaginationControls and fires Previous/Next page callbacks", async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    render(
+      <PaginationControls
+        pagination={{ page: 2, limit: 25, total: 60, totalPages: 3 }}
+        onPageChange={onPageChange}
+        itemLabel="invoices"
+      />
+    );
+    expect(screen.getByText(/Page 2 of 3/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Previous page/i }));
+    expect(onPageChange).toHaveBeenCalledWith(1);
+    await user.click(screen.getByRole("button", { name: /Next page/i }));
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it("renders PipelineStepper with accessible aria-live step progress", () => {
+    render(<PipelineStepper activeIndex={2} completed={false} />);
+    expect(screen.getByText(/Verification step 3 of 5: Validate/i)).toBeInTheDocument();
   });
 });

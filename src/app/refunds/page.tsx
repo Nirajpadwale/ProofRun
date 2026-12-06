@@ -5,7 +5,10 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { DynamicOutcomeChart as OutcomeChart, OutcomeDatum } from "@/components/dashboard/DynamicOutcomeChart";
+import {
+  DynamicOutcomeChart as OutcomeChart,
+  OutcomeDatum,
+} from "@/components/dashboard/DynamicOutcomeChart";
 import { RefundSubNav } from "@/components/refunds/RefundSubNav";
 import {
   AlertTriangleOutlineIcon,
@@ -220,12 +223,17 @@ export default function RefundDashboardPage() {
             <Card key={card.label} className="flex flex-col justify-between p-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className={`h-2 w-2 rounded-full ${card.dotColor}`} aria-hidden="true" />
+                  <span
+                    className={`h-2 w-2 rounded-full ${card.dotColor}`}
+                    aria-hidden="true"
+                  />
                   <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                     {card.label}
                   </p>
                 </div>
-                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/80 ${card.iconColor}`}>
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50/80 ${card.iconColor}`}
+                >
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
@@ -282,9 +290,7 @@ export default function RefundDashboardPage() {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <VerifyPulseIcon className="h-4 w-4 text-[#2563EB]" />
-                <h2 className="text-base font-bold text-slate-900">
-                  Recent Refund Activity
-                </h2>
+                <h2 className="text-base font-bold text-slate-900">Recent Refund Activity</h2>
               </div>
               <Link
                 href="/refunds/reviews"
@@ -295,7 +301,10 @@ export default function RefundDashboardPage() {
               </Link>
             </div>
 
-            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1" style={{ maxHeight: "300px" }}>
+            <div
+              className="flex-1 space-y-2.5 overflow-y-auto pr-1"
+              style={{ maxHeight: "300px" }}
+            >
               {recentActivity.map((ev) => (
                 <Link
                   key={ev.id}

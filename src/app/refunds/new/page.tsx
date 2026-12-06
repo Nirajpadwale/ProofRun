@@ -64,11 +64,14 @@ interface RefundPipelineResponse {
 
 function detectCategoryClient(text: string, fileName = ""): string {
   const lower = `${text} ${fileName}`.toLowerCase();
-  if (/(t-shirt|tshirt|shirt|jeans|jacket|hoodie|apparel|dress|kurta|trouser|cloth)/.test(lower)) {
+  if (
+    /(t-shirt|tshirt|shirt|jeans|jacket|hoodie|apparel|dress|kurta|trouser|cloth)/.test(lower)
+  ) {
     return "Apparel";
   }
   if (/(shoe|sneaker|boot|sandal|footwear)/.test(lower)) return "Footwear";
-  if (/(earbud|headphone|speaker|mic|microphone|audio)/.test(lower)) return "Audio Electronics";
+  if (/(earbud|headphone|speaker|mic|microphone|audio)/.test(lower))
+    return "Audio Electronics";
   if (/(smartwatch|watch|wearable)/.test(lower)) return "Wearables";
   if (/(keyboard|mouse|dock|hub|monitor|laptop|charger|adapter)/.test(lower)) {
     return "Peripherals & Electronics";
@@ -114,7 +117,8 @@ export default function NewRefundRequestPage() {
   }, [orderIdOverride, orders]);
 
   const autoProductCategory = useMemo(() => {
-    if (matchedOrder) return `${matchedOrder.productCategory} (from ${matchedOrder.orderNumber})`;
+    if (matchedOrder)
+      return `${matchedOrder.productCategory} (from ${matchedOrder.orderNumber})`;
     return detectCategoryClient(customerMessage, proofFile?.name || "");
   }, [matchedOrder, customerMessage, proofFile]);
 
@@ -185,8 +189,8 @@ export default function NewRefundRequestPage() {
           data.refundRequest.status === "AUTO_APPROVED"
             ? "success"
             : data.refundRequest.status === "BLOCKED"
-            ? "error"
-            : "warning",
+              ? "error"
+              : "warning",
       });
 
       setTimeout(() => {
@@ -222,7 +226,8 @@ export default function NewRefundRequestPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-600">
           Paste a customer support message, optionally enter customer/order details or upload
-          proof/receipt documents, and let ProofRun automatically detect product category and validate policy.
+          proof/receipt documents, and let ProofRun automatically detect product category and
+          validate policy.
         </p>
       </div>
 
@@ -420,7 +425,9 @@ export default function NewRefundRequestPage() {
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 disabled:opacity-60"
               >
                 <VerifyPulseIcon className="h-4 w-4" />
-                <span>{processing ? "Analyzing Refund Request..." : "Analyze Refund Request"}</span>
+                <span>
+                  {processing ? "Analyzing Refund Request..." : "Analyze Refund Request"}
+                </span>
               </button>
             </div>
           </form>
@@ -435,8 +442,8 @@ export default function NewRefundRequestPage() {
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            Every refund claim is checked against order history, eligibility policy, and fraud signals
-            before payout approval.
+            Every refund claim is checked against order history, eligibility policy, and fraud
+            signals before payout approval.
           </p>
 
           <div className="mt-4 space-y-2.5">
@@ -488,7 +495,8 @@ export default function NewRefundRequestPage() {
                   Analysis Complete · {result.refundRequest.orderNumberRaw}
                 </h2>
                 <p className="text-xs text-slate-600">
-                  Extractor: {result.extractorMode} · Redirecting to Refund Verification Detail...
+                  Extractor: {result.extractorMode} · Redirecting to Refund Verification
+                  Detail...
                 </p>
               </div>
             </div>
@@ -510,15 +518,21 @@ export default function NewRefundRequestPage() {
             <dl className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 text-xs">
               <div>
                 <dt className="text-slate-500">Customer</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{result.extracted.customerName}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {result.extracted.customerName}
+                </dd>
               </div>
               <div>
                 <dt className="text-slate-500">Order ID</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-slate-900">{result.extracted.orderId || "—"}</dd>
+                <dd className="mt-0.5 font-mono font-semibold text-slate-900">
+                  {result.extracted.orderId || "—"}
+                </dd>
               </div>
               <div>
                 <dt className="text-slate-500">Product Category</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{result.extracted.productCategory}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {result.extracted.productCategory}
+                </dd>
               </div>
               <div>
                 <dt className="text-slate-500">Refund Amount</dt>

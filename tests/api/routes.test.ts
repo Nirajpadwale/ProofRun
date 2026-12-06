@@ -149,10 +149,34 @@ describe("API Route Tests", () => {
       const now = new Date();
       const earlier = new Date(now.getTime() - 10 * 60000);
       mockPrisma.invoice.findMany.mockResolvedValueOnce([
-        { id: "1", status: "AUTO_APPROVED", totalAmount: 20000, uploadedAt: earlier, reviewedAt: null },
-        { id: "2", status: "NEEDS_REVIEW", totalAmount: 48000, uploadedAt: earlier, reviewedAt: null },
-        { id: "3", status: "BLOCKED", totalAmount: 95000, uploadedAt: earlier, reviewedAt: now },
-        { id: "4", status: "APPROVED", totalAmount: 15000, uploadedAt: earlier, reviewedAt: now },
+        {
+          id: "1",
+          status: "AUTO_APPROVED",
+          totalAmount: 20000,
+          uploadedAt: earlier,
+          reviewedAt: null,
+        },
+        {
+          id: "2",
+          status: "NEEDS_REVIEW",
+          totalAmount: 48000,
+          uploadedAt: earlier,
+          reviewedAt: null,
+        },
+        {
+          id: "3",
+          status: "BLOCKED",
+          totalAmount: 95000,
+          uploadedAt: earlier,
+          reviewedAt: now,
+        },
+        {
+          id: "4",
+          status: "APPROVED",
+          totalAmount: 15000,
+          uploadedAt: earlier,
+          reviewedAt: now,
+        },
       ]);
       mockPrisma.auditEvent.findMany.mockResolvedValueOnce([
         {

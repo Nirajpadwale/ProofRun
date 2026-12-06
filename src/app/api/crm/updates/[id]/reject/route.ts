@@ -3,10 +3,7 @@ import { getActiveUser } from "@/lib/auth";
 import { reviewerDecisionSchema } from "@/lib/schemas";
 import { executeCrmReviewerAction } from "@/lib/services/crm-reviewer-action";
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
     const user = await getActiveUser();
@@ -39,9 +36,6 @@ export async function POST(
     return NextResponse.json({ crmUpdate: res.crmUpdate });
   } catch (err) {
     console.error("POST /api/crm/updates/[id]/reject error:", err);
-    return NextResponse.json(
-      { error: "Failed to reject CRM update" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to reject CRM update" }, { status: 500 });
   }
 }

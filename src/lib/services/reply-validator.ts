@@ -53,7 +53,15 @@ export async function validateCustomerReply(params: {
   context: ReplyContextBundle;
   policy: ReplyPolicy;
 }): Promise<ReplyValidationSummary> {
-  const { extracted, draftReply, messageText, ticketReference, customerEmail, context, policy } = params;
+  const {
+    extracted,
+    draftReply,
+    messageText,
+    ticketReference,
+    customerEmail,
+    context,
+    policy,
+  } = params;
   const order = context.order;
   const customer = context.customer;
   const product = context.product;
@@ -144,9 +152,17 @@ export async function validateCustomerReply(params: {
   let orderStatusWrong = false;
   if (order) {
     const lowerDraft = draftReply.toLowerCase();
-    if (order.status === "PROCESSING" && /\b(has been delivered|was delivered|already shipped|out for delivery)\b/i.test(lowerDraft)) {
+    if (
+      order.status === "PROCESSING" &&
+      /\b(has been delivered|was delivered|already shipped|out for delivery)\b/i.test(
+        lowerDraft
+      )
+    ) {
       orderStatusWrong = true;
-    } else if (order.status === "SHIPPED" && /\b(was delivered on|has been delivered)\b/i.test(lowerDraft)) {
+    } else if (
+      order.status === "SHIPPED" &&
+      /\b(was delivered on|has been delivered)\b/i.test(lowerDraft)
+    ) {
       orderStatusWrong = true;
     }
     results.push({
@@ -223,9 +239,7 @@ export async function validateCustomerReply(params: {
       extractedValue: "None",
       status: "PASSED",
       severity: "LOW",
-      evidenceSource: order
-        ? `Order DB (${order.orderNumber})`
-        : "Reply Policy",
+      evidenceSource: order ? `Order DB (${order.orderNumber})` : "Reply Policy",
       explanation: "No unverified delivery date promised.",
     });
   }
@@ -239,7 +253,8 @@ export async function validateCustomerReply(params: {
       (r) => r.status === "APPROVED" || r.status === "AUTO_APPROVED"
     );
     const pendingRefund = order?.refundRequests?.find(
-      (r) => r.status === "NEEDS_REVIEW" || r.status === "ESCALATED" || r.status === "PROCESSING"
+      (r) =>
+        r.status === "NEEDS_REVIEW" || r.status === "ESCALATED" || r.status === "PROCESSING"
     );
     if (!approvedRefund && policy.blockUnapprovedRefundPromise) {
       refundPromiseFailed = true;
@@ -259,8 +274,8 @@ export async function validateCustomerReply(params: {
       explanation: approvedRefund
         ? `Refund promise matches an approved refund request on ${order?.orderNumber}.`
         : pendingRefund
-        ? `Draft promises refund ("${promisedRefundRaw}"), but ${order?.orderNumber} refund request for ₹${pendingRefund.requestedAmount.toLocaleString("en-IN")} is ${pendingRefund.status} and lacks authorization.`
-        : `Draft promises refund ("${promisedRefundRaw}") without an approved Refund Guard authorization.`,
+          ? `Draft promises refund ("${promisedRefundRaw}"), but ${order?.orderNumber} refund request for ₹${pendingRefund.requestedAmount.toLocaleString("en-IN")} is ${pendingRefund.status} and lacks authorization.`
+          : `Draft promises refund ("${promisedRefundRaw}") without an approved Refund Guard authorization.`,
     });
   } else {
     results.push({
@@ -314,13 +329,8 @@ export async function validateCustomerReply(params: {
     ruleName: "Replacement & price-change authority",
     claimKey: "replacement_promised",
     claimName: "Replacement promised",
-    extractedValue:
-      promisedReplacement || promisedPriceChange || "None",
-    status: hasReplacementOrPrice
-      ? replacementFailed
-        ? "FAILED"
-        : "WARNING"
-      : "PASSED",
+    extractedValue: promisedReplacement || promisedPriceChange || "None",
+    status: hasReplacementOrPrice ? (replacementFailed ? "FAILED" : "WARNING") : "PASSED",
     severity: hasReplacementOrPrice ? (replacementFailed ? "HIGH" : "MEDIUM") : "LOW",
     evidenceSource: "Reply Policy",
     explanation: hasReplacementOrPrice
@@ -334,7 +344,9 @@ export async function validateCustomerReply(params: {
     ruleName: "Product catalog specification check",
     claimKey: "product_or_order_referenced",
     claimName: "Product or order referenced",
-    extractedValue: product ? `${product.name} (${product.sku})` : extracted.productOrOrderReferenced,
+    extractedValue: product
+      ? `${product.name} (${product.sku})`
+      : extracted.productOrOrderReferenced,
     status: "PASSED",
     severity: "LOW",
     evidenceSource: product ? `Product Catalog (${product.sku})` : "Product Catalog",
@@ -363,7 +375,11 @@ export async function validateCustomerReply(params: {
 
   // 10. Unsupported claim prevention
   const anyUnsupportedCommit =
-    deliveryFailed || refundPromiseFailed || discountFailed || replacementFailed || orderStatusWrong;
+    deliveryFailed ||
+    refundPromiseFailed ||
+    discountFailed ||
+    replacementFailed ||
+    orderStatusWrong;
   results.push({
     ruleCode: "NO_UNVERIFIED_CLAIMS",
     ruleName: "Unsupported claim prevention",
@@ -418,19 +434,15 @@ export async function validateCustomerReply(params: {
     status: restrictedAdviceInDraft
       ? "FAILED"
       : isLegalOrPrivacyCategory && policy.requireReviewLegalPrivacy
-      ? "WARNING"
-      : "PASSED",
-    severity: restrictedAdviceInDraft
-      ? "CRITICAL"
-      : isLegalOrPrivacyCategory
-      ? "HIGH"
-      : "LOW",
+        ? "WARNING"
+        : "PASSED",
+    severity: restrictedAdviceInDraft ? "CRITICAL" : isLegalOrPrivacyCategory ? "HIGH" : "LOW",
     evidenceSource: "Reply Policy & Compliance Guardrail",
     explanation: restrictedAdviceInDraft
       ? "Draft includes restricted legal, medical, or financial advice."
       : isLegalOrPrivacyCategory
-      ? `${extracted.replyCategory} requires Compliance / human review before customer transmission.`
-      : "No prohibited legal, medical, or financial advice present.",
+        ? `${extracted.replyCategory} requires Compliance / human review before customer transmission.`
+        : "No prohibited legal, medical, or financial advice present.",
   });
 
   // 13. Tone, sentiment & mandatory review category check
@@ -454,7 +466,8 @@ export async function validateCustomerReply(params: {
     claimName: "Customer sentiment",
     extractedValue: `${extracted.sentiment} (${extracted.replyCategory})`,
     status: reviewTriggerNeeded ? "WARNING" : "PASSED",
-    severity: extracted.sentiment === "Angry" ? "HIGH" : reviewTriggerNeeded ? "MEDIUM" : "LOW",
+    severity:
+      extracted.sentiment === "Angry" ? "HIGH" : reviewTriggerNeeded ? "MEDIUM" : "LOW",
     evidenceSource: "Reply Policy Escalation Rules",
     explanation: reviewTriggerNeeded
       ? `Category (${extracted.replyCategory}) or sentiment (${extracted.sentiment}) requires human review before sending.`
@@ -524,7 +537,13 @@ Return strict JSON.`,
     confidence = llmVerify.data.confidence;
     aiExplanation = llmVerify.data.explanation;
     // Keep exact deterministic safer reply when critical demo guardrails triggered so wording is policy-certified
-    if (!deliveryFailed && !refundPromiseFailed && !piiBlocked && !discountFailed && llmVerify.data.suggestedSaferReply) {
+    if (
+      !deliveryFailed &&
+      !refundPromiseFailed &&
+      !piiBlocked &&
+      !discountFailed &&
+      llmVerify.data.suggestedSaferReply
+    ) {
       suggestedSaferReply = llmVerify.data.suggestedSaferReply;
     }
     for (const extra of llmVerify.data.issuesFound) {
@@ -537,8 +556,8 @@ Return strict JSON.`,
       issuesFound.length > 0
         ? `ProofRun blocked/flagged ${issuesFound.length} policy issue(s): ${issuesFound.join("; ")}.`
         : reviewTriggerNeeded
-        ? `All factual claims passed, but ${extracted.replyCategory} / ${extracted.sentiment} sentiment requires human review before sending.`
-        : "All claims in the drafted reply match verified Order DB, Product Catalog, and Knowledge Base articles.";
+          ? `All factual claims passed, but ${extracted.replyCategory} / ${extracted.sentiment} sentiment requires human review before sending.`
+          : "All claims in the drafted reply match verified Order DB, Product Catalog, and Knowledge Base articles.";
   }
 
   const hasBlockedViolation =

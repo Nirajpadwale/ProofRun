@@ -50,7 +50,10 @@ export function checkRateLimit(
 
   if (buckets.size > 2000) {
     for (const [k, v] of buckets.entries()) {
-      if (v.timestamps.length === 0 || (v.timestamps[v.timestamps.length - 1] ?? 0) <= cutoff) {
+      if (
+        v.timestamps.length === 0 ||
+        (v.timestamps[v.timestamps.length - 1] ?? 0) <= cutoff
+      ) {
         buckets.delete(k);
       }
     }

@@ -1,7 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import type { CrmAccount, CrmEmployee, CrmPolicy } from "@prisma/client";
 import type { ExtractedCrmUpdateData } from "@/lib/types";
-import type { CrmContextBundle, FullCrmContact, FullCrmDeal } from "@/lib/services/crm-context";
+import type {
+  CrmContextBundle,
+  FullCrmContact,
+  FullCrmDeal,
+} from "@/lib/services/crm-context";
 
 vi.mock("@/lib/llm", () => ({
   callStructuredJsonLLM: vi.fn().mockResolvedValue(null),
@@ -118,7 +122,9 @@ function makeContext(overrides: Partial<CrmContextBundle> = {}): CrmContextBundl
   };
 }
 
-function makeProposal(overrides: Partial<ExtractedCrmUpdateData> = {}): ExtractedCrmUpdateData {
+function makeProposal(
+  overrides: Partial<ExtractedCrmUpdateData> = {}
+): ExtractedCrmUpdateData {
   return {
     updateType: "Update deal stage",
     secondaryAction: "",
@@ -242,7 +248,9 @@ describe("CRM Update Validation & Risk Scoring", () => {
   });
 
   it("classifies LOW, MEDIUM, HIGH, and CRITICAL CRM risk bands cleanly", () => {
-    const makeSummary = (overrides: Partial<CrmValidationSummary> = {}): CrmValidationSummary => ({
+    const makeSummary = (
+      overrides: Partial<CrmValidationSummary> = {}
+    ): CrmValidationSummary => ({
       results: [],
       issuesFound: [],
       hasValueChangeAboveThreshold: false,

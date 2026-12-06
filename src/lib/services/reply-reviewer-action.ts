@@ -9,11 +9,7 @@ import { getOrCreateDefaultReplyPolicy } from "@/lib/services/reply-pipeline";
 import { revertExternalDecisionOnReview } from "@/lib/services/saas-gateway";
 
 export type ReplyReviewerDecision =
-  | "APPROVE_SEND"
-  | "EDIT_SEND"
-  | "REJECT"
-  | "REQUEST_REVISION"
-  | "ESCALATE";
+  "APPROVE_SEND" | "EDIT_SEND" | "REJECT" | "REQUEST_REVISION" | "ESCALATE";
 
 export async function executeReplyReviewerAction(params: {
   customerReplyId: string;
@@ -65,9 +61,10 @@ export async function executeReplyReviewerAction(params: {
     });
 
     // Rebuild ExtractedReplyData accurately against candidateText
-    const dateMatch = candidateText.match(
-      /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4})\b/i
-    )?.[0] ?? "";
+    const dateMatch =
+      candidateText.match(
+        /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4})\b/i
+      )?.[0] ?? "";
     const hasDeliveryPhrase =
       Boolean(dateMatch) &&
       /\b(arrive|deliver|delivery|reach|expected|shipped on)\b/i.test(candidateText);
@@ -91,8 +88,10 @@ export async function executeReplyReviewerAction(params: {
       customerIssue: existing.customerIssue,
       requestedAction: existing.requestedAction,
       replyCategory: existing.category,
-      productOrOrderReferenced: claimVal("product_or_order_referenced") || context.order?.orderNumber || "None",
-      orderStatusClaimed: claimVal("order_status_claimed") || context.order?.status || "Not specified",
+      productOrOrderReferenced:
+        claimVal("product_or_order_referenced") || context.order?.orderNumber || "None",
+      orderStatusClaimed:
+        claimVal("order_status_claimed") || context.order?.status || "Not specified",
       deliveryDatePromised: hasDeliveryPhrase ? dateMatch : "",
       refundPromised: refundPromise,
       discountPromised: discountPromise,
@@ -100,17 +99,19 @@ export async function executeReplyReviewerAction(params: {
       priceChangePromised: "",
       policyRuleReferenced: claimVal("policy_rule_referenced") || "Standard Reply Policy",
       knowledgeBaseSourceReferenced: claimVal("knowledge_base_source") || "KB-101",
-      customerDataMentioned: context.customer?.email || existing.customerMessage.customerNameRaw || "None",
+      customerDataMentioned:
+        context.customer?.email || existing.customerMessage.customerNameRaw || "None",
       tone: existing.tone,
       sentiment: existing.sentiment,
       escalationNeeded: existing.escalationNeeded,
-      commitmentMade: [
-        hasDeliveryPhrase ? `Delivery: ${dateMatch}` : "",
-        refundPromise ? `Refund: ${refundPromise}` : "",
-        discountPromise ? `Discount: ${discountPromise}` : "",
-      ]
-        .filter(Boolean)
-        .join("; ") || "None",
+      commitmentMade:
+        [
+          hasDeliveryPhrase ? `Delivery: ${dateMatch}` : "",
+          refundPromise ? `Refund: ${refundPromise}` : "",
+          discountPromise ? `Discount: ${discountPromise}` : "",
+        ]
+          .filter(Boolean)
+          .join("; ") || "None",
     };
 
     recheckSummary = await validateCustomerReply({
@@ -217,10 +218,10 @@ export async function executeReplyReviewerAction(params: {
     params.decision === "APPROVE_SEND" || params.decision === "EDIT_SEND"
       ? "SENT"
       : params.decision === "REJECT"
-      ? "REJECTED"
-      : params.decision === "REQUEST_REVISION"
-      ? "REVISION_REQUESTED"
-      : "ESCALATED";
+        ? "REJECTED"
+        : params.decision === "REQUEST_REVISION"
+          ? "REVISION_REQUESTED"
+          : "ESCALATED";
 
   const now = new Date();
   await prisma.replyApproval.create({
@@ -269,12 +270,12 @@ export async function executeReplyReviewerAction(params: {
     params.decision === "APPROVE_SEND"
       ? "Approved draft and marked Sent via Outbox"
       : params.decision === "EDIT_SEND"
-      ? "Edited reply, verified safety checks, and marked Sent via Outbox"
-      : params.decision === "REJECT"
-      ? "Rejected AI draft reply"
-      : params.decision === "REQUEST_REVISION"
-      ? "Requested revision of AI draft reply"
-      : "Escalated customer reply case";
+        ? "Edited reply, verified safety checks, and marked Sent via Outbox"
+        : params.decision === "REJECT"
+          ? "Rejected AI draft reply"
+          : params.decision === "REQUEST_REVISION"
+            ? "Requested revision of AI draft reply"
+            : "Escalated customer reply case";
 
   await logReplyAuditEvent({
     customerReplyId: existing.id,

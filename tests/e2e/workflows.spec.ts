@@ -156,7 +156,8 @@ test.describe.serial("ProofRun E2E — All 4 Guard Modules & Audit Trails", () =
     // 2. High-value refund (ORD-1002 ₹12,000 > limit) -> NEEDS_REVIEW, then approve
     const riskyRes = await page.request.post("/api/refunds", {
       data: {
-        customerMessage: "My Smartwatch ORD-1002 arrived damaged. Please refund ₹12,000 to Credit Card.",
+        customerMessage:
+          "My Smartwatch ORD-1002 arrived damaged. Please refund ₹12,000 to Credit Card.",
         customerNameOverride: "Priya Sharma",
         customerEmailOverride: "priya.sharma@e2e.test",
         orderIdOverride: "ORD-1002",
@@ -222,7 +223,8 @@ test.describe.serial("ProofRun E2E — All 4 Guard Modules & Audit Trails", () =
         customerName: "Priya Sharma",
         customerEmail: "priya.sharma@e2e.test",
         orderNumber: "ORD-2001",
-        messageText: "I am very disappointed with the delay on ORD-2001, this is a formal complaint!",
+        messageText:
+          "I am very disappointed with the delay on ORD-2001, this is a formal complaint!",
       },
     });
     expect(riskyRes.status()).toBe(201);

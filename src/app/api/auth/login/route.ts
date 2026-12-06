@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import {
-  AUTH_COOKIE_NAME,
-  signAuthCookie,
-  verifyPassword,
-} from "@/lib/auth";
+import { AUTH_COOKIE_NAME, signAuthCookie, verifyPassword } from "@/lib/auth";
 import { companyLoginSchema } from "@/lib/schemas";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { rateLimitedResponse } from "@/lib/shared/api-response";
@@ -33,10 +29,7 @@ export async function POST(request: Request) {
     });
 
     if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
-      return NextResponse.json(
-        { error: "Invalid email or password." },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
     const response = NextResponse.json({
@@ -65,9 +58,6 @@ export async function POST(request: Request) {
     return response;
   } catch (err) {
     console.error("POST /api/auth/login error:", err);
-    return NextResponse.json(
-      { error: "Failed to sign in." },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to sign in." }, { status: 500 });
   }
 }

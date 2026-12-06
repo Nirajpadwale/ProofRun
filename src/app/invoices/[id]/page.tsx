@@ -167,11 +167,7 @@ export default function InvoiceDetailPage() {
         title: `${label} recorded`,
         description: data.message,
         variant:
-          endpoint === "approve"
-            ? "success"
-            : endpoint === "reject"
-            ? "error"
-            : "warning",
+          endpoint === "approve" ? "success" : endpoint === "reject" ? "error" : "warning",
       });
       setComment("");
       await loadInvoice();
@@ -228,7 +224,10 @@ export default function InvoiceDetailPage() {
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <Link href="/reviews" className="inline-flex items-center gap-1.5 hover:text-[#2563EB]">
+            <Link
+              href="/reviews"
+              className="inline-flex items-center gap-1.5 hover:text-[#2563EB]"
+            >
               <ArrowLeftThinIcon className="h-3.5 w-3.5" />
               <span>Review Inbox</span>
             </Link>
@@ -280,7 +279,8 @@ export default function InvoiceDetailPage() {
             <BanShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
             <div>
               <p className="font-bold">
-                {failedChecks.length} Failed Validation Check{failedChecks.length > 1 ? "s" : ""} Detected
+                {failedChecks.length} Failed Validation Check
+                {failedChecks.length > 1 ? "s" : ""} Detected
               </p>
               <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs">
                 {failedChecks.map((f) => (
@@ -388,10 +388,10 @@ export default function InvoiceDetailPage() {
                 <div
                   className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border font-bold tabular-nums ${
                     invoice.riskScore >= 86
-                      ? "border-red-200 bg-red-50 text-[#DC2626]"
+                      ? "border-red-200 bg-red-50 text-[#B91C1C]"
                       : invoice.riskScore >= 31
-                      ? "border-amber-200 bg-amber-50 text-[#B45309]"
-                      : "border-green-200 bg-green-50 text-[#15803D]"
+                        ? "border-amber-200 bg-amber-50 text-[#B45309]"
+                        : "border-green-200 bg-green-50 text-[#15803D]"
                   }`}
                 >
                   <span className="text-lg leading-none">{invoice.riskScore}</span>
@@ -402,7 +402,8 @@ export default function InvoiceDetailPage() {
                     Risk Assessment & AI Explanation
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Routing outcome: {invoice.riskAssessment?.routingDecision ?? invoice.status}
+                    Routing outcome:{" "}
+                    {invoice.riskAssessment?.routingDecision ?? invoice.status}
                   </p>
                 </div>
               </div>
@@ -434,7 +435,7 @@ export default function InvoiceDetailPage() {
                         <span className="font-semibold text-slate-900">{item.factor}</span>
                         <span className="ml-2 text-slate-600">{item.reason}</span>
                       </div>
-                      <span className="shrink-0 font-bold tabular-nums text-[#DC2626]">
+                      <span className="shrink-0 font-bold tabular-nums text-[#B91C1C]">
                         +{item.points}
                       </span>
                     </div>
@@ -500,9 +501,7 @@ export default function InvoiceDetailPage() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900">
-                        {vr.claimName}
-                      </span>
+                      <span className="text-xs font-bold text-slate-900">{vr.claimName}</span>
                       <span className="text-slate-500">·</span>
                       <span className="text-xs font-medium text-slate-700">
                         {vr.extractedValue}
@@ -535,8 +534,8 @@ export default function InvoiceDetailPage() {
               Reviewer Decision & Payment Release
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              Decisions immediately update invoice status, review inbox, dashboard KPIs,
-              and append an immutable audit event.
+              Decisions immediately update invoice status, review inbox, dashboard KPIs, and
+              append an immutable audit event.
             </p>
 
             <div className="mt-4">
@@ -581,7 +580,7 @@ export default function InvoiceDetailPage() {
                 type="button"
                 disabled={submitting !== null}
                 onClick={() => executeAction("request-correction", "Request Correction")}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-600 disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#B45309] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-800 disabled:opacity-60"
               >
                 <AlertTriangleOutlineIcon className="h-4 w-4" />
                 <span>
@@ -615,9 +614,7 @@ export default function InvoiceDetailPage() {
                         <span className="font-bold text-slate-900">{a.decision}</span>
                         <span className="mx-1.5 text-slate-600">by</span>
                         <span className="font-medium text-slate-700">{a.reviewer.name}</span>
-                        {a.comment && (
-                          <p className="mt-0.5 text-slate-600">“{a.comment}”</p>
-                        )}
+                        {a.comment && <p className="mt-0.5 text-slate-600">“{a.comment}”</p>}
                       </div>
                       <span className="text-[11px] tabular-nums text-slate-500">
                         {new Date(a.createdAt).toLocaleString()}

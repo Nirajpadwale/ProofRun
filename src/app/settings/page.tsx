@@ -74,7 +74,9 @@ interface CrmPolicyState {
 export default function PolicySettingsPage() {
   const { user } = useSession();
   const { addToast } = useToast();
-  const [activeTab, setActiveTab] = useState<"invoice" | "refund" | "reply" | "crm">("invoice");
+  const [activeTab, setActiveTab] = useState<"invoice" | "refund" | "reply" | "crm">(
+    "invoice"
+  );
   const [organizationName, setOrganizationName] = useState("Your Organization");
   const [policy, setPolicy] = useState<PolicyState | null>(null);
   const [refundPolicy, setRefundPolicy] = useState<RefundPolicyState | null>(null);
@@ -92,9 +94,7 @@ export default function PolicySettingsPage() {
       fetch("/api/replies/policies", { cache: "no-store" }).then((r) =>
         r.ok ? r.json() : null
       ),
-      fetch("/api/crm/policies", { cache: "no-store" }).then((r) =>
-        r.ok ? r.json() : null
-      ),
+      fetch("/api/crm/policies", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
     ])
       .then(([invData, refData, repData, crmData]) => {
         if (invData?.policy) {
@@ -130,7 +130,8 @@ export default function PolicySettingsPage() {
             autoSendLowRiskOnly: repData.policy.autoSendLowRiskOnly,
             blockUnapprovedRefundPromise: repData.policy.blockUnapprovedRefundPromise,
             blockUnapprovedDiscountPromise: repData.policy.blockUnapprovedDiscountPromise,
-            blockUnapprovedReplacementPromise: repData.policy.blockUnapprovedReplacementPromise,
+            blockUnapprovedReplacementPromise:
+              repData.policy.blockUnapprovedReplacementPromise,
             blockUnapprovedDeliveryDate: repData.policy.blockUnapprovedDeliveryDate,
             blockUnapprovedPriceChange: repData.policy.blockUnapprovedPriceChange,
             blockSensitiveDataExposure: repData.policy.blockSensitiveDataExposure,
@@ -311,9 +312,7 @@ export default function PolicySettingsPage() {
       <div>
         <div className="flex items-center gap-2.5">
           <NavSlidersIcon className="h-5 w-5 text-[#2563EB]" />
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Policy Settings
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Policy Settings</h1>
         </div>
         <p className="mt-1 text-sm text-slate-600">
           Configure verification thresholds and blocking rules for{" "}
@@ -455,9 +454,7 @@ export default function PolicySettingsPage() {
             <hr className="border-slate-100" />
 
             <fieldset className="space-y-3">
-              <legend className="text-sm font-bold text-slate-900">
-                Invoice Guardrails
-              </legend>
+              <legend className="text-sm font-bold text-slate-900">Invoice Guardrails</legend>
               {[
                 {
                   id: "block-duplicates",
@@ -489,7 +486,10 @@ export default function PolicySettingsPage() {
                   className="flex items-center justify-between gap-4 rounded-xl border border-slate-200/80 bg-slate-50/50 px-4 py-3"
                 >
                   <div>
-                    <label htmlFor={toggle.id} className="text-sm font-semibold text-slate-900">
+                    <label
+                      htmlFor={toggle.id}
+                      className="text-sm font-semibold text-slate-900"
+                    >
                       {toggle.title}
                     </label>
                     <p className="text-xs text-slate-600">{toggle.desc}</p>
@@ -1023,9 +1023,7 @@ export default function PolicySettingsPage() {
                     id={t.id}
                     type="checkbox"
                     checked={crmPolicy[t.key]}
-                    onChange={(e) =>
-                      setCrmPolicy({ ...crmPolicy, [t.key]: e.target.checked })
-                    }
+                    onChange={(e) => setCrmPolicy({ ...crmPolicy, [t.key]: e.target.checked })}
                     className="h-4.5 w-4.5 shrink-0 rounded border-slate-300 accent-[#2563EB]"
                   />
                 </div>

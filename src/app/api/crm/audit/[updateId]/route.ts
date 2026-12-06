@@ -20,10 +20,7 @@ export async function GET(
     });
 
     if (!crmUpdate) {
-      return NextResponse.json(
-        { error: "CRM update request not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "CRM update request not found" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -43,9 +40,6 @@ export async function GET(
     });
   } catch (err) {
     console.error("GET /api/crm/audit/[updateId] error:", err);
-    return NextResponse.json(
-      { error: "Failed to load CRM audit trail" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load CRM audit trail" }, { status: 500 });
   }
 }

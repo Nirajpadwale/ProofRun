@@ -10,11 +10,7 @@ import { logCrmAuditEvent } from "@/lib/services/crm-audit";
 import { revertExternalDecisionOnReview } from "@/lib/services/saas-gateway";
 
 export type CrmReviewerDecision =
-  | "APPROVE"
-  | "EDIT_APPLY"
-  | "REJECT"
-  | "REQUEST_REVISION"
-  | "ESCALATE";
+  "APPROVE" | "EDIT_APPLY" | "REJECT" | "REQUEST_REVISION" | "ESCALATE";
 
 export async function executeCrmReviewerAction(params: {
   crmUpdateRequestId: string;
@@ -87,7 +83,7 @@ export async function executeCrmReviewerAction(params: {
   const candidateDealVal =
     params.edits?.dealValue !== undefined
       ? params.edits.dealValue
-      : extracted.dealValue ?? currentDealVal;
+      : (extracted.dealValue ?? currentDealVal);
   const percentChange =
     currentDealVal > 0
       ? (Math.abs(candidateDealVal - currentDealVal) / currentDealVal) * 100
@@ -137,10 +133,10 @@ export async function executeCrmReviewerAction(params: {
     params.decision === "APPROVE" || params.decision === "EDIT_APPLY"
       ? "APPLIED"
       : params.decision === "REJECT"
-      ? "REJECTED"
-      : params.decision === "REQUEST_REVISION"
-      ? "REVISION_REQUESTED"
-      : "ESCALATED";
+        ? "REJECTED"
+        : params.decision === "REQUEST_REVISION"
+          ? "REVISION_REQUESTED"
+          : "ESCALATED";
 
   let appliedChangesSummary = existing.appliedChangesSummary;
   let afterSnapshotJson = existing.afterSnapshotJson;
@@ -164,18 +160,14 @@ export async function executeCrmReviewerAction(params: {
       ...extracted,
       dealStage: params.edits?.dealStage || extracted.dealStage,
       dealValue:
-        params.edits?.dealValue !== undefined
-          ? params.edits.dealValue
-          : extracted.dealValue,
-      expectedCloseDate:
-        params.edits?.expectedCloseDate || extracted.expectedCloseDate,
+        params.edits?.dealValue !== undefined ? params.edits.dealValue : extracted.dealValue,
+      expectedCloseDate: params.edits?.expectedCloseDate || extracted.expectedCloseDate,
       dealOwner: params.edits?.dealOwner || extracted.dealOwner,
       nextAction: params.edits?.nextAction || extracted.nextAction,
       notes: params.edits?.notes || extracted.notes,
       lossReason: params.edits?.lossReason || extracted.lossReason,
       // When editing, avoid creating a duplicate contact if one already exists
-      secondaryAction:
-        params.decision === "EDIT_APPLY" ? "" : extracted.secondaryAction,
+      secondaryAction: params.decision === "EDIT_APPLY" ? "" : extracted.secondaryAction,
     };
 
     if (params.decision === "EDIT_APPLY") {
@@ -273,8 +265,7 @@ export async function executeCrmReviewerAction(params: {
           ? params.edits.dealValue
           : existing.proposedDealValue,
       proposedStage: params.edits?.dealStage || existing.proposedStage,
-      proposedCloseDate:
-        params.edits?.expectedCloseDate || existing.proposedCloseDate,
+      proposedCloseDate: params.edits?.expectedCloseDate || existing.proposedCloseDate,
       appliedChangesSummary,
       afterSnapshotJson,
       reviewedAt: now,
@@ -291,12 +282,12 @@ export async function executeCrmReviewerAction(params: {
     params.decision === "APPROVE"
       ? "Human review completed — Approved and CRM record updated"
       : params.decision === "EDIT_APPLY"
-      ? "Human review completed — Edited and CRM record updated"
-      : params.decision === "REJECT"
-      ? "Human review completed — CRM update rejected"
-      : params.decision === "REQUEST_REVISION"
-      ? "Human review completed — Revision requested"
-      : "Human review completed — CRM update escalated";
+        ? "Human review completed — Edited and CRM record updated"
+        : params.decision === "REJECT"
+          ? "Human review completed — CRM update rejected"
+          : params.decision === "REQUEST_REVISION"
+            ? "Human review completed — Revision requested"
+            : "Human review completed — CRM update escalated";
 
   await logCrmAuditEvent({
     crmUpdateRequestId: existing.id,

@@ -90,8 +90,8 @@ export default function ReplyAuditTrailPage() {
                     ev.actorType === "AI"
                       ? "bg-[#7C3AED]"
                       : ev.actorType === "REVIEWER"
-                      ? "bg-[#15803D]"
-                      : "bg-[#2563EB]"
+                        ? "bg-[#15803D]"
+                        : "bg-[#2563EB]"
                   }`}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -106,8 +106,8 @@ export default function ReplyAuditTrailPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">
-                  Actor: <span className="font-semibold text-slate-800">{ev.actorName}</span> · Result:{" "}
-                  <span className="font-semibold text-slate-800">{ev.result}</span>
+                  Actor: <span className="font-semibold text-slate-800">{ev.actorName}</span> ·
+                  Result: <span className="font-semibold text-slate-800">{ev.result}</span>
                 </p>
                 {ev.evidenceReference && (
                   <p className="mt-1 text-xs text-slate-500">

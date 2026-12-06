@@ -41,7 +41,10 @@ export async function POST(request: Request) {
 
     if (!rawInputText) {
       return NextResponse.json(
-        { error: "Please enter sales notes, email thread, meeting notes, or a CRM change request." },
+        {
+          error:
+            "Please enter sales notes, email thread, meeting notes, or a CRM change request.",
+        },
         { status: 400 }
       );
     }
@@ -77,17 +80,53 @@ export async function GET(request: Request) {
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
     const { page, limit } = parsePaginationParams(searchParams);
+    const orgScope = user.organizationId ? { organizationId: user.organizationId } : {};
 
-    const updates = await prisma.crmUpdateRequest.findMany({
-      where: user.organizationId ? { organizationId: user.organizationId } : undefined,
-      include: {
-        account: true,
-        contact: true,
-        deal: true,
-        validationResults: true,
+    const dbWhereMap: Record<string, Record<string, unknown>> = {
+      all: { ...orgScope },
+      needs_review: {
+        ...orgScope,
+        status: { in: ["NEEDS_REVIEW", "REVISION_REQUESTED"] },
       },
-      orderBy: { createdAt: "desc" },
-    });
+      blocked: { ...orgScope, status: "BLOCKED" },
+      auto_approved: { ...orgScope, status: "APPLIED" },
+      high_risk: {
+        ...orgScope,
+        riskLevel: { in: ["HIGH", "CRITICAL"] },
+      },
+      forecast_impacting: { ...orgScope, affectsForecasting: true },
+    };
+    const dbWhere = !search ? dbWhereMap[filter] : undefined;
+
+    const [updates, dbTotal] = dbWhere
+      ? await Promise.all([
+          prisma.crmUpdateRequest.findMany({
+            where: dbWhere,
+            include: {
+              account: true,
+              contact: true,
+              deal: true,
+              validationResults: true,
+            },
+            orderBy: { createdAt: "desc" },
+            skip: (page - 1) * limit,
+            take: limit,
+          }),
+          prisma.crmUpdateRequest.count({ where: dbWhere }),
+        ])
+      : [
+          await prisma.crmUpdateRequest.findMany({
+            where: orgScope,
+            include: {
+              account: true,
+              contact: true,
+              deal: true,
+              validationResults: true,
+            },
+            orderBy: { createdAt: "desc" },
+          }),
+          0,
+        ];
 
     const enriched = updates.map((u) => {
       const nonPassChecks = u.validationResults.filter((v) => v.status !== "PASSED");
@@ -115,9 +154,7 @@ export async function GET(request: Request) {
       const proposedSummary =
         u.appliedChangesSummary ||
         `${u.updateType}${u.proposedStage ? ` · ${u.proposedStage}` : ""}${
-          u.proposedDealValue > 0
-            ? ` · ₹${u.proposedDealValue.toLocaleString("en-IN")}`
-            : ""
+          u.proposedDealValue > 0 ? ` · ₹${u.proposedDealValue.toLocaleString("en-IN")}` : ""
         }`;
 
       return {
@@ -144,29 +181,28 @@ export async function GET(request: Request) {
       };
     });
 
+    if (dbWhere) {
+      const totalPages = Math.max(1, Math.ceil(dbTotal / limit));
+      return NextResponse.json({
+        updates: enriched,
+        pagination: { page: Math.min(page, totalPages), limit, total: dbTotal, totalPages },
+      });
+    }
+
     const filtered = enriched.filter((item) => {
       if (search) {
-        const hay = `${item.accountName} ${item.contactName} ${item.dealName} ${item.dealCode} ${item.updateType} ${item.proposedChange}`.toLowerCase();
+        const hay =
+          `${item.accountName} ${item.contactName} ${item.dealName} ${item.dealCode} ${item.updateType} ${item.proposedChange}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
 
       switch (filter) {
-        case "needs_review":
-          return item.status === "NEEDS_REVIEW" || item.status === "REVISION_REQUESTED";
-        case "blocked":
-          return item.status === "BLOCKED";
-        case "auto_approved":
-          return item.status === "APPLIED";
-        case "high_risk":
-          return item.riskLevel === "HIGH" || item.riskLevel === "CRITICAL";
         case "duplicate_risk":
           return item.hasDuplicateRisk;
         case "deal_value_risk":
           return item.hasDealValueRisk;
         case "stage_transition_risk":
           return item.hasStageTransitionRisk;
-        case "forecast_impacting":
-          return item.affectsForecasting;
         default:
           return true;
       }

@@ -34,10 +34,42 @@ export function ProofRunLogo({ className = "h-9 w-auto" }: IconProps) {
 export function NavGridIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <rect x="2" y="2" width="5" height="5" rx="1.25" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="9" y="2" width="5" height="5" rx="1.25" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="2" y="9" width="5" height="5" rx="1.25" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="9" y="9" width="5" height="5" rx="1.25" stroke="currentColor" strokeWidth="1.4" />
+      <rect
+        x="2"
+        y="2"
+        width="5"
+        height="5"
+        rx="1.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="9"
+        y="2"
+        width="5"
+        height="5"
+        rx="1.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="2"
+        y="9"
+        width="5"
+        height="5"
+        rx="1.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="9"
+        y="9"
+        width="5"
+        height="5"
+        rx="1.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   );
 }
@@ -64,9 +96,28 @@ export function NavInboxIcon({ className = "h-4 w-4" }: IconProps) {
 export function NavSlidersIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <path d="M2.5 4.5H13.5M2.5 11.5H13.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="5.5" cy="4.5" r="1.6" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.4" />
-      <circle cx="10.5" cy="11.5" r="1.6" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M2.5 4.5H13.5M2.5 11.5H13.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="5.5"
+        cy="4.5"
+        r="1.6"
+        fill="#FFFFFF"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle
+        cx="10.5"
+        cy="11.5"
+        r="1.6"
+        fill="#FFFFFF"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   );
 }
@@ -100,7 +151,12 @@ export function DocLedgerIcon({ className = "h-4 w-4" }: IconProps) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M5.5 7.75H10.25M5.5 10.5H8.75" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M5.5 7.75H10.25M5.5 10.5H8.75"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -139,7 +195,12 @@ export function BanShieldIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <circle cx="8" cy="8" r="5.75" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M4.2 4.2L11.8 11.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M4.2 4.2L11.8 11.8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -162,7 +223,13 @@ export function ClockOutlineIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <circle cx="8" cy="8" r="5.75" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M8 4.75V8.25L10.25 9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M8 4.75V8.25L10.25 9.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -172,7 +239,12 @@ export function AuditTrailIcon({ className = "h-4 w-4" }: IconProps) {
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <circle cx="4.5" cy="4" r="1.5" stroke="currentColor" strokeWidth="1.4" />
       <circle cx="4.5" cy="12" r="1.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M4.5 5.5V10.5M8.25 4H13M8.25 8H13M8.25 12H11.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M4.5 5.5V10.5M8.25 4H13M8.25 8H13M8.25 12H11.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -186,7 +258,11 @@ export function DatabaseSourceIcon({ className = "h-4 w-4" }: IconProps) {
         stroke="currentColor"
         strokeWidth="1.4"
       />
-      <path d="M3 8C3 9 5.24 9.8 8 9.8C10.76 9.8 13 9 13 8" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M3 8C3 9 5.24 9.8 8 9.8C10.76 9.8 13 9 13 8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   );
 }
@@ -251,7 +327,12 @@ export function SearchThinIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M10.5 10.5L13.5 13.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -273,7 +354,12 @@ export function UserProfileThinIcon({ className = "h-4 w-4" }: IconProps) {
 export function CloseThinIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <path d="M4.25 4.25L11.75 11.75M11.75 4.25L4.25 11.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M4.25 4.25L11.75 11.75M11.75 4.25L4.25 11.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -281,7 +367,12 @@ export function CloseThinIcon({ className = "h-4 w-4" }: IconProps) {
 export function MenuThinIcon({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
-      <path d="M3.5 6H16.5M3.5 10H16.5M3.5 14H16.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M3.5 6H16.5M3.5 10H16.5M3.5 14H16.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -315,7 +406,12 @@ export function MessageBubbleIcon({ className = "h-4 w-4" }: IconProps) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M5 6H11M5 8.5H8.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M5 6H11M5 8.5H8.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -329,7 +425,12 @@ export function PackageOrderIcon({ className = "h-4 w-4" }: IconProps) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M2.5 4.8L8 7.6L13.5 4.8M8 7.6V14" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path
+        d="M2.5 4.8L8 7.6L13.5 4.8M8 7.6V14"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -343,7 +444,12 @@ export function KnowledgeBookIcon({ className = "h-4 w-4" }: IconProps) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M3 11.5H12.5M6 5H10M6 7.5H9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M3 11.5H12.5M6 5H10M6 7.5H9.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -351,8 +457,21 @@ export function KnowledgeBookIcon({ className = "h-4 w-4" }: IconProps) {
 export function LockGuardIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M5.5 7V5C5.5 3.62 6.62 2.5 8 2.5C9.38 2.5 10.5 3.62 10.5 5V7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <rect
+        x="3.5"
+        y="7"
+        width="9"
+        height="6.5"
+        rx="1.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M5.5 7V5C5.5 3.62 6.62 2.5 8 2.5C9.38 2.5 10.5 3.62 10.5 5V7"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       <circle cx="8" cy="10.25" r="0.85" fill="currentColor" />
     </svg>
   );
@@ -381,7 +500,12 @@ export function ShieldWarningIcon({ className = "h-4 w-4" }: IconProps) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M8 5.25V8.5M8 10.75H8.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M8 5.25V8.5M8 10.75H8.01"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -389,8 +513,20 @@ export function ShieldWarningIcon({ className = "h-4 w-4" }: IconProps) {
 export function BriefcaseDealIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <rect x="2" y="4.5" width="12" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M5.75 4.5V3.25C5.75 2.56 6.31 2 7 2H9C9.69 2 10.25 2.56 10.25 3.25V4.5" stroke="currentColor" strokeWidth="1.4" />
+      <rect
+        x="2"
+        y="4.5"
+        width="12"
+        height="9"
+        rx="1.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M5.75 4.5V3.25C5.75 2.56 6.31 2 7 2H9C9.69 2 10.25 2.56 10.25 3.25V4.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
       <path d="M2 8.25H14" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
@@ -400,8 +536,16 @@ export function DatabaseSyncIcon({ className = "h-4 w-4" }: IconProps) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <ellipse cx="8" cy="4" rx="5" ry="1.75" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M3 4V8C3 8.97 5.24 9.75 8 9.75C10.76 9.75 13 8.97 13 8V4" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M3 8V12C3 12.97 5.24 13.75 8 13.75C10.76 13.75 13 12.97 13 12V8" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M3 4V8C3 8.97 5.24 9.75 8 9.75C10.76 9.75 13 8.97 13 8V4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M3 8V12C3 12.97 5.24 13.75 8 13.75C10.76 13.75 13 12.97 13 12V8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   );
 }

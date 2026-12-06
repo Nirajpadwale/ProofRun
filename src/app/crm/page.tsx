@@ -84,8 +84,8 @@ export default function CrmDashboardPage() {
             CRM Update Verification Dashboard
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            AI can propose CRM updates from call notes and emails, while ProofRun
-            validates deals, owners, duplicates, and pipeline policies before revenue data changes.
+            AI can propose CRM updates from call notes and emails, while ProofRun validates
+            deals, owners, duplicates, and pipeline policies before revenue data changes.
           </p>
         </div>
 
@@ -129,9 +129,7 @@ export default function CrmDashboardPage() {
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {kpis?.totalAnalyzed ?? 0}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Accounts, contacts & deal pipeline
-            </p>
+            <p className="mt-1 text-xs text-slate-500">Accounts, contacts & deal pipeline</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -166,9 +164,7 @@ export default function CrmDashboardPage() {
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
-                Updates Blocked
-              </span>
+              <span className="text-xs font-semibold text-slate-500">Updates Blocked</span>
               <ShieldWarningIcon className="h-4 w-4 text-[#DC2626]" />
             </div>
             <p className="mt-2 text-3xl font-bold tracking-tight text-[#B91C1C] tabular-nums">
@@ -189,9 +185,7 @@ export default function CrmDashboardPage() {
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {kpis?.duplicatesDetected ?? 0}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Duplicate contacts & deals caught
-            </p>
+            <p className="mt-1 text-xs text-slate-500">Duplicate contacts & deals caught</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -219,16 +213,12 @@ export default function CrmDashboardPage() {
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {kpis?.forecastChangesPrevented ?? 0}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Held before skewing revenue forecast
-            </p>
+            <p className="mt-1 text-xs text-slate-500">Held before skewing revenue forecast</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
-                Average Review Time
-              </span>
+              <span className="text-xs font-semibold text-slate-500">Average Review Time</span>
               <ClockOutlineIcon className="h-4 w-4 text-[#2563EB]" />
             </div>
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
@@ -264,9 +254,7 @@ export default function CrmDashboardPage() {
                   />
                   {item.name}
                 </span>
-                <span className="font-bold text-slate-900 tabular-nums">
-                  {item.value}
-                </span>
+                <span className="font-bold text-slate-900 tabular-nums">{item.value}</span>
               </div>
             ))}
           </div>

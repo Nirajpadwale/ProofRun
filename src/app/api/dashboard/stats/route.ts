@@ -64,9 +64,7 @@ export async function GET() {
         const escalated = invoices.filter((i) => i.status === "ESCALATED").length;
 
         const errorsPreventedAmount = invoices
-          .filter((i) =>
-            ["BLOCKED", "REJECTED", "CORRECTION_REQUESTED"].includes(i.status)
-          )
+          .filter((i) => ["BLOCKED", "REJECTED", "CORRECTION_REQUESTED"].includes(i.status))
           .reduce((acc, i) => acc + i.totalAmount, 0);
 
         const reviewedInvoices = invoices.filter((i) => i.reviewedAt !== null);
@@ -125,9 +123,6 @@ export async function GET() {
     return NextResponse.json(payload);
   } catch (err) {
     console.error("GET /api/dashboard/stats error:", err);
-    return NextResponse.json(
-      { error: "Failed to load dashboard stats" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load dashboard stats" }, { status: 500 });
   }
 }

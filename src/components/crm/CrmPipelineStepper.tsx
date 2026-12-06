@@ -6,7 +6,11 @@ import { CheckCircleOutlineIcon } from "@/components/ui/Icons";
 const CRM_PIPELINE_STEPS = [
   { key: "INPUT_RECEIVED", label: "Input Received", desc: "Capture notes & context" },
   { key: "AI_ANALYSIS", label: "AI Analysis", desc: "Extract 14 CRM fields" },
-  { key: "CRM_CONTEXT", label: "CRM Context Retrieved", desc: "Load accounts, contacts, deals" },
+  {
+    key: "CRM_CONTEXT",
+    label: "CRM Context Retrieved",
+    desc: "Load accounts, contacts, deals",
+  },
   { key: "CLAIM_EXTRACTION", label: "Claim Extraction", desc: "Build 16 checkable claims" },
   { key: "VALIDATION", label: "Validation", desc: "14 rules & duplicate check" },
   { key: "RISK_SCORE", label: "Risk Score", desc: "Compute 0–100 score" },
@@ -44,8 +48,8 @@ export function CrmPipelineStepper({
                 isDone
                   ? "border-green-200 bg-green-50/60"
                   : isCurrent
-                  ? "animate-pulse-ring border-blue-300 bg-blue-50/70"
-                  : "border-slate-200 bg-white"
+                    ? "animate-pulse-ring border-blue-300 bg-blue-50/70"
+                    : "border-slate-200 bg-white"
               }`}
             >
               <div
@@ -53,8 +57,8 @@ export function CrmPipelineStepper({
                   isDone
                     ? "bg-[#15803D] text-white"
                     : isCurrent
-                    ? "bg-[#2563EB] text-white"
-                    : "border border-slate-200 bg-slate-50 text-slate-600"
+                      ? "bg-[#2563EB] text-white"
+                      : "border border-slate-200 bg-slate-50 text-slate-600"
                 }`}
               >
                 {isDone ? (
@@ -68,18 +72,12 @@ export function CrmPipelineStepper({
               <div className="min-w-0">
                 <p
                   className={`text-xs font-bold ${
-                    isDone
-                      ? "text-[#15803D]"
-                      : isCurrent
-                      ? "text-[#1D4ED8]"
-                      : "text-slate-800"
+                    isDone ? "text-[#15803D]" : isCurrent ? "text-[#1D4ED8]" : "text-slate-800"
                   }`}
                 >
                   {step.label}
                 </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                  {step.desc}
-                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{step.desc}</p>
               </div>
             </li>
           );

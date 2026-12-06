@@ -85,8 +85,8 @@ export default function NewCustomerReplyPage() {
           data.reply.status === "SENT"
             ? "success"
             : data.reply.status === "BLOCKED"
-            ? "error"
-            : "warning",
+              ? "error"
+              : "warning",
       });
       router.push(`/replies/${data.reply.id}`);
     } catch (err) {
@@ -127,9 +127,9 @@ export default function NewCustomerReplyPage() {
           New Customer Reply Check
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-600">
-          Paste a customer message from Email, WhatsApp, Chat, or Support Ticket. AI
-          retrieves Order DB, Product Catalog, and Knowledge Base articles to draft a reply,
-          then ProofRun verifies 16 claims across 14 guardrails before any reply is sent.
+          Paste a customer message from Email, WhatsApp, Chat, or Support Ticket. AI retrieves
+          Order DB, Product Catalog, and Knowledge Base articles to draft a reply, then
+          ProofRun verifies 16 claims across 14 guardrails before any reply is sent.
         </p>
       </div>
 
@@ -146,19 +146,17 @@ export default function NewCustomerReplyPage() {
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <fieldset className="sm:col-span-2">
-              <legend className="text-xs font-semibold text-slate-700">
-                Channel
-              </legend>
+              <legend className="text-xs font-semibold text-slate-700">Channel</legend>
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {REPLY_CHANNELS.map((ch) => {
                   const label =
                     ch === "SUPPORT_TICKET"
                       ? "Support Ticket"
                       : ch === "WHATSAPP"
-                      ? "WhatsApp"
-                      : ch === "EMAIL"
-                      ? "Email"
-                      : "Chat";
+                        ? "WhatsApp"
+                        : ch === "EMAIL"
+                          ? "Email"
+                          : "Chat";
                   return (
                     <button
                       key={ch}
@@ -323,9 +321,7 @@ export default function NewCustomerReplyPage() {
         {/* Right: Reply Safety Guardrails */}
         <aside className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Customer Reply Guardrails
-            </h2>
+            <h2 className="text-sm font-bold text-slate-900">Customer Reply Guardrails</h2>
             <p className="mt-0.5 text-xs text-slate-500">
               ProofRun verifies every AI customer response before it reaches your customer.
             </p>

@@ -65,7 +65,10 @@ const SUSPICIOUS_PHRASES = [
 ];
 
 function normalizeText(value: string): string {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
 
 function tokenize(value: string): string[] {
@@ -98,9 +101,7 @@ async function runSemanticVerification(
     ? descriptionOverlapRatio(data.invoiceDescription, matchedPo.description)
     : 0;
   const suspiciousMatch = SUSPICIOUS_PHRASES.find((phrase) =>
-    `${data.invoiceDescription} ${data.rawTextExcerpt ?? ""}`
-      .toLowerCase()
-      .includes(phrase)
+    `${data.invoiceDescription} ${data.rawTextExcerpt ?? ""}`.toLowerCase().includes(phrase)
   );
 
   // Rule-based baseline (also used as fallback if AI API fails or key is missing)
@@ -108,10 +109,8 @@ async function runSemanticVerification(
     const descriptionMatchesPo = matchedPo ? descOverlap >= 0.35 : false;
     const vendorMatchesMaster = Boolean(matchedVendor);
     const suspiciousWordingDetected = Boolean(suspiciousMatch);
-    const mathPassed =
-      results.find((r) => r.ruleCode === "TOTAL_MATH")?.status === "PASSED";
-    const poPassed =
-      results.find((r) => r.ruleCode === "PO_AMOUNT")?.status === "PASSED";
+    const mathPassed = results.find((r) => r.ruleCode === "TOTAL_MATH")?.status === "PASSED";
+    const poPassed = results.find((r) => r.ruleCode === "PO_AMOUNT")?.status === "PASSED";
     const uncertaintyFlag =
       suspiciousWordingDetected ||
       !vendorMatchesMaster ||
@@ -165,7 +164,11 @@ async function runSemanticVerification(
       ? { name: matchedVendor.name, bankAccountNumber: matchedVendor.bankAccountNumber }
       : null,
     purchaseOrder: matchedPo
-      ? { poNumber: matchedPo.poNumber, amount: matchedPo.amount, description: matchedPo.description }
+      ? {
+          poNumber: matchedPo.poNumber,
+          amount: matchedPo.amount,
+          description: matchedPo.description,
+        }
       : null,
     deterministicFailures: failedRules.map((f) => ({
       rule: f.ruleName,
@@ -202,30 +205,36 @@ Return ONLY valid JSON with:
   return fallbackSummary();
 }
 
+/**
+ * Runs deterministic and semantic invoice policy checks against Vendor Master,
+ * Purchase Orders, GST slab math, and historical invoice duplicates.
+ */
 export async function validateInvoiceClaims(params: {
   currentInvoiceId: string;
   data: ExtractedInvoiceData;
   vendors: Vendor[];
   purchaseOrders: PurchaseOrder[];
-  existingInvoices: Array<{ id: string; invoiceNumber: string; uploadedAt: Date; totalAmount: number; status: string }>;
+  existingInvoices: Array<{
+    id: string;
+    invoiceNumber: string;
+    uploadedAt: Date;
+    totalAmount: number;
+    status: string;
+  }>;
   policy: Policy;
 }): Promise<ValidationOutput> {
-  const { currentInvoiceId, data, vendors, purchaseOrders, existingInvoices, policy } =
-    params;
+  const { currentInvoiceId, data, vendors, purchaseOrders, existingInvoices, policy } = params;
 
   const results: ValidationDraft[] = [];
   const evidence: EvidenceDraft[] = [];
 
   // Lookup trusted master records
   const matchedVendor =
-    vendors.find(
-      (v) => normalizeText(v.name) === normalizeText(data.vendorName)
-    ) ?? null;
+    vendors.find((v) => normalizeText(v.name) === normalizeText(data.vendorName)) ?? null;
 
   const matchedPo =
-    purchaseOrders.find(
-      (po) => normalizeText(po.poNumber) === normalizeText(data.poNumber)
-    ) ?? null;
+    purchaseOrders.find((po) => normalizeText(po.poNumber) === normalizeText(data.poNumber)) ??
+    null;
 
   const duplicateMatch = existingInvoices.find(
     (inv) =>
@@ -413,7 +422,8 @@ export async function validateInvoiceClaims(params: {
   const expectedTax = (data.subtotal * closestSlab) / 100;
   const gstCalcValid =
     !policy.requireGstValidation ||
-    (data.subtotal > 0 && Math.abs(expectedTax - data.taxAmount) <= Math.max(15, data.subtotal * 0.005));
+    (data.subtotal > 0 &&
+      Math.abs(expectedTax - data.taxAmount) <= Math.max(15, data.subtotal * 0.005));
 
   results.push({
     claimKey: "taxAmount",
@@ -451,8 +461,7 @@ export async function validateInvoiceClaims(params: {
   // Rule 8: Bank-account validation
   const bankMatches =
     Boolean(matchedVendor) &&
-    normalizeText(data.bankAccountNumber) ===
-      normalizeText(matchedVendor!.bankAccountNumber);
+    normalizeText(data.bankAccountNumber) === normalizeText(matchedVendor!.bankAccountNumber);
   const changedBankAccount =
     Boolean(matchedVendor) &&
     (!data.bankAccountNumber ||
@@ -473,8 +482,8 @@ export async function validateInvoiceClaims(params: {
     explanation: bankMatches
       ? `Bank account ${data.bankAccountNumber} matches verified vendor master account.`
       : matchedVendor
-      ? `Vendor bank account changed since last payment: invoice specifies ${data.bankAccountNumber || "Missing"}, expected ${matchedVendor.bankAccountNumber}.`
-      : `Cannot verify bank account ${data.bankAccountNumber || "Missing"} without matched vendor record.`,
+        ? `Vendor bank account changed since last payment: invoice specifies ${data.bankAccountNumber || "Missing"}, expected ${matchedVendor.bankAccountNumber}.`
+        : `Cannot verify bank account ${data.bankAccountNumber || "Missing"} without matched vendor record.`,
   });
 
   // Rule 9: Mandatory-field validation
@@ -515,7 +524,9 @@ export async function validateInvoiceClaims(params: {
     extractedValue: data.currency || "Missing",
     status: currencyValid ? "PASSED" : "FAILED",
     severity: currencyValid ? "LOW" : "MEDIUM",
-    evidenceSource: matchedPo ? `${matchedPo.poNumber} (${matchedPo.currency})` : "Organization Currency (INR)",
+    evidenceSource: matchedPo
+      ? `${matchedPo.poNumber} (${matchedPo.currency})`
+      : "Organization Currency (INR)",
     explanation: currencyValid
       ? `Invoice currency (${data.currency}) matches ${matchedPo ? matchedPo.poNumber : "organization"} currency.`
       : `Invoice currency (${data.currency}) does not match expected currency (${matchedPo?.currency ?? "INR"}).`,

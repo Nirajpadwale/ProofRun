@@ -84,8 +84,8 @@ export default function RepliesDashboardPage() {
             Customer Reply Verification Dashboard
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            AI drafts support replies, while ProofRun verifies facts against Order DB,
-            Product Catalog, and Knowledge Base before any message reaches the customer.
+            AI drafts support replies, while ProofRun verifies facts against Order DB, Product
+            Catalog, and Knowledge Base before any message reaches the customer.
           </p>
         </div>
 
@@ -121,24 +121,18 @@ export default function RepliesDashboardPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
-                Messages Checked
-              </span>
+              <span className="text-xs font-semibold text-slate-500">Messages Checked</span>
               <MessageBubbleIcon className="h-4 w-4 text-[#2563EB]" />
             </div>
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {kpis?.totalMessages ?? 0}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Email, WhatsApp, chat & tickets
-            </p>
+            <p className="mt-1 text-xs text-slate-500">Email, WhatsApp, chat & tickets</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
-                Auto-Sent Replies
-              </span>
+              <span className="text-xs font-semibold text-slate-500">Auto-Sent Replies</span>
               <SendPlaneIcon className="h-4 w-4 text-[#16A34A]" />
             </div>
             <p className="mt-2 text-3xl font-bold tracking-tight text-[#15803D] tabular-nums">
@@ -151,9 +145,7 @@ export default function RepliesDashboardPage() {
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
-                Needs Human Review
-              </span>
+              <span className="text-xs font-semibold text-slate-500">Needs Human Review</span>
               <ClockOutlineIcon className="h-4 w-4 text-[#F59E0B]" />
             </div>
             <p className="mt-2 text-3xl font-bold tracking-tight text-[#B45309] tabular-nums">
@@ -174,9 +166,7 @@ export default function RepliesDashboardPage() {
             <p className="mt-2 text-3xl font-bold tracking-tight text-[#B91C1C] tabular-nums">
               {kpis?.blocked ?? 0}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Stopped before reaching customers
-            </p>
+            <p className="mt-1 text-xs text-slate-500">Stopped before reaching customers</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -204,9 +194,7 @@ export default function RepliesDashboardPage() {
             <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
               {kpis?.sensitiveDataLeaksPrevented ?? 0}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              PII & restricted advice guardrails
-            </p>
+            <p className="mt-1 text-xs text-slate-500">PII & restricted advice guardrails</p>
           </div>
 
           <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:col-span-2">
@@ -251,9 +239,7 @@ export default function RepliesDashboardPage() {
                   />
                   {item.name}
                 </span>
-                <span className="font-bold text-slate-900 tabular-nums">
-                  {item.value}
-                </span>
+                <span className="font-bold text-slate-900 tabular-nums">{item.value}</span>
               </div>
             ))}
           </div>

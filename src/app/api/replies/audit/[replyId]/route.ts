@@ -42,9 +42,6 @@ export async function GET(
     });
   } catch (err) {
     console.error("GET /api/replies/audit/[replyId] error:", err);
-    return NextResponse.json(
-      { error: "Failed to load reply audit trail" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load reply audit trail" }, { status: 500 });
   }
 }

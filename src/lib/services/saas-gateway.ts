@@ -68,9 +68,7 @@ export async function authenticateApiKey(
     };
   }
 
-  const sub = apiKey.organization.moduleSubscriptions.find(
-    (m) => m.moduleKey === moduleKey
-  );
+  const sub = apiKey.organization.moduleSubscriptions.find((m) => m.moduleKey === moduleKey);
   if (sub && !sub.enabled) {
     return {
       ok: false as const,
@@ -243,9 +241,7 @@ export async function recordExternalRequestAndDispatch(params: {
       status: params.status,
       allowExecution,
       initialDecisionJson: JSON.stringify(params.decisionPayload),
-      finalDecisionJson: allowExecution
-        ? JSON.stringify(params.decisionPayload)
-        : "{}",
+      finalDecisionJson: allowExecution ? JSON.stringify(params.decisionPayload) : "{}",
       revertedAt: allowExecution ? now : null,
     },
     create: {
@@ -259,9 +255,7 @@ export async function recordExternalRequestAndDispatch(params: {
       status: params.status,
       allowExecution,
       initialDecisionJson: JSON.stringify(params.decisionPayload),
-      finalDecisionJson: allowExecution
-        ? JSON.stringify(params.decisionPayload)
-        : "{}",
+      finalDecisionJson: allowExecution ? JSON.stringify(params.decisionPayload) : "{}",
       revertedAt: allowExecution ? now : null,
     },
   });

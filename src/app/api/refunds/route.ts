@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateRefundRequest, getActiveUser } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refundCreateJsonSchema } from "@/lib/schemas";
 import { rateLimitedResponse } from "@/lib/shared/api-response";
 import { processRefundRequest } from "@/lib/services/refund-pipeline";
 import {
@@ -76,14 +77,14 @@ export async function POST(request: Request) {
           (lower.endsWith(".png")
             ? "image/png"
             : lower.endsWith(".webp")
-            ? "image/webp"
-            : lower.endsWith(".svg")
-            ? "image/svg+xml"
-            : lower.endsWith(".pdf")
-            ? "application/pdf"
-            : lower.endsWith(".jpg") || lower.endsWith(".jpeg")
-            ? "image/jpeg"
-            : "");
+              ? "image/webp"
+              : lower.endsWith(".svg")
+                ? "image/svg+xml"
+                : lower.endsWith(".pdf")
+                  ? "application/pdf"
+                  : lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                    ? "image/jpeg"
+                    : "");
 
         if (!ALLOWED_PROOF_MIMES.has(inferredMime)) {
           return NextResponse.json(
@@ -104,18 +105,20 @@ export async function POST(request: Request) {
         proofMimeType = inferredMime;
       }
     } else {
-      const body = await request.json().catch(() => null);
-      customerMessage = typeof body?.customerMessage === "string" ? body.customerMessage.trim() : "";
-      customerNameOverride =
-        typeof body?.customerNameOverride === "string" ? body.customerNameOverride.trim() : "";
-      customerEmailOverride =
-        typeof body?.customerEmailOverride === "string" ? body.customerEmailOverride.trim() : "";
-      orderIdOverride = typeof body?.orderIdOverride === "string" ? body.orderIdOverride.trim() : "";
-      deliveryDateOverride =
-        typeof body?.deliveryDateOverride === "string" ? body.deliveryDateOverride.trim() : "";
-      if (typeof body?.requestedAmountOverride === "number" && body.requestedAmountOverride > 0) {
-        requestedAmountOverride = body.requestedAmountOverride;
+      const rawBody = await request.json().catch(() => null);
+      const parsed = refundCreateJsonSchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return NextResponse.json(
+          { error: parsed.error.issues[0]?.message || "Invalid refund payload" },
+          { status: 400 }
+        );
       }
+      customerMessage = parsed.data.customerMessage;
+      customerNameOverride = parsed.data.customerNameOverride;
+      customerEmailOverride = parsed.data.customerEmailOverride;
+      orderIdOverride = parsed.data.orderIdOverride;
+      deliveryDateOverride = parsed.data.deliveryDateOverride;
+      requestedAmountOverride = parsed.data.requestedAmountOverride;
     }
 
     if (!customerMessage || customerMessage.length < 10) {
@@ -157,16 +160,50 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
+    const { page, limit } = parsePaginationParams(searchParams);
 
-    const refunds = await prisma.refundRequest.findMany({
-      where: { organizationId: user.organizationId },
-      include: {
-        customer: true,
-        order: true,
-        validationResults: true,
+    const dbWhereMap: Record<string, Record<string, unknown>> = {
+      all: { organizationId: user.organizationId },
+      needs_review: {
+        organizationId: user.organizationId,
+        status: { in: ["NEEDS_REVIEW", "INFO_REQUESTED", "ESCALATED"] },
       },
-      orderBy: { createdAt: "desc" },
-    });
+      blocked: { organizationId: user.organizationId, status: "BLOCKED" },
+      auto_approved: { organizationId: user.organizationId, status: "AUTO_APPROVED" },
+      high_risk: {
+        organizationId: user.organizationId,
+        riskLevel: { in: ["HIGH", "CRITICAL"] },
+      },
+    };
+    const dbWhere = !search ? dbWhereMap[filter] : undefined;
+
+    const [refunds, dbTotal] = dbWhere
+      ? await Promise.all([
+          prisma.refundRequest.findMany({
+            where: dbWhere,
+            include: {
+              customer: true,
+              order: true,
+              validationResults: true,
+            },
+            orderBy: { createdAt: "desc" },
+            skip: (page - 1) * limit,
+            take: limit,
+          }),
+          prisma.refundRequest.count({ where: dbWhere }),
+        ])
+      : [
+          await prisma.refundRequest.findMany({
+            where: { organizationId: user.organizationId },
+            include: {
+              customer: true,
+              order: true,
+              validationResults: true,
+            },
+            orderBy: { createdAt: "desc" },
+          }),
+          0,
+        ];
 
     const enriched = refunds.map((r) => {
       const failedChecks = r.validationResults.filter((v) => v.status === "FAILED");
@@ -194,25 +231,22 @@ export async function GET(request: Request) {
       };
     });
 
+    if (dbWhere) {
+      const totalPages = Math.max(1, Math.ceil(dbTotal / limit));
+      return NextResponse.json({
+        refunds: enriched,
+        pagination: { page: Math.min(page, totalPages), limit, total: dbTotal, totalPages },
+      });
+    }
+
     const filtered = enriched.filter((item) => {
       if (search) {
-        const hay = `${item.customerName} ${item.orderId} ${item.productName} ${item.refundReason}`.toLowerCase();
+        const hay =
+          `${item.customerName} ${item.orderId} ${item.productName} ${item.refundReason}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
 
       switch (filter) {
-        case "needs_review":
-          return (
-            item.status === "NEEDS_REVIEW" ||
-            item.status === "INFO_REQUESTED" ||
-            item.status === "ESCALATED"
-          );
-        case "blocked":
-          return item.status === "BLOCKED";
-        case "auto_approved":
-          return item.status === "AUTO_APPROVED";
-        case "high_risk":
-          return item.riskLevel === "HIGH" || item.riskLevel === "CRITICAL";
         case "duplicate_risk":
           return item.hasDuplicateRisk;
         case "missing_evidence":
@@ -224,22 +258,13 @@ export async function GET(request: Request) {
       }
     });
 
-    const paginated = paginateItems(
-      filtered,
-      ...(() => {
-        const p = parsePaginationParams(searchParams);
-        return [p.page, p.limit] as const;
-      })()
-    );
+    const paginated = paginateItems(filtered, page, limit);
     return NextResponse.json({
       refunds: paginated.items,
       pagination: paginated.pagination,
     });
   } catch (err) {
     console.error("GET /api/refunds error:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch refund requests" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch refund requests" }, { status: 500 });
   }
 }

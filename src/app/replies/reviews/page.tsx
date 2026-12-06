@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ReplySubNav } from "@/components/replies/ReplySubNav";
 import { RiskBadge, StatusBadge } from "@/components/ui/Badge";
+import { PaginationControls } from "@/components/ui/PaginationControls";
+import type { PaginationMeta } from "@/lib/shared/pagination";
 import { SearchThinIcon, ShieldWarningIcon } from "@/components/ui/Icons";
 
 interface ReplyListRow {
@@ -44,27 +46,38 @@ const REPLY_FILTERS = [
 export default function ReplyReviewsPage() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [replies, setReplies] = useState<ReplyListRow[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadReplies = useCallback(async (nextFilter: string, nextSearch: string) => {
-    setLoading(true);
-    try {
-      const qs = new URLSearchParams({ filter: nextFilter, search: nextSearch });
-      const res = await fetch(`/api/replies?${qs.toString()}`);
-      const data = await res.json();
-      setReplies(data.replies ?? []);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadReplies = useCallback(
+    async (nextFilter: string, nextSearch: string, nextPage: number) => {
+      setLoading(true);
+      try {
+        const qs = new URLSearchParams({
+          filter: nextFilter,
+          search: nextSearch,
+          page: String(nextPage),
+          limit: "25",
+        });
+        const res = await fetch(`/api/replies?${qs.toString()}`);
+        const data = await res.json();
+        setReplies(data.replies ?? []);
+        setPagination(data.pagination ?? null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      void loadReplies(filter, search);
+      void loadReplies(filter, search, page);
     }, 150);
     return () => clearTimeout(timer);
-  }, [filter, search, loadReplies]);
+  }, [filter, page, search, loadReplies]);
 
   return (
     <div className="space-y-6">
@@ -99,7 +112,10 @@ export default function ReplyReviewsPage() {
             id="reply-inbox-search"
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by customer, email, order ID (ORD-2001), category, or draft text..."
             className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
@@ -112,7 +128,10 @@ export default function ReplyReviewsPage() {
               <button
                 key={f.key}
                 type="button"
-                onClick={() => setFilter(f.key)}
+                onClick={() => {
+                  setFilter(f.key);
+                  setPage(1);
+                }}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? "border-[#2563EB] bg-blue-50 text-[#1D4ED8]"
@@ -131,18 +150,35 @@ export default function ReplyReviewsPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="sr-only">
-              Customer reply verification queue showing customer, channel, draft preview, risk, and delivery status
+              Customer reply verification queue showing customer, channel, draft preview, risk,
+              and delivery status
             </caption>
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th scope="col" className="px-4 py-3">Customer / Order</th>
-                <th scope="col" className="px-4 py-3">Channel</th>
-                <th scope="col" className="px-4 py-3">Category & Sentiment</th>
-                <th scope="col" className="px-4 py-3">Draft Preview</th>
-                <th scope="col" className="px-4 py-3">Failed Checks</th>
-                <th scope="col" className="px-4 py-3">Risk</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3 text-right">Action</th>
+                <th scope="col" className="px-4 py-3">
+                  Customer / Order
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Channel
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Category & Sentiment
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Draft Preview
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Failed Checks
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Risk
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Status
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -160,10 +196,7 @@ export default function ReplyReviewsPage() {
                 </tr>
               ) : (
                 replies.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
+                  <tr key={row.id} className="transition-colors hover:bg-slate-50/70">
                     <td className="px-4 py-3.5 align-top">
                       <p className="font-semibold text-slate-900">{row.customerName}</p>
                       <p className="text-xs text-slate-500">
@@ -217,6 +250,11 @@ export default function ReplyReviewsPage() {
             </tbody>
           </table>
         </div>
+        <PaginationControls
+          pagination={pagination}
+          onPageChange={setPage}
+          itemLabel="customer replies"
+        />
       </div>
     </div>
   );

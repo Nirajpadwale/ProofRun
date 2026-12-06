@@ -6,7 +6,9 @@ import { validateCustomerReply } from "@/lib/services/reply-validator";
 import { calculateReplyRiskAndRoute } from "@/lib/services/reply-risk-scorer";
 import { logReplyAuditEvent } from "@/lib/services/reply-audit";
 
-export async function getOrCreateDefaultReplyPolicy(organizationId: string): Promise<ReplyPolicy> {
+export async function getOrCreateDefaultReplyPolicy(
+  organizationId: string
+): Promise<ReplyPolicy> {
   const existing = await prisma.replyPolicy.findUnique({
     where: { organizationId },
   });
@@ -17,6 +19,9 @@ export async function getOrCreateDefaultReplyPolicy(organizationId: string): Pro
   });
 }
 
+/**
+ * Orchestrates the 7-stage Customer Reply Guard pipeline: context -> AI draft -> verify -> score -> outbox -> audit.
+ */
 export async function processCustomerReplyPipeline(params: {
   organizationId?: string;
   channel: string;
@@ -287,8 +292,8 @@ export async function processCustomerReplyPipeline(params: {
     result: validation.hasBlockedViolation
       ? "VIOLATIONS_FOUND"
       : validation.requiresHumanReview
-      ? "REVIEW_TRIGGERED"
-      : "ALL_PASSED",
+        ? "REVIEW_TRIGGERED"
+        : "ALL_PASSED",
     evidenceReference: `${validation.results.filter((r) => r.status === "PASSED").length}/14 checks passed`,
     details: { issuesFound: validation.issuesFound },
   });
@@ -346,8 +351,8 @@ export async function processCustomerReplyPipeline(params: {
     action: isSent
       ? "Auto-approved and delivered via Outbox"
       : risk.routingDecision === "BLOCKED"
-      ? "Blocked unsafe customer reply"
-      : "Routed reply for human review",
+        ? "Blocked unsafe customer reply"
+        : "Routed reply for human review",
     result: risk.routingDecision,
     evidenceReference: `Risk Score ${risk.score}/100 (${risk.level})`,
   });

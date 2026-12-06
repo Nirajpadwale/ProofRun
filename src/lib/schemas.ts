@@ -240,14 +240,7 @@ export const companyRegisterSchema = z.object({
   email: z.string().email("Valid work email is required"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   modules: z
-    .array(
-      z.enum([
-        "INVOICE_PAYMENT",
-        "CUSTOMER_REFUND",
-        "CUSTOMER_REPLY",
-        "CRM_UPDATE",
-      ])
-    )
+    .array(z.enum(["INVOICE_PAYMENT", "CUSTOMER_REFUND", "CUSTOMER_REPLY", "CRM_UPDATE"]))
     .min(1, "Select at least one ProofRun module"),
 });
 
@@ -259,14 +252,7 @@ export const companyLoginSchema = z.object({
 export const apiKeyCreateSchema = z.object({
   name: z.string().min(2, "Key label is required").max(80),
   allowedModules: z
-    .array(
-      z.enum([
-        "INVOICE_PAYMENT",
-        "CUSTOMER_REFUND",
-        "CUSTOMER_REPLY",
-        "CRM_UPDATE",
-      ])
-    )
+    .array(z.enum(["INVOICE_PAYMENT", "CUSTOMER_REFUND", "CUSTOMER_REPLY", "CRM_UPDATE"]))
     .min(1),
 });
 
@@ -288,14 +274,36 @@ export const teamMemberCreateSchema = z.object({
 });
 
 export const externalVerifySchema = z.object({
-  module: z.enum([
-    "INVOICE_PAYMENT",
-    "CUSTOMER_REFUND",
-    "CUSTOMER_REPLY",
-    "CRM_UPDATE",
-  ]),
+  module: z.enum(["INVOICE_PAYMENT", "CUSTOMER_REFUND", "CUSTOMER_REPLY", "CRM_UPDATE"]),
   externalRefId: z.string().optional().default(""),
   callbackUrl: z.string().optional().default(""),
   sourceSiteUrl: z.string().optional().default(""),
   payload: z.record(z.unknown()),
+});
+
+export const refundCreateJsonSchema = z.object({
+  customerMessage: z
+    .string()
+    .trim()
+    .min(10, "Please enter or paste a customer refund message (at least 10 characters).")
+    .max(10000),
+  customerNameOverride: z.string().trim().max(200).optional().default(""),
+  customerEmailOverride: z.string().trim().max(200).optional().default(""),
+  orderIdOverride: z.string().trim().max(100).optional().default(""),
+  deliveryDateOverride: z.string().trim().max(100).optional().default(""),
+  requestedAmountOverride: z.number().positive().max(100_000_000).optional(),
+});
+
+export const replyCreateJsonSchema = z.object({
+  channel: z.string().trim().max(40).optional().default("EMAIL"),
+  ticketReference: z.string().trim().max(100).optional().default(""),
+  customerName: z.string().trim().max(200).optional().default(""),
+  customerEmail: z.string().trim().max(200).optional().default(""),
+  orderNumber: z.string().trim().max(100).optional().default(""),
+  messageText: z
+    .string()
+    .trim()
+    .min(1, "Please enter or paste a customer message to verify.")
+    .max(10000),
+  simulatedDraft: z.string().trim().max(10000).optional().default(""),
 });

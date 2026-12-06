@@ -22,7 +22,9 @@ export function ReplyPipelineStepper({
 }) {
   const currentStep = completed
     ? REPLY_PIPELINE_STEPS[REPLY_PIPELINE_STEPS.length - 1]
-    : REPLY_PIPELINE_STEPS[Math.min(Math.max(activeIndex, 0), REPLY_PIPELINE_STEPS.length - 1)];
+    : REPLY_PIPELINE_STEPS[
+        Math.min(Math.max(activeIndex, 0), REPLY_PIPELINE_STEPS.length - 1)
+      ];
 
   return (
     <div aria-label="Customer Reply verification pipeline progress" className="w-full">
@@ -44,8 +46,8 @@ export function ReplyPipelineStepper({
                 isDone
                   ? "border-green-200 bg-green-50/60"
                   : isCurrent
-                  ? "animate-pulse-ring border-blue-300 bg-blue-50/70"
-                  : "border-slate-200 bg-white"
+                    ? "animate-pulse-ring border-blue-300 bg-blue-50/70"
+                    : "border-slate-200 bg-white"
               }`}
             >
               <div
@@ -53,8 +55,8 @@ export function ReplyPipelineStepper({
                   isDone
                     ? "bg-[#15803D] text-white"
                     : isCurrent
-                    ? "bg-[#2563EB] text-white"
-                    : "border border-slate-200 bg-slate-50 text-slate-600"
+                      ? "bg-[#2563EB] text-white"
+                      : "border border-slate-200 bg-slate-50 text-slate-600"
                 }`}
               >
                 {isDone ? (
@@ -68,18 +70,12 @@ export function ReplyPipelineStepper({
               <div className="min-w-0">
                 <p
                   className={`text-xs font-bold ${
-                    isDone
-                      ? "text-[#15803D]"
-                      : isCurrent
-                      ? "text-[#1D4ED8]"
-                      : "text-slate-800"
+                    isDone ? "text-[#15803D]" : isCurrent ? "text-[#1D4ED8]" : "text-slate-800"
                   }`}
                 >
                   {step.label}
                 </p>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                  {step.desc}
-                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{step.desc}</p>
               </div>
             </li>
           );

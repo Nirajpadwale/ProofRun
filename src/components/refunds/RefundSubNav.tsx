@@ -3,11 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  NavGridIcon,
-  NavInboxIcon,
-  RefundArrowIcon,
-} from "@/components/ui/Icons";
+import { NavGridIcon, NavInboxIcon, RefundArrowIcon } from "@/components/ui/Icons";
 
 const SUB_TABS = [
   { href: "/refunds", label: "Refund Dashboard", icon: NavGridIcon, exact: true },
@@ -23,9 +19,7 @@ export function RefundSubNav() {
       <nav aria-label="Refund Guard sections" className="flex flex-wrap items-center gap-1">
         {SUB_TABS.map((tab) => {
           const Icon = tab.icon;
-          const active = tab.exact
-            ? pathname === tab.href
-            : pathname.startsWith(tab.href);
+          const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
 
           return (
             <Link

@@ -28,10 +28,7 @@ export async function GET() {
     });
   } catch (err) {
     console.error("GET /api/refunds/policies error:", err);
-    return NextResponse.json(
-      { error: "Failed to load refund policies" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load refund policies" }, { status: 500 });
   }
 }
 
@@ -79,9 +76,6 @@ export async function PATCH(request: Request) {
     });
   } catch (err) {
     console.error("PATCH /api/refunds/policies error:", err);
-    return NextResponse.json(
-      { error: "Failed to update refund policies" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to update refund policies" }, { status: 500 });
   }
 }

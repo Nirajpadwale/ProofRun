@@ -27,10 +27,7 @@ export async function GET() {
     });
   } catch (err) {
     console.error("GET /api/policies error:", err);
-    return NextResponse.json(
-      { error: "Failed to load policies" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load policies" }, { status: 500 });
   }
 }
 
@@ -85,9 +82,6 @@ export async function PATCH(request: Request) {
     });
   } catch (err) {
     console.error("PATCH /api/policies error:", err);
-    return NextResponse.json(
-      { error: "Failed to update policies" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to update policies" }, { status: 500 });
   }
 }

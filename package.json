@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src tests",
+    "format:check": "prettier --check src tests",
     "db:push": "prisma db push",
     "test": "vitest run",
     "test:watch": "vitest",

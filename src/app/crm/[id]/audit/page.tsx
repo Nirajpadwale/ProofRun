@@ -72,7 +72,9 @@ export default function CrmAuditTrailPage() {
 
       <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
         {loading ? (
-          <p className="py-8 text-center text-sm text-slate-500">Loading CRM audit timeline...</p>
+          <p className="py-8 text-center text-sm text-slate-500">
+            Loading CRM audit timeline...
+          </p>
         ) : !data?.events?.length ? (
           <p className="py-8 text-center text-sm text-slate-500">No audit events recorded.</p>
         ) : (
@@ -84,8 +86,8 @@ export default function CrmAuditTrailPage() {
                     ev.actorType === "AI"
                       ? "bg-[#7C3AED]"
                       : ev.actorType === "REVIEWER"
-                      ? "bg-[#15803D]"
-                      : "bg-[#2563EB]"
+                        ? "bg-[#15803D]"
+                        : "bg-[#2563EB]"
                   }`}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -100,8 +102,8 @@ export default function CrmAuditTrailPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">
-                  Actor: <span className="font-semibold text-slate-800">{ev.actorName}</span> · Result:{" "}
-                  <span className="font-semibold text-slate-800">{ev.result}</span>
+                  Actor: <span className="font-semibold text-slate-800">{ev.actorName}</span> ·
+                  Result: <span className="font-semibold text-slate-800">{ev.result}</span>
                 </p>
                 {ev.evidenceReference && (
                   <p className="mt-1 text-xs text-slate-500">

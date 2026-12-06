@@ -140,9 +140,6 @@ export async function handleRefundReviewerDecision(
     });
   } catch (err) {
     console.error("Refund reviewer decision error:", err);
-    return NextResponse.json(
-      { error: "Failed to record refund decision" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to record refund decision" }, { status: 500 });
   }
 }

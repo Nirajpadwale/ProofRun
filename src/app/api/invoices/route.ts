@@ -14,15 +14,48 @@ export async function GET(request: Request) {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
     const { page, limit } = parsePaginationParams(searchParams);
 
-    const invoices = await prisma.invoice.findMany({
-      where: { organizationId: user.organizationId },
-      include: {
-        vendor: true,
-        purchaseOrder: true,
-        validationResults: true,
+    const dbWhereMap: Record<string, Record<string, unknown>> = {
+      all: { organizationId: user.organizationId },
+      needs_review: {
+        organizationId: user.organizationId,
+        status: { in: ["NEEDS_REVIEW", "CORRECTION_REQUESTED", "ESCALATED"] },
       },
-      orderBy: { uploadedAt: "desc" },
-    });
+      blocked: { organizationId: user.organizationId, status: "BLOCKED" },
+      auto_approved: { organizationId: user.organizationId, status: "AUTO_APPROVED" },
+      high_risk: {
+        organizationId: user.organizationId,
+        riskLevel: { in: ["HIGH", "CRITICAL"] },
+      },
+    };
+    const dbWhere = !search ? dbWhereMap[filter] : undefined;
+
+    const [invoices, dbTotal] = dbWhere
+      ? await Promise.all([
+          prisma.invoice.findMany({
+            where: dbWhere,
+            include: {
+              vendor: true,
+              purchaseOrder: true,
+              validationResults: true,
+            },
+            orderBy: { uploadedAt: "desc" },
+            skip: (page - 1) * limit,
+            take: limit,
+          }),
+          prisma.invoice.count({ where: dbWhere }),
+        ])
+      : [
+          await prisma.invoice.findMany({
+            where: { organizationId: user.organizationId },
+            include: {
+              vendor: true,
+              purchaseOrder: true,
+              validationResults: true,
+            },
+            orderBy: { uploadedAt: "desc" },
+          }),
+          0,
+        ];
 
     const enriched = invoices.map((inv) => {
       const failedChecks = inv.validationResults.filter((v) => v.status === "FAILED");
@@ -47,6 +80,14 @@ export async function GET(request: Request) {
       };
     });
 
+    if (dbWhere) {
+      const totalPages = Math.max(1, Math.ceil(dbTotal / limit));
+      return NextResponse.json({
+        invoices: enriched,
+        pagination: { page: Math.min(page, totalPages), limit, total: dbTotal, totalPages },
+      });
+    }
+
     const filtered = enriched.filter((item) => {
       if (search) {
         const hay = `${item.invoiceNumber} ${item.vendorName} ${item.poNumber}`.toLowerCase();
@@ -54,14 +95,6 @@ export async function GET(request: Request) {
       }
 
       switch (filter) {
-        case "needs_review":
-          return item.status === "NEEDS_REVIEW" || item.status === "CORRECTION_REQUESTED" || item.status === "ESCALATED";
-        case "blocked":
-          return item.status === "BLOCKED";
-        case "auto_approved":
-          return item.status === "AUTO_APPROVED";
-        case "high_risk":
-          return item.riskLevel === "HIGH" || item.riskLevel === "CRITICAL";
         case "duplicate_risk":
           return item.hasDuplicateRisk;
         case "bank_risk":
@@ -78,9 +111,6 @@ export async function GET(request: Request) {
     });
   } catch (err) {
     console.error("GET /api/invoices error:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch invoices" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch invoices" }, { status: 500 });
   }
 }

@@ -2,18 +2,13 @@ import type { CrmPolicy } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { UserRole } from "@/lib/types";
 import { retrieveCrmContext } from "@/lib/services/crm-context";
-import {
-  extractCrmUpdateProposal,
-  generateCrmClaims,
-} from "@/lib/services/crm-extractor";
+import { extractCrmUpdateProposal, generateCrmClaims } from "@/lib/services/crm-extractor";
 import { validateCrmUpdateProposal } from "@/lib/services/crm-validator";
 import { calculateCrmRiskAndRoute } from "@/lib/services/crm-risk-scorer";
 import { applyCrmMutation } from "@/lib/services/crm-applier";
 import { logCrmAuditEvent } from "@/lib/services/crm-audit";
 
-export async function getOrCreateDefaultCrmPolicy(
-  organizationId: string
-): Promise<CrmPolicy> {
+export async function getOrCreateDefaultCrmPolicy(organizationId: string): Promise<CrmPolicy> {
   const existing = await prisma.crmPolicy.findUnique({
     where: { organizationId },
   });
@@ -21,6 +16,9 @@ export async function getOrCreateDefaultCrmPolicy(
   return prisma.crmPolicy.create({ data: { organizationId } });
 }
 
+/**
+ * Orchestrates the 7-stage CRM Update Guard pipeline: context -> extract -> validate -> score -> apply -> audit.
+ */
 export async function processCrmUpdatePipeline(params: {
   organizationId?: string;
   rawInputText: string;
@@ -119,10 +117,8 @@ export async function processCrmUpdatePipeline(params: {
       contactEmailRaw: extraction.extracted.contactEmail,
       dealCodeRaw: extraction.extracted.dealCode,
       dealNameRaw: extraction.extracted.dealName,
-      proposedDealValue:
-        extraction.extracted.dealValue ?? context.deal?.dealValue ?? 0,
-      proposedStage:
-        extraction.extracted.dealStage || context.deal?.stage || "",
+      proposedDealValue: extraction.extracted.dealValue ?? context.deal?.dealValue ?? 0,
+      proposedStage: extraction.extracted.dealStage || context.deal?.stage || "",
       proposedCloseDate: extraction.extracted.expectedCloseDate,
       isDeleteRequest: extraction.extracted.isDeleteRequest,
       isPrivacyConsentChange: extraction.extracted.isPrivacyConsentChange,
@@ -298,8 +294,8 @@ export async function processCrmUpdatePipeline(params: {
     result: validation.hasBlockedViolation
       ? "VIOLATIONS_FOUND"
       : validation.hasValueChangeAboveThreshold || validation.hasDuplicateRisk
-      ? "REVIEW_REQUIRED"
-      : "ALL_PASSED",
+        ? "REVIEW_REQUIRED"
+        : "ALL_PASSED",
     evidenceReference: `${
       validation.results.filter((r) => r.status === "PASSED").length
     }/14 passed`,

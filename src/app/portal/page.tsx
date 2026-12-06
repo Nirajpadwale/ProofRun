@@ -181,9 +181,7 @@ export default function ApiBillingPortalPage() {
 
   const handleGenerateKey = async (e: React.FormEvent) => {
     e.preventDefault();
-    const enabledMods = (data?.modules || [])
-      .filter((m) => m.enabled)
-      .map((m) => m.key);
+    const enabledMods = (data?.modules || []).filter((m) => m.enabled).map((m) => m.key);
     const res = await fetch("/api/portal/keys", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -233,7 +231,11 @@ export default function ApiBillingPortalPage() {
     });
     const json = await res.json();
     if (!res.ok) {
-      addToast({ title: "Could not add authority", description: json.error, variant: "error" });
+      addToast({
+        title: "Could not add authority",
+        description: json.error,
+        variant: "error",
+      });
       return;
     }
     setMemberName("");
@@ -269,8 +271,8 @@ export default function ApiBillingPortalPage() {
             {data.organization.name} — API & Billing Portal
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Drop one API key into your website, pay only per verification call, and let
-            your company authorities review & approve flagged items cleanly.
+            Drop one API key into your website, pay only per verification call, and let your
+            company authorities review & approve flagged items cleanly.
           </p>
         </div>
 
@@ -412,7 +414,10 @@ export default function ApiBillingPortalPage() {
 
             <form onSubmit={handleGenerateKey} className="mt-4 flex flex-wrap items-end gap-2">
               <div className="min-w-[180px] flex-1">
-                <label htmlFor="portal-api-key-name" className="block text-[11px] font-semibold text-slate-700">
+                <label
+                  htmlFor="portal-api-key-name"
+                  className="block text-[11px] font-semibold text-slate-700"
+                >
                   API Key Label
                 </label>
                 <input
@@ -435,12 +440,14 @@ export default function ApiBillingPortalPage() {
 
             <div className="mt-4 divide-y divide-slate-100">
               {data.apiKeys.map((k) => (
-                <div key={k.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                <div
+                  key={k.id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                >
                   <div>
                     <p className="font-bold text-slate-900">{k.name}</p>
                     <p className="text-[11px] text-slate-500">
-                      <code>{k.keyPrefix}••••••••</code> · {k.totalCalls} calls ·{" "}
-                      {k.status}
+                      <code>{k.keyPrefix}••••••••</code> · {k.totalCalls} calls · {k.status}
                     </p>
                   </div>
                   {k.status === "ACTIVE" && (
@@ -470,7 +477,10 @@ export default function ApiBillingPortalPage() {
             </p>
             <form onSubmit={handleSaveWebhook} className="mt-3 flex items-end gap-2">
               <div className="flex-1">
-                <label htmlFor="portal-webhook-url" className="block text-[11px] font-semibold text-slate-700">
+                <label
+                  htmlFor="portal-webhook-url"
+                  className="block text-[11px] font-semibold text-slate-700"
+                >
                   Callback Webhook URL
                 </label>
                 <input
@@ -497,13 +507,17 @@ export default function ApiBillingPortalPage() {
               Company Authority Credentials ({data.teamMembers.length})
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Create login credentials for your company&apos;s Finance/Sales/Support authorities.
+              Create login credentials for your company&apos;s Finance/Sales/Support
+              authorities.
             </p>
 
             <form onSubmit={handleAddAuthority} className="mt-3 space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="portal-member-name" className="block text-[11px] font-semibold text-slate-700">
+                  <label
+                    htmlFor="portal-member-name"
+                    className="block text-[11px] font-semibold text-slate-700"
+                  >
                     Authority Name
                   </label>
                   <input
@@ -517,7 +531,10 @@ export default function ApiBillingPortalPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="portal-member-email" className="block text-[11px] font-semibold text-slate-700">
+                  <label
+                    htmlFor="portal-member-email"
+                    className="block text-[11px] font-semibold text-slate-700"
+                  >
                     Authority Email
                   </label>
                   <input
@@ -533,7 +550,10 @@ export default function ApiBillingPortalPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="portal-member-password" className="block text-[11px] font-semibold text-slate-700">
+                  <label
+                    htmlFor="portal-member-password"
+                    className="block text-[11px] font-semibold text-slate-700"
+                  >
                     Password
                   </label>
                   <input
@@ -548,7 +568,10 @@ export default function ApiBillingPortalPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="portal-member-role" className="block text-[11px] font-semibold text-slate-700">
+                  <label
+                    htmlFor="portal-member-role"
+                    className="block text-[11px] font-semibold text-slate-700"
+                  >
                     Authority Role
                   </label>
                   <select
@@ -630,9 +653,7 @@ export default function ApiBillingPortalPage() {
           </h2>
           <div className="mt-3 divide-y divide-slate-100 text-xs">
             {data.webhookDeliveries.length === 0 ? (
-              <p className="py-6 text-center text-slate-500">
-                No webhook callbacks sent yet.
-              </p>
+              <p className="py-6 text-center text-slate-500">No webhook callbacks sent yet.</p>
             ) : (
               data.webhookDeliveries.slice(0, 10).map((wh) => (
                 <div key={wh.id} className="flex items-center justify-between gap-2 py-2.5">

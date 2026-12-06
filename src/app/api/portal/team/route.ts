@@ -58,9 +58,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ member: created }, { status: 201 });
   } catch (err) {
     console.error("POST /api/portal/team error:", err);
-    return NextResponse.json(
-      { error: "Failed to create authority account" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to create authority account" }, { status: 500 });
   }
 }

@@ -73,11 +73,7 @@ export default function NewCrmUpdatePage() {
         title: `CRM Update routed: ${u.status.replace(/_/g, " ")}`,
         description: `Risk score ${u.riskScore}/100 (${u.riskLevel})`,
         variant:
-          u.status === "APPLIED"
-            ? "success"
-            : u.status === "BLOCKED"
-            ? "error"
-            : "warning",
+          u.status === "APPLIED" ? "success" : u.status === "BLOCKED" ? "error" : "warning",
       });
       router.push(`/crm/${u.id}`);
     } catch (err) {
@@ -98,7 +94,8 @@ export default function NewCrmUpdatePage() {
     if (!rawInputText.trim()) {
       addToast({
         title: "CRM notes required",
-        description: "Paste sales-call notes, email thread, meeting notes, or a CRM change request.",
+        description:
+          "Paste sales-call notes, email thread, meeting notes, or a CRM change request.",
         variant: "warning",
       });
       return;
@@ -118,8 +115,8 @@ export default function NewCrmUpdatePage() {
           New CRM Update Check
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-600">
-          Paste sales-call notes, an email thread, meeting notes, or a CRM change request.
-          AI proposes CRM mutations, and ProofRun verifies 16 claims across 14 revenue guardrails
+          Paste sales-call notes, an email thread, meeting notes, or a CRM change request. AI
+          proposes CRM mutations, and ProofRun verifies 16 claims across 14 revenue guardrails
           before modifying any account, contact, or deal record.
         </p>
       </div>
@@ -265,9 +262,7 @@ export default function NewCrmUpdatePage() {
         {/* Right: CRM Update Verification Guardrails */}
         <aside className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              CRM Revenue & Policy Checks
-            </h2>
+            <h2 className="text-sm font-bold text-slate-900">CRM Revenue & Policy Checks</h2>
             <p className="mt-0.5 text-xs text-slate-500">
               Every AI CRM proposal is validated against existing account records and revenue
               governance before modifying pipeline data.

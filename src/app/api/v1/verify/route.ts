@@ -38,8 +38,7 @@ export async function POST(request: Request) {
         }
       );
     }
-    const rawKey =
-      request.headers.get("x-api-key") || request.headers.get("authorization");
+    const rawKey = request.headers.get("x-api-key") || request.headers.get("authorization");
     const contentType = request.headers.get("content-type") || "";
 
     let moduleKey: WorkflowType = "INVOICE_PAYMENT";
@@ -51,7 +50,7 @@ export async function POST(request: Request) {
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      moduleKey = (String(formData.get("module") || "INVOICE_PAYMENT") as WorkflowType);
+      moduleKey = String(formData.get("module") || "INVOICE_PAYMENT") as WorkflowType;
       externalRefId = String(formData.get("externalRefId") || "");
       callbackUrl = String(formData.get("callbackUrl") || "");
       sourceSiteUrl = String(formData.get("sourceSiteUrl") || "");
@@ -100,7 +99,9 @@ export async function POST(request: Request) {
         fileName = uploadedFile.name;
         mimeType = uploadedFile.type || "application/pdf";
       } else {
-        const invNum = String(payload.invoiceNumber || `INV-${Date.now().toString().slice(-4)}`);
+        const invNum = String(
+          payload.invoiceNumber || `INV-${Date.now().toString().slice(-4)}`
+        );
         const vendor = String(payload.vendorName || "Sharma Enterprises");
         const poNum = String(payload.poNumber || "PO-8891");
         const total = Number(payload.totalAmount ?? 43300);
@@ -109,8 +110,7 @@ export async function POST(request: Request) {
         const desc = String(payload.description || "Client Website Invoice Submission");
         const invDate = String(payload.invoiceDate || new Date().toISOString().slice(0, 10));
         const dueDate = String(
-          payload.dueDate ||
-            new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
+          payload.dueDate || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
         );
         const subtotal = Math.round(total / 1.18);
         const tax = Math.max(0, total - subtotal);
@@ -220,8 +220,7 @@ export async function POST(request: Request) {
           typeof payload.customerName === "string" ? payload.customerName : undefined,
         customerEmailOverride:
           typeof payload.customerEmail === "string" ? payload.customerEmail : undefined,
-        orderIdOverride:
-          typeof payload.orderId === "string" ? payload.orderId : undefined,
+        orderIdOverride: typeof payload.orderId === "string" ? payload.orderId : undefined,
         requestedAmountOverride:
           typeof payload.requestedAmount === "number" ? payload.requestedAmount : undefined,
         deliveryDateOverride:

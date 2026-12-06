@@ -13,7 +13,9 @@ export interface RefundExtractInput {
 
 export function inferProductCategory(text: string): string {
   const lower = text.toLowerCase();
-  if (/(t-shirt|tshirt|shirt|jeans|jacket|hoodie|apparel|dress|kurta|trouser|cloth)/.test(lower)) {
+  if (
+    /(t-shirt|tshirt|shirt|jeans|jacket|hoodie|apparel|dress|kurta|trouser|cloth)/.test(lower)
+  ) {
     return "Apparel";
   }
   if (/(shoe|sneaker|boot|sandal|footwear)/.test(lower)) {
@@ -59,7 +61,11 @@ function detectRefundReason(text: string): string {
     }
   }
   const lower = text.toLowerCase();
-  if (/cracked|broken|damaged|shattered|torn|dented|hole|holes|stain|dirt|stich|stitch/.test(lower)) {
+  if (
+    /cracked|broken|damaged|shattered|torn|dented|hole|holes|stain|dirt|stich|stitch/.test(
+      lower
+    )
+  ) {
     return "Damaged product";
   }
   if (/wrong\s+item|different\s+item|incorrect\s+product|wrong\s+size/.test(lower)) {
@@ -136,9 +142,7 @@ export function mockExtractRefund(params: RefundExtractInput): ExtractedRefundDa
 
   const combinedText = [customerMessage, proofDocumentText || ""].filter(Boolean).join("\n");
 
-  const emailMatch = combinedText.match(
-    /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
-  );
+  const emailMatch = combinedText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
 
   const orderMatch = combinedText.match(/\b(ORD-[0-9]{3,6})\b/i);
   const orderId = (orderIdOverride?.trim() || orderMatch?.[1] || "").toUpperCase();
@@ -161,9 +165,7 @@ export function mockExtractRefund(params: RefundExtractInput): ExtractedRefundDa
   const purchaseMatch = combinedText.match(
     /(?:purchased|ordered(?:\s+on)?)\s*(?:on\s*)?(\d{4}-\d{2}-\d{2})/i
   );
-  const deliveryMatch = combinedText.match(
-    /delivered(?:\s+on)?\s*(\d{4}-\d{2}-\d{2})/i
-  );
+  const deliveryMatch = combinedText.match(/delivered(?:\s+on)?\s*(\d{4}-\d{2}-\d{2})/i);
 
   const productPatterns = [
     /ordered\s+(?:a\s+|the\s+)?([A-Za-z0-9\s\-]+?)\s+(?:under|for|on)\s+Order/i,

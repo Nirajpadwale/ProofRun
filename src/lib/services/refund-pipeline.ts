@@ -8,6 +8,9 @@ import { validateRefundClaims } from "@/lib/services/refund-validator";
 import { calculateRefundRiskAndRoute } from "@/lib/services/refund-risk-scorer";
 import { logRefundAuditEvent } from "@/lib/services/refund-audit";
 
+/**
+ * Orchestrates the 6-stage Refund Guard pipeline: extract -> validate -> score -> persist -> audit.
+ */
 export async function processRefundRequest(params: {
   customerMessage: string;
   customerNameOverride?: string;
@@ -219,7 +222,7 @@ export async function processRefundRequest(params: {
       await prisma.refundEvidence.create({
         data: {
           refundRequestId: refundRequest.id,
-          claimId: ev.claimKey ? claimMap.get(ev.claimKey) ?? null : null,
+          claimId: ev.claimKey ? (claimMap.get(ev.claimKey) ?? null) : null,
           sourceType: ev.sourceType,
           referenceId: ev.referenceId,
           referenceLabel: ev.referenceLabel,
@@ -317,7 +320,8 @@ export async function processRefundRequest(params: {
         customerNameRaw: validation.matchedCustomer?.name ?? extracted.customerName,
         customerEmailRaw: validation.matchedCustomer?.email ?? extracted.customerEmail,
         productNameRaw: validation.matchedOrder?.productName ?? extracted.productName,
-        productCategoryRaw: validation.matchedOrder?.productCategory ?? extracted.productCategory,
+        productCategoryRaw:
+          validation.matchedOrder?.productCategory ?? extracted.productCategory,
         purchaseDateRaw: validation.matchedOrder?.purchaseDate ?? extracted.purchaseDate,
         deliveryDateRaw: validation.matchedOrder?.deliveryDate ?? extracted.deliveryDate,
         refundReasonRaw: extracted.refundReason,

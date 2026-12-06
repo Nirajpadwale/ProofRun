@@ -130,7 +130,8 @@ export async function createDisposableE2ETenant(): Promise<E2ETenantContext> {
     },
   });
 
-  const daysAgo = (d: number) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+  const daysAgo = (d: number) =>
+    new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
 
   await prisma.order.createMany({
     data: [
@@ -188,7 +189,8 @@ export async function createDisposableE2ETenant(): Promise<E2ETenantContext> {
       code: "KB-101",
       title: "Shipping & Order Tracking Policy",
       category: "Order status",
-      summary: "Confirmed delivery dates may only be shared when present on the Order DB record.",
+      summary:
+        "Confirmed delivery dates may only be shared when present on the Order DB record.",
       content: "Provide exact shipment status and confirmed ETA.",
       tags: "shipping,tracking,order",
     },
@@ -301,11 +303,21 @@ export async function cleanupDisposableE2ETenant(organizationId: string) {
   await prisma.organizationModule.deleteMany({ where: { organizationId } });
 
   if (crmIds.length) {
-    await prisma.crmUpdateAuditEvent.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
-    await prisma.crmUpdateApproval.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
-    await prisma.crmUpdateRiskAssessment.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
-    await prisma.crmUpdateValidationResult.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
-    await prisma.crmUpdateEvidence.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
+    await prisma.crmUpdateAuditEvent.deleteMany({
+      where: { crmUpdateRequestId: { in: crmIds } },
+    });
+    await prisma.crmUpdateApproval.deleteMany({
+      where: { crmUpdateRequestId: { in: crmIds } },
+    });
+    await prisma.crmUpdateRiskAssessment.deleteMany({
+      where: { crmUpdateRequestId: { in: crmIds } },
+    });
+    await prisma.crmUpdateValidationResult.deleteMany({
+      where: { crmUpdateRequestId: { in: crmIds } },
+    });
+    await prisma.crmUpdateEvidence.deleteMany({
+      where: { crmUpdateRequestId: { in: crmIds } },
+    });
     await prisma.crmUpdateClaim.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
     await prisma.workflowRun.deleteMany({ where: { crmUpdateRequestId: { in: crmIds } } });
     await prisma.crmUpdateRequest.deleteMany({ where: { id: { in: crmIds } } });
@@ -319,8 +331,12 @@ export async function cleanupDisposableE2ETenant(organizationId: string) {
   if (repIds.length) {
     await prisma.replyAuditEvent.deleteMany({ where: { customerReplyId: { in: repIds } } });
     await prisma.replyApproval.deleteMany({ where: { customerReplyId: { in: repIds } } });
-    await prisma.replyRiskAssessment.deleteMany({ where: { customerReplyId: { in: repIds } } });
-    await prisma.replyValidationResult.deleteMany({ where: { customerReplyId: { in: repIds } } });
+    await prisma.replyRiskAssessment.deleteMany({
+      where: { customerReplyId: { in: repIds } },
+    });
+    await prisma.replyValidationResult.deleteMany({
+      where: { customerReplyId: { in: repIds } },
+    });
     await prisma.replyEvidence.deleteMany({ where: { customerReplyId: { in: repIds } } });
     await prisma.replyClaim.deleteMany({ where: { customerReplyId: { in: repIds } } });
     await prisma.workflowRun.deleteMany({ where: { customerReplyId: { in: repIds } } });
@@ -334,8 +350,12 @@ export async function cleanupDisposableE2ETenant(organizationId: string) {
   if (refIds.length) {
     await prisma.refundAuditEvent.deleteMany({ where: { refundRequestId: { in: refIds } } });
     await prisma.refundApproval.deleteMany({ where: { refundRequestId: { in: refIds } } });
-    await prisma.refundRiskAssessment.deleteMany({ where: { refundRequestId: { in: refIds } } });
-    await prisma.refundValidationResult.deleteMany({ where: { refundRequestId: { in: refIds } } });
+    await prisma.refundRiskAssessment.deleteMany({
+      where: { refundRequestId: { in: refIds } },
+    });
+    await prisma.refundValidationResult.deleteMany({
+      where: { refundRequestId: { in: refIds } },
+    });
     await prisma.refundEvidence.deleteMany({ where: { refundRequestId: { in: refIds } } });
     await prisma.refundClaim.deleteMany({ where: { refundRequestId: { in: refIds } } });
     await prisma.workflowRun.deleteMany({ where: { refundRequestId: { in: refIds } } });

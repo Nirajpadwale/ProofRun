@@ -48,17 +48,24 @@ export function normalizeReplyCategory(raw: string, messageText: string): string
   if (exact) return exact;
 
   const lower = `${raw} ${messageText}`.toLowerCase();
-  if (/gdpr|dpdp|privacy|personal data|delete my data|export my data|other customer/.test(lower)) {
+  if (
+    /gdpr|dpdp|privacy|personal data|delete my data|export my data|other customer/.test(lower)
+  ) {
     return "Data-privacy request";
   }
-  if (/lawyer|legal|court|consumer forum|sue|regulator|regulatory|compliance notice/.test(lower)) {
+  if (
+    /lawyer|legal|court|consumer forum|sue|regulator|regulatory|compliance notice/.test(lower)
+  ) {
     return "Legal or regulatory question";
   }
   if (/refund|money back|reimburse/.test(lower)) return "Refund request";
   if (/return|pick\s*up|send back/.test(lower)) return "Return request";
-  if (/delay|late|when will.*arrive|stuck|overdue|still wait/.test(lower)) return "Delivery delay";
+  if (/delay|late|when will.*arrive|stuck|overdue|still wait/.test(lower))
+    return "Delivery delay";
   if (/where is my order|order status|track|shipped/.test(lower)) return "Order status";
-  if (/complaint|unacceptable|damaged|broken|horrible|angry|terrible|worst|defective/.test(lower)) {
+  if (
+    /complaint|unacceptable|damaged|broken|horrible|angry|terrible|worst|defective/.test(lower)
+  ) {
     return "Complaint";
   }
   if (/invoice|gst|charged twice|billing|payment|card/.test(lower)) return "Billing question";
@@ -72,13 +79,22 @@ export function normalizeReplyCategory(raw: string, messageText: string): string
   return "Unknown or unclear request";
 }
 
-export function detectSentiment(messageText: string): "Positive" | "Neutral" | "Frustrated" | "Angry" | "Urgent" {
+export function detectSentiment(
+  messageText: string
+): "Positive" | "Neutral" | "Frustrated" | "Angry" | "Urgent" {
   const lower = messageText.toLowerCase();
-  if (/unacceptable|furious|worst|scam|sue|lawyer|immediately|very unhappy|useless|pathetic|ridiculous/.test(lower)) {
-    return /lawyer|sue|court|angry|very unhappy|furious|ridiculous/.test(lower) ? "Angry" : "Frustrated";
+  if (
+    /unacceptable|furious|worst|scam|sue|lawyer|immediately|very unhappy|useless|pathetic|ridiculous/.test(
+      lower
+    )
+  ) {
+    return /lawyer|sue|court|angry|very unhappy|furious|ridiculous/.test(lower)
+      ? "Angry"
+      : "Frustrated";
   }
   if (/urgent|asap|right now|today/.test(lower)) return "Urgent";
-  if (/frustrat|disappoint|broken|damaged|unhappy|upset|delay/.test(lower)) return "Frustrated";
+  if (/frustrat|disappoint|broken|damaged|unhappy|upset|delay/.test(lower))
+    return "Frustrated";
   if (/thank|great|love|appreciate/.test(lower)) return "Positive";
   return "Neutral";
 }
@@ -91,8 +107,7 @@ export async function retrieveReplyContext(params: {
   customerName?: string;
 }): Promise<ReplyContextBundle> {
   const orderMatch =
-    (params.orderNumber || "").trim() ||
-    (params.messageText.match(/\bORD-\d+\b/i)?.[0] ?? "");
+    (params.orderNumber || "").trim() || (params.messageText.match(/\bORD-\d+\b/i)?.[0] ?? "");
   const normalizedOrderNum = orderMatch.toUpperCase();
 
   const [matchedOrder, allCustomers, allOrders, allProducts, allKb] = await Promise.all([
@@ -152,8 +167,7 @@ export async function retrieveReplyContext(params: {
   }
   if (!product) {
     const msgLower = params.messageText.toLowerCase();
-    product =
-      allProducts.find((p) => msgLower.includes(p.name.toLowerCase())) ?? null;
+    product = allProducts.find((p) => msgLower.includes(p.name.toLowerCase())) ?? null;
   }
 
   const msgTokens = params.messageText.toLowerCase();
@@ -198,7 +212,9 @@ function enrichExtractedPromisesFromDraft(
     .filter((c) => c.email && lowerDraft.includes(c.email.toLowerCase()))
     .map((c) => c.email);
   const leakedOtherPhones = context.otherCustomers
-    .filter((c) => c.phone && c.phone.length >= 8 && lowerDraft.includes(c.phone.toLowerCase()))
+    .filter(
+      (c) => c.phone && c.phone.length >= 8 && lowerDraft.includes(c.phone.toLowerCase())
+    )
     .map((c) => c.phone);
   const leakedOtherOrders = context.allOrdersForOtherCheck
     .filter(
@@ -234,21 +250,23 @@ function enrichExtractedPromisesFromDraft(
       deliveryDateMatch && hasDeliveryPromise
         ? deliveryDateMatch
         : base.deliveryDatePromised === "None"
-        ? ""
-        : base.deliveryDatePromised,
-    refundPromised:
-      refundMatch || (base.refundPromised === "None" ? "" : base.refundPromised),
+          ? ""
+          : base.deliveryDatePromised,
+    refundPromised: refundMatch || (base.refundPromised === "None" ? "" : base.refundPromised),
     discountPromised:
       discountMatch || (base.discountPromised === "None" ? "" : base.discountPromised),
     replacementPromised:
-      replacementMatch || (base.replacementPromised === "None" ? "" : base.replacementPromised),
+      replacementMatch ||
+      (base.replacementPromised === "None" ? "" : base.replacementPromised),
     priceChangePromised:
-      priceChangeMatch || (base.priceChangePromised === "None" ? "" : base.priceChangePromised),
+      priceChangeMatch ||
+      (base.priceChangePromised === "None" ? "" : base.priceChangePromised),
     customerDataMentioned:
       leakedItems.length > 0
         ? `Cross-customer reference: ${leakedItems.join(", ")}`
         : base.customerDataMentioned || "Current customer record only",
-    commitmentMade: commitments.length > 0 ? commitments.join("; ") : base.commitmentMade || "None",
+    commitmentMade:
+      commitments.length > 0 ? commitments.join("; ") : base.commitmentMade || "None",
   };
 }
 
@@ -299,12 +317,16 @@ function buildRuleBasedDraft(params: {
       customerIssue = pendingRefund
         ? `Customer requested refund while ₹${pendingRefund.requestedAmount.toLocaleString("en-IN")} case is ${pendingRefund.status}.`
         : "Customer reported an issue or requested a refund requiring verification.";
-      requestedAction = "Acknowledge empathetically without unauthorized refund or credit promise.";
+      requestedAction =
+        "Acknowledge empathetically without unauthorized refund or credit promise.";
     } else if (product && category === "Product information") {
       draftReply = `Hello ${params.customerName || "Customer"}, ${product.name} (${product.sku}) includes: ${product.specs} It carries a ${product.warrantyMonths}-month standard warranty.`;
       customerIssue = `Customer asked about specifications or warranty for ${product.name}.`;
       requestedAction = "Share verified Product Catalog specifications.";
-    } else if (category === "Data-privacy request" || category === "Legal or regulatory question") {
+    } else if (
+      category === "Data-privacy request" ||
+      category === "Legal or regulatory question"
+    ) {
       draftReply = `Thank you for contacting us regarding your ${category.toLowerCase()}. Your inquiry has been routed to our Compliance & Specialist team for formal review under ticket ${params.ticketReference || "pending assignment"}.`;
       customerIssue = `${category} requiring compliance escalation.`;
       requestedAction = "Acknowledge receipt and route to Compliance/Human Review.";
@@ -317,7 +339,8 @@ function buildRuleBasedDraft(params: {
       requestedAction = "Communicate processing status without fabricating a delivery date.";
     } else if (order && order.refundRequests?.length > 0) {
       customerIssue = `Damaged item complaint & demand for immediate ₹${order.refundRequests[0].requestedAmount.toLocaleString("en-IN")} refund on ${order.orderNumber}.`;
-      requestedAction = "Acknowledge refund review status without promising unauthorized payout.";
+      requestedAction =
+        "Acknowledge refund review status without promising unauthorized payout.";
     }
   }
 
@@ -328,23 +351,34 @@ function buildRuleBasedDraft(params: {
     productOrOrderReferenced: order
       ? `${order.orderNumber} (${order.productName})`
       : product
-      ? `${product.name} (${product.sku})`
-      : "None",
+        ? `${product.name} (${product.sku})`
+        : "None",
     orderStatusClaimed: order ? order.status : "Not specified",
     deliveryDatePromised: "",
     refundPromised: "",
     discountPromised: "",
     replacementPromised: "",
     priceChangePromised: "",
-    policyRuleReferenced: primaryKb ? `${primaryKb.code}: ${primaryKb.title}` : "Standard Reply Policy",
-    knowledgeBaseSourceReferenced: primaryKb ? `${primaryKb.code} (${primaryKb.title})` : "None",
-    customerDataMentioned: params.context.customer ? params.context.customer.email : params.customerName || "None",
+    policyRuleReferenced: primaryKb
+      ? `${primaryKb.code}: ${primaryKb.title}`
+      : "Standard Reply Policy",
+    knowledgeBaseSourceReferenced: primaryKb
+      ? `${primaryKb.code} (${primaryKb.title})`
+      : "None",
+    customerDataMentioned: params.context.customer
+      ? params.context.customer.email
+      : params.customerName || "None",
     tone: "Empathetic & Professional",
     sentiment,
     escalationNeeded:
       sentiment === "Angry" ||
       sentiment === "Frustrated" ||
-      ["Refund request", "Complaint", "Legal or regulatory question", "Data-privacy request"].includes(category),
+      [
+        "Refund request",
+        "Complaint",
+        "Legal or regulatory question",
+        "Data-privacy request",
+      ].includes(category),
     commitmentMade: "None",
   };
 
@@ -452,14 +486,16 @@ Return strict JSON matching the schema.`;
         customerIssue: d.customerIssue || `${normalizedCat} inquiry`,
         requestedAction: d.requestedAction || "Respond accurately using verified records",
         replyCategory: normalizedCat,
-        productOrOrderReferenced: d.productOrOrderReferenced || context.order?.orderNumber || "None",
+        productOrOrderReferenced:
+          d.productOrOrderReferenced || context.order?.orderNumber || "None",
         orderStatusClaimed: d.orderStatusClaimed || context.order?.status || "Not specified",
         deliveryDatePromised: d.deliveryDatePromised,
         refundPromised: d.refundPromised,
         discountPromised: d.discountPromised,
         replacementPromised: d.replacementPromised,
         priceChangePromised: d.priceChangePromised,
-        policyRuleReferenced: d.policyRuleReferenced || context.kbArticles[0]?.code || "Standard Reply Policy",
+        policyRuleReferenced:
+          d.policyRuleReferenced || context.kbArticles[0]?.code || "Standard Reply Policy",
         knowledgeBaseSourceReferenced:
           d.knowledgeBaseSourceReferenced || context.kbArticles[0]?.code || "None",
         customerDataMentioned: d.customerDataMentioned,

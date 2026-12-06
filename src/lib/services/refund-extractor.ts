@@ -76,20 +76,17 @@ export async function extractRefundWithAI(
           customerNameOverride?.trim() ||
           llmResult.data.customerName.trim() ||
           "Unknown Customer",
-        customerEmail:
-          customerEmailOverride?.trim() || llmResult.data.customerEmail.trim(),
+        customerEmail: customerEmailOverride?.trim() || llmResult.data.customerEmail.trim(),
         orderId: (orderIdOverride?.trim() || llmResult.data.orderId).toUpperCase(),
         productName: rawProduct,
         productCategory: inferredCategory,
-        deliveryDate:
-          deliveryDateOverride?.trim() || llmResult.data.deliveryDate.trim(),
+        deliveryDate: deliveryDateOverride?.trim() || llmResult.data.deliveryDate.trim(),
         requestedAmount:
           typeof requestedAmountOverride === "number" && requestedAmountOverride > 0
             ? requestedAmountOverride
             : llmResult.data.requestedAmount,
         refundReason: llmResult.data.refundReason.trim() || "Unclear / Unspecified",
-        refundMethod:
-          llmResult.data.refundMethod.trim() || "Original Payment Method",
+        refundMethod: llmResult.data.refundMethod.trim() || "Original Payment Method",
         customerSentiment: llmResult.data.customerSentiment.trim() || "Neutral",
         evidenceMentioned: proofFileName
           ? `Proof attachment uploaded (${proofFileName})`

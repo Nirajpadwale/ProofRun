@@ -55,10 +55,7 @@ export async function POST(request: Request) {
     );
   } catch (err) {
     console.error("POST /api/portal/keys error:", err);
-    return NextResponse.json(
-      { error: "Failed to generate API key" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to generate API key" }, { status: 500 });
   }
 }
 
@@ -97,9 +94,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("DELETE /api/portal/keys error:", err);
-    return NextResponse.json(
-      { error: "Failed to revoke API key" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to revoke API key" }, { status: 500 });
   }
 }

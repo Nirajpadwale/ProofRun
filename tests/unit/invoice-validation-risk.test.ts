@@ -61,7 +61,12 @@ function makeInvoiceData(overrides: Partial<ExtractedInvoiceData> = {}): Extract
     invoiceAmount: 43300,
     currency: "INR",
     lineItems: [
-      { description: "IT Hardware and Compliance Servers", quantity: 1, unitPrice: 36694.92, amount: 36694.92 },
+      {
+        description: "IT Hardware and Compliance Servers",
+        quantity: 1,
+        unitPrice: 36694.92,
+        amount: 36694.92,
+      },
     ],
     subtotal: 36694.92,
     taxAmount: 6605.08,
@@ -291,7 +296,11 @@ describe("Invoice Validation & Risk Scoring", () => {
     // HIGH (61-85) -> BLOCKED due to duplicate (+40 +25 = 65)
     const high = calculateRiskAndRoute({
       totalAmount: 10000,
-      validation: makeValidation({ duplicateDetected: true, amountMismatch: true, anyFailed: true }),
+      validation: makeValidation({
+        duplicateDetected: true,
+        amountMismatch: true,
+        anyFailed: true,
+      }),
       policy: basePolicy,
     });
     expect(high.level).toBe("HIGH");

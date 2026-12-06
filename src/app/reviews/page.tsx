@@ -5,11 +5,9 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { RiskBadge, StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import {
-  ArrowRightThinIcon,
-  SearchThinIcon,
-  UploadArrowIcon,
-} from "@/components/ui/Icons";
+import { PaginationControls } from "@/components/ui/PaginationControls";
+import type { PaginationMeta } from "@/lib/shared/pagination";
+import { ArrowRightThinIcon, SearchThinIcon, UploadArrowIcon } from "@/components/ui/Icons";
 import { formatINR } from "@/lib/types";
 
 interface InboxInvoice {
@@ -42,6 +40,8 @@ const FILTERS = [
 export default function ReviewsPage() {
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [invoices, setInvoices] = useState<InboxInvoice[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,6 +49,8 @@ export default function ReviewsPage() {
     const controller = new AbortController();
     const params = new URLSearchParams();
     params.set("filter", filter);
+    params.set("page", String(page));
+    params.set("limit", "25");
     if (search.trim()) params.set("search", search.trim());
     fetch(`/api/invoices?${params.toString()}`, {
       cache: "no-store",
@@ -56,20 +58,21 @@ export default function ReviewsPage() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data) setInvoices(data.invoices ?? []);
+        if (data) {
+          setInvoices(data.invoices ?? []);
+          setPagination(data.pagination ?? null);
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [filter, search]);
+  }, [filter, page, search]);
 
   return (
     <div className="animate-fade-slide space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Review Inbox
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Review Inbox</h1>
           <p className="mt-1 text-sm text-slate-600">
             Inspect flagged, blocked, and auto-approved invoices with claim-level evidence.
           </p>
@@ -94,7 +97,10 @@ export default function ReviewsPage() {
                 <button
                   key={f.key}
                   type="button"
-                  onClick={() => setFilter(f.key)}
+                  onClick={() => {
+                    setFilter(f.key);
+                    setPage(1);
+                  }}
                   aria-pressed={active}
                   className={`h-8 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                     active
@@ -133,7 +139,10 @@ export default function ReviewsPage() {
                 id="inbox-search"
                 type="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search invoice #, vendor, PO..."
                 className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
@@ -166,27 +175,43 @@ export default function ReviewsPage() {
           >
             <table className="w-full min-w-[920px] border-collapse text-left text-sm">
               <caption className="sr-only">
-                Invoices verification queue showing risk score, policy checks, and approval status
+                Invoices verification queue showing risk score, policy checks, and approval
+                status
               </caption>
               <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
                 <tr>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Invoice #</th>
-                  <th scope="col" className="px-4 py-3.5">Vendor</th>
-                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">Amount</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">PO Number</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Risk Level</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Status</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Checks</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Uploaded</th>
-                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Invoice #
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Vendor
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">
+                    Amount
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    PO Number
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Risk Level
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Status
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Checks
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Uploaded
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">
+                    Action
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {invoices.map((inv) => (
-                  <tr
-                    key={inv.id}
-                    className="transition-colors hover:bg-blue-50/30"
-                  >
+                  <tr key={inv.id} className="transition-colors hover:bg-blue-50/30">
                     <td className="px-4 py-3.5 font-bold whitespace-nowrap tabular-nums text-slate-900">
                       <Link href={`/invoices/${inv.id}`} className="hover:text-[#2563EB]">
                         {inv.invoiceNumber}
@@ -211,8 +236,8 @@ export default function ReviewsPage() {
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
                           inv.failedCount > 0
-                            ? "bg-red-50 text-[#DC2626]"
-                            : "bg-green-50 text-[#16A34A]"
+                            ? "bg-red-50 text-[#B91C1C]"
+                            : "bg-green-50 text-[#15803D]"
                         }`}
                       >
                         {inv.failedCount} failed
@@ -235,6 +260,11 @@ export default function ReviewsPage() {
               </tbody>
             </table>
           </div>
+          <PaginationControls
+            pagination={pagination}
+            onPageChange={setPage}
+            itemLabel="invoices"
+          />
         </Card>
       )}
     </div>

@@ -5,8 +5,18 @@ import { SessionUser, UserRole } from "@/lib/types";
 
 export const AUTH_COOKIE_NAME = "proofrun_auth_session";
 
+let runtimeFallbackSecret: string | null = null;
+
 function getSessionSecret(): string {
-  return process.env.SESSION_SECRET || "proofrun-multi-tenant-session-secret-2026";
+  const configured = process.env.SESSION_SECRET?.trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === "production") {
+    if (!runtimeFallbackSecret) {
+      runtimeFallbackSecret = crypto.randomBytes(32).toString("hex");
+    }
+    return runtimeFallbackSecret;
+  }
+  return "proofrun-dev-local-session-secret";
 }
 
 export function hashPassword(password: string): string {
@@ -30,10 +40,7 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 export function signAuthCookie(userId: string): string {
-  const sig = crypto
-    .createHmac("sha256", getSessionSecret())
-    .update(userId)
-    .digest("hex");
+  const sig = crypto.createHmac("sha256", getSessionSecret()).update(userId).digest("hex");
   return `${userId}.${sig}`;
 }
 
@@ -72,11 +79,7 @@ export async function getActiveUser(): Promise<SessionUser | null> {
 
   // On frontend-only Vercel deployments without DATABASE_URL, hydrate session via Render BACKEND_URL
   if (!process.env.DATABASE_URL) {
-    const backendUrl = (
-      process.env.BACKEND_URL ||
-      process.env.NEXT_PUBLIC_BACKEND_URL ||
-      ""
-    )
+    const backendUrl = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "")
       .trim()
       .replace(/\/+$/, "");
 
@@ -233,10 +236,7 @@ export function canReviewReplyAction(params: {
     };
   }
 
-  if (
-    role === "SUPPORT_AGENT" &&
-    (decision === "APPROVE_SEND" || decision === "EDIT_SEND")
-  ) {
+  if (role === "SUPPORT_AGENT" && (decision === "APPROVE_SEND" || decision === "EDIT_SEND")) {
     return {
       allowed: false,
       reason:
@@ -279,7 +279,11 @@ export function canReviewCrmUpdateAction(params: {
     isWonOrHighRisk,
   } = params;
 
-  if (role === "COMPLIANCE_OFFICER" || role === "SUPPORT_AGENT" || role === "FINANCE_REVIEWER") {
+  if (
+    role === "COMPLIANCE_OFFICER" ||
+    role === "SUPPORT_AGENT" ||
+    role === "FINANCE_REVIEWER"
+  ) {
     return {
       allowed: false,
       reason:

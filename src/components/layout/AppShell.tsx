@@ -108,8 +108,10 @@ function getActiveModuleId(pathname: string): ModuleGroup["id"] | null {
 
 function getBreadcrumb(pathname: string): { section: string; title: string } {
   if (pathname === "/") return { section: "Invoice Guard", title: "Dashboard" };
-  if (pathname.startsWith("/reviews")) return { section: "Invoice Guard", title: "Review Inbox" };
-  if (pathname.startsWith("/upload")) return { section: "Invoice Guard", title: "Upload Invoice" };
+  if (pathname.startsWith("/reviews"))
+    return { section: "Invoice Guard", title: "Review Inbox" };
+  if (pathname.startsWith("/upload"))
+    return { section: "Invoice Guard", title: "Upload Invoice" };
   if (pathname.startsWith("/invoices")) {
     return {
       section: "Invoice Guard",
@@ -117,8 +119,10 @@ function getBreadcrumb(pathname: string): { section: string; title: string } {
     };
   }
   if (pathname === "/refunds") return { section: "Refund Guard", title: "Dashboard" };
-  if (pathname.startsWith("/refunds/reviews")) return { section: "Refund Guard", title: "Review Inbox" };
-  if (pathname.startsWith("/refunds/new")) return { section: "Refund Guard", title: "New Refund Check" };
+  if (pathname.startsWith("/refunds/reviews"))
+    return { section: "Refund Guard", title: "Review Inbox" };
+  if (pathname.startsWith("/refunds/new"))
+    return { section: "Refund Guard", title: "New Refund Check" };
   if (pathname.startsWith("/refunds/")) {
     return {
       section: "Refund Guard",
@@ -126,8 +130,10 @@ function getBreadcrumb(pathname: string): { section: string; title: string } {
     };
   }
   if (pathname === "/replies") return { section: "Reply Guard", title: "Dashboard" };
-  if (pathname.startsWith("/replies/reviews")) return { section: "Reply Guard", title: "Review Inbox" };
-  if (pathname.startsWith("/replies/new")) return { section: "Reply Guard", title: "Draft & Verify Reply" };
+  if (pathname.startsWith("/replies/reviews"))
+    return { section: "Reply Guard", title: "Review Inbox" };
+  if (pathname.startsWith("/replies/new"))
+    return { section: "Reply Guard", title: "Draft & Verify Reply" };
   if (pathname.startsWith("/replies/")) {
     return {
       section: "Reply Guard",
@@ -135,17 +141,22 @@ function getBreadcrumb(pathname: string): { section: string; title: string } {
     };
   }
   if (pathname === "/crm") return { section: "CRM Update Guard", title: "Dashboard" };
-  if (pathname.startsWith("/crm/reviews")) return { section: "CRM Update Guard", title: "Review Inbox" };
-  if (pathname.startsWith("/crm/new")) return { section: "CRM Update Guard", title: "New CRM Update" };
+  if (pathname.startsWith("/crm/reviews"))
+    return { section: "CRM Update Guard", title: "Review Inbox" };
+  if (pathname.startsWith("/crm/new"))
+    return { section: "CRM Update Guard", title: "New CRM Update" };
   if (pathname.startsWith("/crm/")) {
     return {
       section: "CRM Update Guard",
       title: pathname.endsWith("/audit") ? "Audit Trail" : "Verification Workspace",
     };
   }
-  if (pathname === "/portal/simulator") return { section: "Developer Platform", title: "Client Website Simulator" };
-  if (pathname.startsWith("/portal")) return { section: "Developer Platform", title: "API Keys & Billing" };
-  if (pathname.startsWith("/settings")) return { section: "Administration", title: "Policy Settings" };
+  if (pathname === "/portal/simulator")
+    return { section: "Developer Platform", title: "Client Website Simulator" };
+  if (pathname.startsWith("/portal"))
+    return { section: "Developer Platform", title: "API Keys & Billing" };
+  if (pathname.startsWith("/settings"))
+    return { section: "Administration", title: "Policy Settings" };
   return { section: "ProofRun", title: "Workspace" };
 }
 
@@ -216,10 +227,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
-      if (
-        roleMenuRef.current &&
-        !roleMenuRef.current.contains(event.target as Node)
-      ) {
+      if (roleMenuRef.current && !roleMenuRef.current.contains(event.target as Node)) {
         setRoleMenuOpen(false);
       }
     }
@@ -265,12 +273,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     activeModuleId === "crm"
       ? { href: "/crm/new", label: "New CRM Update", icon: BriefcaseDealIcon }
       : activeModuleId === "reply"
-      ? { href: "/replies/new", label: "New Customer Reply", icon: MessageBubbleIcon }
-      : activeModuleId === "refund"
-      ? { href: "/refunds/new", label: "New Refund Check", icon: RefundArrowIcon }
-      : pathname.startsWith("/portal")
-      ? { href: "/portal/simulator", label: "Test Simulator", icon: LockGuardIcon }
-      : { href: "/upload", label: "Upload Invoice", icon: UploadArrowIcon };
+        ? { href: "/replies/new", label: "New Customer Reply", icon: MessageBubbleIcon }
+        : activeModuleId === "refund"
+          ? { href: "/refunds/new", label: "New Refund Check", icon: RefundArrowIcon }
+          : pathname.startsWith("/portal")
+            ? { href: "/portal/simulator", label: "Test Simulator", icon: LockGuardIcon }
+            : { href: "/upload", label: "Upload Invoice", icon: UploadArrowIcon };
 
   const PrimaryCtaIcon = primaryCta.icon;
 
@@ -469,9 +477,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Active Workspace
               </span>
             </div>
-            <p className="mt-1.5 truncate text-xs font-bold text-slate-900">
-              {displayOrg}
-            </p>
+            <p className="mt-1.5 truncate text-xs font-bold text-slate-900">{displayOrg}</p>
             <div className="mt-2.5 flex items-center gap-2">
               <Link
                 href="/portal"
@@ -570,7 +576,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div className="hidden min-w-0 items-center gap-2 text-sm sm:flex">
                 <span className="font-medium text-slate-600">{breadcrumb.section}</span>
-                <span aria-hidden="true" className="text-slate-500">/</span>
+                <span aria-hidden="true" className="text-slate-500">
+                  /
+                </span>
                 <span className="truncate font-bold text-slate-900">{breadcrumb.title}</span>
               </div>
             </div>
@@ -651,7 +659,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="flex items-center justify-between rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <span>API Keys & Billing</span>
-                        <span aria-hidden="true" className="text-slate-600">→</span>
+                        <span aria-hidden="true" className="text-slate-600">
+                          →
+                        </span>
                       </Link>
                       <Link
                         href="/portal/simulator"
@@ -659,7 +669,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="flex items-center justify-between rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <span>Client Website Simulator</span>
-                        <span aria-hidden="true" className="text-slate-600">→</span>
+                        <span aria-hidden="true" className="text-slate-600">
+                          →
+                        </span>
                       </Link>
                       <Link
                         href="/settings"
@@ -667,7 +679,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="flex items-center justify-between rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <span>Policy Settings</span>
-                        <span aria-hidden="true" className="text-slate-600">→</span>
+                        <span aria-hidden="true" className="text-slate-600">
+                          →
+                        </span>
                       </Link>
                     </div>
 

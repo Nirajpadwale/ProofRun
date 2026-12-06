@@ -281,28 +281,32 @@ export const MODULE_PRICING_CATALOG: ProofRunModulePricing[] = [
   {
     key: "INVOICE_PAYMENT",
     title: "Invoice Payment Verification",
-    description: "Validates uploaded invoices against vendor master, POs, GST, and duplicate history before payout.",
+    description:
+      "Validates uploaded invoices against vendor master, POs, GST, and duplicate history before payout.",
     pricePerCallInr: 5,
     dashboardHref: "/",
   },
   {
     key: "CUSTOMER_REFUND",
     title: "Customer Refund Guard",
-    description: "Verifies refund requests against order history, return window, proof of damage, and duplicate claims.",
+    description:
+      "Verifies refund requests against order history, return window, proof of damage, and duplicate claims.",
     pricePerCallInr: 4,
     dashboardHref: "/refunds",
   },
   {
     key: "CUSTOMER_REPLY",
     title: "Customer Reply Guard",
-    description: "Checks AI customer support replies for unapproved promises, PII exposure, and KB alignment.",
+    description:
+      "Checks AI customer support replies for unapproved promises, PII exposure, and KB alignment.",
     pricePerCallInr: 2,
     dashboardHref: "/replies",
   },
   {
     key: "CRM_UPDATE",
     title: "CRM Update Guard",
-    description: "Validates proposed CRM deal stage, value, owner, close date, and duplicate contacts before updating.",
+    description:
+      "Validates proposed CRM deal stage, value, owner, close date, and duplicate contacts before updating.",
     pricePerCallInr: 4,
     dashboardHref: "/crm",
   },

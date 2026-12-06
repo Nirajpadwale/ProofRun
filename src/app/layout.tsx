@@ -27,7 +27,9 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className={`bg-[#FAFBFF] ${plusJakarta.variable}`}>
-      <body className={`min-h-screen bg-[#FAFBFF] ${plusJakarta.className} text-slate-900 antialiased`}>
+      <body
+        className={`min-h-screen bg-[#FAFBFF] ${plusJakarta.className} text-slate-900 antialiased`}
+      >
         <SessionProvider initialUser={activeUser}>
           <ToastProvider>
             <AppShell>{children}</AppShell>

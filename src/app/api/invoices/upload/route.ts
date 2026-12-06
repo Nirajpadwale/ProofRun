@@ -59,16 +59,18 @@ export async function POST(request: Request) {
         (lower.endsWith(".pdf")
           ? "application/pdf"
           : lower.endsWith(".png")
-          ? "image/png"
-          : lower.endsWith(".webp")
-          ? "image/webp"
-          : lower.endsWith(".jpg") || lower.endsWith(".jpeg")
-          ? "image/jpeg"
-          : "");
+            ? "image/png"
+            : lower.endsWith(".webp")
+              ? "image/webp"
+              : lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                ? "image/jpeg"
+                : "");
 
       if (!ALLOWED_MIME_TYPES.has(inferredMime)) {
         return NextResponse.json(
-          { error: "Unsupported file format. Please upload a PDF, PNG, JPG, or WEBP invoice." },
+          {
+            error: "Unsupported file format. Please upload a PDF, PNG, JPG, or WEBP invoice.",
+          },
           { status: 400 }
         );
       }
@@ -78,10 +80,7 @@ export async function POST(request: Request) {
       originalName = file.name;
       mimeType = inferredMime;
     } else {
-      return NextResponse.json(
-        { error: "No invoice file provided." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "No invoice file provided." }, { status: 400 });
     }
 
     const uploadsDir = path.join(process.cwd(), "uploads");

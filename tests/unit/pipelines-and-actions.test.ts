@@ -6,27 +6,41 @@ const { mockPrisma, mockGetActiveUser, mockCallLLM, mockExtractText } = vi.hoist
     findUnique: vi.fn(),
     findFirst: vi.fn(),
     findMany: vi.fn().mockResolvedValue([]),
-    create: vi.fn().mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
-      id: "gen-1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      ...data,
-    })),
+    create: vi
+      .fn()
+      .mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "gen-1",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...data,
+      })),
     createMany: vi.fn().mockResolvedValue({ count: 1 }),
     deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     count: vi.fn().mockResolvedValue(0),
-    update: vi.fn().mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
-      id: "gen-1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      ...data,
-    })),
-    upsert: vi.fn().mockImplementation(async ({ create, update }: { create: Record<string, unknown>; update: Record<string, unknown> }) => ({
-      id: "gen-1",
-      ...create,
-      ...update,
-    })),
+    update: vi
+      .fn()
+      .mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({
+        id: "gen-1",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...data,
+      })),
+    upsert: vi
+      .fn()
+      .mockImplementation(
+        async ({
+          create,
+          update,
+        }: {
+          create: Record<string, unknown>;
+          update: Record<string, unknown>;
+        }) => ({
+          id: "gen-1",
+          ...create,
+          ...update,
+        })
+      ),
   });
 
   return {

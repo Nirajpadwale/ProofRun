@@ -271,7 +271,11 @@ describe("Refund Validation & Risk Scoring", () => {
     });
 
     expect(
-      calculateRefundRiskAndRoute({ requestedAmount: 1000, validation: makeVal(), policy: basePolicy }).level
+      calculateRefundRiskAndRoute({
+        requestedAmount: 1000,
+        validation: makeVal(),
+        policy: basePolicy,
+      }).level
     ).toBe("LOW");
 
     const med = calculateRefundRiskAndRoute({
@@ -284,7 +288,11 @@ describe("Refund Validation & Risk Scoring", () => {
 
     const high = calculateRefundRiskAndRoute({
       requestedAmount: 4500,
-      validation: makeVal({ outsideWindow: true, exceedsOrderAmount: true, missingEvidence: true }),
+      validation: makeVal({
+        outsideWindow: true,
+        exceedsOrderAmount: true,
+        missingEvidence: true,
+      }),
       policy: basePolicy,
     });
     expect(high.level).toBe("HIGH");

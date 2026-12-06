@@ -24,35 +24,42 @@ export async function GET() {
     }
     const orgId = user.organizationId;
 
-    const [org, modules, apiKeys, teamMembers, usageLogs, externalRequests, webhookDeliveries] =
-      await Promise.all([
-        prisma.organization.findUnique({ where: { id: orgId } }),
-        prisma.organizationModule.findMany({ where: { organizationId: orgId } }),
-        prisma.apiKey.findMany({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: "desc" },
-        }),
-        prisma.user.findMany({
-          where: { organizationId: orgId },
-          select: { id: true, name: true, email: true, role: true, createdAt: true },
-          orderBy: { createdAt: "asc" },
-        }),
-        prisma.usageChargeLog.findMany({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: "desc" },
-          take: 30,
-        }),
-        prisma.externalVerificationRequest.findMany({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: "desc" },
-          take: 25,
-        }),
-        prisma.webhookDelivery.findMany({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: "desc" },
-          take: 25,
-        }),
-      ]);
+    const [
+      org,
+      modules,
+      apiKeys,
+      teamMembers,
+      usageLogs,
+      externalRequests,
+      webhookDeliveries,
+    ] = await Promise.all([
+      prisma.organization.findUnique({ where: { id: orgId } }),
+      prisma.organizationModule.findMany({ where: { organizationId: orgId } }),
+      prisma.apiKey.findMany({
+        where: { organizationId: orgId },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.user.findMany({
+        where: { organizationId: orgId },
+        select: { id: true, name: true, email: true, role: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.usageChargeLog.findMany({
+        where: { organizationId: orgId },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      }),
+      prisma.externalVerificationRequest.findMany({
+        where: { organizationId: orgId },
+        orderBy: { createdAt: "desc" },
+        take: 25,
+      }),
+      prisma.webhookDelivery.findMany({
+        where: { organizationId: orgId },
+        orderBy: { createdAt: "desc" },
+        take: 25,
+      }),
+    ]);
 
     if (!org) {
       return NextResponse.json({ error: "Organization not found" }, { status: 404 });

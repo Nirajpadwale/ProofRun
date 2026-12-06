@@ -1,3 +1,4 @@
+import path from "path";
 import type { NextConfig } from "next";
 
 function resolveBackendUrl(): string {
@@ -14,6 +15,7 @@ function resolveBackendUrl(): string {
 }
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: path.join(__dirname),
   serverExternalPackages: ["pdf-parse"],
   async headers() {
     return [

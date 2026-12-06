@@ -1,14 +1,7 @@
 import { callStructuredJsonLLM, type LLMMode } from "@/lib/llm";
 import { crmExtractionOutputSchema } from "@/lib/schemas";
-import {
-  CRM_DEAL_STAGES,
-  CRM_UPDATE_TYPES,
-  ExtractedCrmUpdateData,
-} from "@/lib/types";
-import {
-  CrmContextBundle,
-  extractIndianRupeeNumbers,
-} from "@/lib/services/crm-context";
+import { CRM_DEAL_STAGES, CRM_UPDATE_TYPES, ExtractedCrmUpdateData } from "@/lib/types";
+import { CrmContextBundle, extractIndianRupeeNumbers } from "@/lib/services/crm-context";
 
 export interface CrmClaimItem {
   claimKey: string;
@@ -99,44 +92,44 @@ function buildRuleBasedExtraction(params: {
       rawInputText
     );
 
-  const detectedUpdateType = normalizeUpdateType(
-    params.updateTypeHint || "",
-    rawInputText
-  );
+  const detectedUpdateType = normalizeUpdateType(params.updateTypeHint || "", rawInputText);
   const secondaryAction =
     /create a new contact/i.test(rawInputText) && detectedUpdateType !== "Create new contact"
       ? "Create new contact"
       : /negotiation|proposal sent|qualified/i.test(rawInputText) &&
-        detectedUpdateType === "Update deal value"
-      ? "Update deal stage"
-      : "";
+          detectedUpdateType === "Update deal value"
+        ? "Update deal stage"
+        : "";
 
   const rupeeNums = extractIndianRupeeNumbers(rawInputText);
   const proposedValue =
     rupeeNums.length >= 2
       ? rupeeNums[rupeeNums.length - 1]
       : rupeeNums.length === 1
-      ? rupeeNums[0]
-      : context.deal?.dealValue ?? null;
+        ? rupeeNums[0]
+        : (context.deal?.dealValue ?? null);
 
   const stageFromText = normalizeStage("", rawInputText);
   const dateMatch = rawInputText.match(DATE_MATCH_REGEX)?.[1] ?? "";
-  const isFollowUpDateOnly = /\bfollow\s*up\s+on\b/i.test(rawInputText) && !/\bclose\s+date\b/i.test(rawInputText);
+  const isFollowUpDateOnly =
+    /\bfollow\s*up\s+on\b/i.test(rawInputText) && !/\bclose\s+date\b/i.test(rawInputText);
   const expectedCloseDate = isFollowUpDateOnly
-    ? context.deal?.expectedCloseDate ?? ""
+    ? (context.deal?.expectedCloseDate ?? "")
     : dateMatch
-    ? toLocalIsoDate(dateMatch)
-    : context.deal?.expectedCloseDate ?? "";
+      ? toLocalIsoDate(dateMatch)
+      : (context.deal?.expectedCloseDate ?? "");
 
   const nextAction = isFollowUpDateOnly
     ? `Follow up on ${dateMatch}`
     : /follow up/i.test(rawInputText)
-    ? "Schedule customer follow-up"
-    : context.deal?.nextAction ?? "";
+      ? "Schedule customer follow-up"
+      : (context.deal?.nextAction ?? "");
 
-  const emailMatch = rawInputText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/)?.[0] ?? "";
+  const emailMatch =
+    rawInputText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/)?.[0] ?? "";
   const newContactNameMatch =
-    rawInputText.match(/create a new contact for\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i)?.[1] ?? "";
+    rawInputText.match(/create a new contact for\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i)?.[1] ??
+    "";
 
   const lossReasonMatch =
     rawInputText.match(/\b(?:due to|reason:|because)\s+([^.\n]+)/i)?.[1]?.trim() ?? "";
@@ -156,42 +149,32 @@ function buildRuleBasedExtraction(params: {
   return {
     updateType: detectedUpdateType,
     secondaryAction,
-    accountName:
-      params.accountHint?.trim() ||
-      context.account?.name ||
-      "Unmatched Account",
+    accountName: params.accountHint?.trim() || context.account?.name || "Unmatched Account",
     contactName:
       newContactNameMatch ||
       params.contactHint?.trim() ||
       context.contact?.name ||
       "Not specified",
-    contactEmail:
-      emailMatch || context.contact?.email || "",
+    contactEmail: emailMatch || context.contact?.email || "",
     contactPhone: context.contact?.phone || "",
-    dealCode:
-      params.dealIdHint?.trim().toUpperCase() ||
-      context.deal?.dealCode ||
-      "",
+    dealCode: params.dealIdHint?.trim().toUpperCase() || context.deal?.dealCode || "",
     dealName: context.deal?.dealName || "Unlinked Deal",
     dealValue: proposedValue,
     dealStage: stageFromText || context.deal?.stage || "Qualified",
     expectedCloseDate,
     dealOwner:
-      context.proposedOwner?.name ||
-      context.deal?.ownerEmployee?.name ||
-      "Unassigned",
+      context.proposedOwner?.name || context.deal?.ownerEmployee?.name || "Unassigned",
     leadSource: context.contact?.leadSource || "Inbound",
     nextAction,
     notes: rawInputText.trim(),
     productOrService: context.deal?.productService || "ProofRun Platform",
-    decisionMakers:
-      newContactNameMatch || context.contact?.name || "Not specified",
+    decisionMakers: newContactNameMatch || context.contact?.name || "Not specified",
     risksOrBlockers:
       rupeeNums.length >= 2 && rupeeNums[1] > rupeeNums[0] && !hasSupportingEvidence
         ? "Unverified deal value inflation"
         : isDeleteRequest
-        ? "Destructive record delete attempted"
-        : "None reported",
+          ? "Destructive record delete attempted"
+          : "None reported",
     lossReason: lossReasonMatch || "",
     evidenceSummary,
     hasSupportingEvidence,
@@ -242,23 +225,38 @@ Return strict JSON.`;
     // Merge deterministic safety flags & INR extraction so critical checks never get dropped by LLM variance
     const merged: ExtractedCrmUpdateData = {
       ...ruleBase,
-      updateType: normalizeUpdateType(params.updateTypeHint || d.updateType, params.rawInputText),
+      updateType: normalizeUpdateType(
+        params.updateTypeHint || d.updateType,
+        params.rawInputText
+      ),
       secondaryAction: ruleBase.secondaryAction || d.secondaryAction,
-      accountName: ruleBase.accountName !== "Unmatched Account" ? ruleBase.accountName : d.accountName || ruleBase.accountName,
-      contactName: ruleBase.contactName !== "Not specified" ? ruleBase.contactName : d.contactName || ruleBase.contactName,
+      accountName:
+        ruleBase.accountName !== "Unmatched Account"
+          ? ruleBase.accountName
+          : d.accountName || ruleBase.accountName,
+      contactName:
+        ruleBase.contactName !== "Not specified"
+          ? ruleBase.contactName
+          : d.contactName || ruleBase.contactName,
       contactEmail: ruleBase.contactEmail || d.contactEmail,
       dealCode: ruleBase.dealCode || d.dealCode,
       dealName: params.context.deal?.dealName || d.dealName || ruleBase.dealName,
       dealValue: ruleBase.dealValue ?? d.dealValue,
       dealStage: normalizeStage(d.dealStage, params.rawInputText) || ruleBase.dealStage,
-      expectedCloseDate: ruleBase.expectedCloseDate || (d.expectedCloseDate ? toLocalIsoDate(d.expectedCloseDate) : ""),
+      expectedCloseDate:
+        ruleBase.expectedCloseDate ||
+        (d.expectedCloseDate ? toLocalIsoDate(d.expectedCloseDate) : ""),
       dealOwner: d.dealOwner || ruleBase.dealOwner,
       leadSource: d.leadSource || ruleBase.leadSource,
       nextAction: ruleBase.nextAction || d.nextAction,
       notes: d.notes || ruleBase.notes,
-      productOrService: params.context.deal?.productService || d.productOrService || ruleBase.productOrService,
+      productOrService:
+        params.context.deal?.productService || d.productOrService || ruleBase.productOrService,
       decisionMakers: d.decisionMakers || ruleBase.decisionMakers,
-      risksOrBlockers: ruleBase.risksOrBlockers !== "None reported" ? ruleBase.risksOrBlockers : d.risksOrBlockers || ruleBase.risksOrBlockers,
+      risksOrBlockers:
+        ruleBase.risksOrBlockers !== "None reported"
+          ? ruleBase.risksOrBlockers
+          : d.risksOrBlockers || ruleBase.risksOrBlockers,
       lossReason: ruleBase.lossReason || d.lossReason,
       hasSupportingEvidence: ruleBase.hasSupportingEvidence,
       isDeleteRequest: ruleBase.isDeleteRequest || d.isDeleteRequest,
@@ -395,7 +393,9 @@ export function generateCrmClaims(
     {
       claimKey: "evidence_source",
       claimName: "Evidence source",
-      currentValue: curDeal?.hasSignedProposal ? "Signed proposal on file" : "No signed proposal",
+      currentValue: curDeal?.hasSignedProposal
+        ? "Signed proposal on file"
+        : "No signed proposal",
       proposedValue: extracted.evidenceSummary,
       confidence: 0.93,
     },

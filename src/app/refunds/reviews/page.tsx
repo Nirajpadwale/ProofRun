@@ -5,12 +5,10 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { RiskBadge, StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PaginationControls } from "@/components/ui/PaginationControls";
+import type { PaginationMeta } from "@/lib/shared/pagination";
 import { RefundSubNav } from "@/components/refunds/RefundSubNav";
-import {
-  ArrowRightThinIcon,
-  RefundArrowIcon,
-  SearchThinIcon,
-} from "@/components/ui/Icons";
+import { ArrowRightThinIcon, RefundArrowIcon, SearchThinIcon } from "@/components/ui/Icons";
 import { formatINR } from "@/lib/types";
 
 interface RefundInboxRow {
@@ -42,6 +40,8 @@ const FILTERS = [
 export default function RefundReviewInboxPage() {
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [refunds, setRefunds] = useState<RefundInboxRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,6 +49,8 @@ export default function RefundReviewInboxPage() {
     const controller = new AbortController();
     const params = new URLSearchParams();
     params.set("filter", filter);
+    params.set("page", String(page));
+    params.set("limit", "25");
     if (search.trim()) params.set("search", search.trim());
     fetch(`/api/refunds?${params.toString()}`, {
       cache: "no-store",
@@ -56,12 +58,15 @@ export default function RefundReviewInboxPage() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data) setRefunds(data.refunds ?? []);
+        if (data) {
+          setRefunds(data.refunds ?? []);
+          setPagination(data.pagination ?? null);
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [filter, search]);
+  }, [filter, page, search]);
 
   return (
     <div className="animate-fade-slide space-y-6">
@@ -96,7 +101,10 @@ export default function RefundReviewInboxPage() {
                 <button
                   key={f.key}
                   type="button"
-                  onClick={() => setFilter(f.key)}
+                  onClick={() => {
+                    setFilter(f.key);
+                    setPage(1);
+                  }}
                   aria-pressed={active}
                   className={`h-8 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                     active
@@ -135,7 +143,10 @@ export default function RefundReviewInboxPage() {
                 id="refund-inbox-search"
                 type="search"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search customer, ORD-..., product..."
                 className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
@@ -168,20 +179,41 @@ export default function RefundReviewInboxPage() {
           >
             <table className="w-full min-w-[1020px] border-collapse text-left text-sm">
               <caption className="sr-only">
-                Refund verification queue listing customer, order ID, requested amount, policy checks, and status
+                Refund verification queue listing customer, order ID, requested amount, policy
+                checks, and status
               </caption>
               <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
                 <tr>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Customer</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Order ID</th>
-                  <th scope="col" className="px-4 py-3.5">Product</th>
-                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">Refund Amount</th>
-                  <th scope="col" className="px-4 py-3.5">Reason</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Risk Level</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Status</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Checks</th>
-                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Requested</th>
-                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Customer
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Order ID
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Product
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">
+                    Refund Amount
+                  </th>
+                  <th scope="col" className="px-4 py-3.5">
+                    Reason
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Risk Level
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Status
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Checks
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
+                    Requested
+                  </th>
+                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">
+                    Action
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
@@ -210,8 +242,8 @@ export default function RefundReviewInboxPage() {
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
                           item.failedCount > 0
-                            ? "bg-red-50 text-[#DC2626]"
-                            : "bg-green-50 text-[#16A34A]"
+                            ? "bg-red-50 text-[#B91C1C]"
+                            : "bg-green-50 text-[#15803D]"
                         }`}
                       >
                         {item.failedCount} failed
@@ -234,6 +266,11 @@ export default function RefundReviewInboxPage() {
               </tbody>
             </table>
           </div>
+          <PaginationControls
+            pagination={pagination}
+            onPageChange={setPage}
+            itemLabel="refund requests"
+          />
         </Card>
       )}
     </div>

@@ -91,9 +91,7 @@ export async function GET() {
         const forecastChangesPrevented = updates.filter(
           (u) =>
             u.affectsForecasting &&
-            (u.status === "BLOCKED" ||
-              u.status === "NEEDS_REVIEW" ||
-              u.status === "REJECTED")
+            (u.status === "BLOCKED" || u.status === "NEEDS_REVIEW" || u.status === "REJECTED")
         ).length;
 
         const reviewed = updates.filter((u) => u.reviewedAt !== null);
@@ -157,9 +155,6 @@ export async function GET() {
     return NextResponse.json(payload);
   } catch (err) {
     console.error("GET /api/crm/dashboard/stats error:", err);
-    return NextResponse.json(
-      { error: "Failed to load CRM dashboard stats" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load CRM dashboard stats" }, { status: 500 });
   }
 }

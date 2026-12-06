@@ -162,7 +162,8 @@ export default function CompanyRegisterPage() {
                     {createdCompany} Workspace Activated
                   </h1>
                   <p className="text-xs text-slate-500">
-                    {selectedModules.length} verification module(s) enabled · Pay-as-you-go metering
+                    {selectedModules.length} verification module(s) enabled · Pay-as-you-go
+                    metering
                   </p>
                 </div>
               </div>
@@ -210,9 +211,7 @@ export default function CompanyRegisterPage() {
 
               <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-800">
-                    REST API Quick Test
-                  </span>
+                  <span className="text-xs font-bold text-slate-800">REST API Quick Test</span>
                   <button
                     type="button"
                     onClick={() => copyText(curlSnippet, "cURL Command")}
@@ -251,7 +250,9 @@ export default function CompanyRegisterPage() {
                   className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-colors hover:bg-slate-50"
                 >
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Test in Client Simulator</p>
+                    <p className="text-sm font-bold text-slate-900">
+                      Test in Client Simulator
+                    </p>
                     <p className="text-[11px] text-slate-500">
                       Run invoice, refund & CRM payloads using your key
                     </p>
@@ -277,7 +278,9 @@ export default function CompanyRegisterPage() {
                   className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-colors hover:bg-slate-50"
                 >
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Configure Guard Policies</p>
+                    <p className="text-sm font-bold text-slate-900">
+                      Configure Guard Policies
+                    </p>
                     <p className="text-[11px] text-slate-500">
                       Set auto-approval caps & risk thresholds
                     </p>
@@ -306,8 +309,8 @@ export default function CompanyRegisterPage() {
               Create your ProofRun company workspace
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Set up your organization, pick the AI verification modules you need, and generate a
-              ready-to-use API key in under a minute.
+              Set up your organization, pick the AI verification modules you need, and generate
+              a ready-to-use API key in under a minute.
             </p>
           </div>
         </div>
@@ -352,7 +355,10 @@ export default function CompanyRegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="reg-company" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="reg-company"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Company Name
               </label>
               <input
@@ -368,7 +374,10 @@ export default function CompanyRegisterPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="reg-gst" className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="reg-gst"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   GST / Tax ID
                 </label>
                 <input
@@ -380,7 +389,10 @@ export default function CompanyRegisterPage() {
                 />
               </div>
               <div>
-                <label htmlFor="reg-industry" className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="reg-industry"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Industry
                 </label>
                 <input
@@ -394,7 +406,10 @@ export default function CompanyRegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="reg-website" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="reg-website"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Company Website URL
               </label>
               <input
@@ -408,7 +423,10 @@ export default function CompanyRegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="reg-webhook" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="reg-webhook"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Decision Callback / Webhook URL
               </label>
               <input
@@ -420,13 +438,16 @@ export default function CompanyRegisterPage() {
                 className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none"
               />
               <p className="mt-1 text-[11px] text-slate-500">
-                When a reviewer approves or rejects a held request, ProofRun notifies this endpoint
-                automatically.
+                When a reviewer approves or rejects a held request, ProofRun notifies this
+                endpoint automatically.
               </p>
             </div>
 
             <div className="border-t border-slate-100 pt-3">
-              <label htmlFor="reg-admin" className="block text-xs font-semibold text-slate-700">
+              <label
+                htmlFor="reg-admin"
+                className="block text-xs font-semibold text-slate-700"
+              >
                 Primary Admin Name
               </label>
               <input
@@ -442,7 +463,10 @@ export default function CompanyRegisterPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="reg-email" className="block text-xs font-semibold text-slate-700">
+                <label
+                  htmlFor="reg-email"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Work Email
                 </label>
                 <input

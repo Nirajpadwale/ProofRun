@@ -13,6 +13,9 @@ export interface PipelineStepInfo {
   detail: string;
 }
 
+/**
+ * Orchestrates the 5-stage Invoice Guard pipeline: extract -> validate -> score -> persist -> audit.
+ */
 export async function processUploadedInvoice(params: {
   buffer: Buffer;
   fileName: string;
@@ -182,7 +185,7 @@ export async function processUploadedInvoice(params: {
       await prisma.evidenceLink.create({
         data: {
           invoiceId: invoice.id,
-          claimId: ev.claimKey ? claimMap.get(ev.claimKey) ?? null : null,
+          claimId: ev.claimKey ? (claimMap.get(ev.claimKey) ?? null) : null,
           sourceType: ev.sourceType,
           referenceId: ev.referenceId,
           referenceLabel: ev.referenceLabel,
@@ -198,12 +201,10 @@ export async function processUploadedInvoice(params: {
       actorName: "ProofRun Evidence Retriever",
       action: "Evidence retrieved",
       result: `${validation.evidence.length} SOURCES`,
-      evidenceReference: [
-        validation.matchedVendor?.name,
-        validation.matchedPo?.poNumber,
-      ]
-        .filter(Boolean)
-        .join(", ") || "Master Ledger",
+      evidenceReference:
+        [validation.matchedVendor?.name, validation.matchedPo?.poNumber]
+          .filter(Boolean)
+          .join(", ") || "Master Ledger",
     });
 
     // Save ValidationResults
@@ -341,8 +342,8 @@ export async function processUploadedInvoice(params: {
           risk.routingDecision === "AUTO_APPROVED"
             ? "AUTO_APPROVED"
             : risk.routingDecision === "BLOCKED"
-            ? "BLOCKED"
-            : "PENDING",
+              ? "BLOCKED"
+              : "PENDING",
         reason: validation.aiVerification.explanation,
       },
     });

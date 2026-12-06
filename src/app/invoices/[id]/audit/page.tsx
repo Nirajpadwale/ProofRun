@@ -36,10 +36,7 @@ interface AuditTrailResponse {
   }>;
 }
 
-const ACTOR_STYLES: Record<
-  string,
-  { badge: string; iconBg: string; label: string }
-> = {
+const ACTOR_STYLES: Record<string, { badge: string; iconBg: string; label: string }> = {
   AI: {
     badge: "bg-violet-50 text-[#6D28D9] border-violet-200",
     iconBg: "bg-[#7C3AED] text-white",
@@ -157,9 +154,7 @@ export default function AuditTrailPage() {
                         >
                           {style.label}
                         </span>
-                        <span className="text-sm font-bold text-slate-900">
-                          {ev.action}
-                        </span>
+                        <span className="text-sm font-bold text-slate-900">{ev.action}</span>
                       </div>
                       <time className="text-xs font-medium tabular-nums text-slate-500">
                         {new Date(ev.createdAt).toLocaleString()}
@@ -171,7 +166,8 @@ export default function AuditTrailPage() {
                         Result: {ev.result}
                       </span>
                       <span className="text-slate-600">
-                        Actor: <span className="font-semibold text-slate-800">{ev.actorName}</span>
+                        Actor:{" "}
+                        <span className="font-semibold text-slate-800">{ev.actorName}</span>
                       </span>
                       {ev.evidenceReference && (
                         <span className="text-slate-600">

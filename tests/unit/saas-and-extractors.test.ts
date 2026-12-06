@@ -80,7 +80,9 @@ describe("SaaS Gateway, Extractors & Audit Helpers", () => {
       organization: {
         id: "org-1",
         name: "Vanguard Retail",
-        moduleSubscriptions: [{ moduleKey: "INVOICE_PAYMENT", enabled: true, pricePerCallInr: 5 }],
+        moduleSubscriptions: [
+          { moduleKey: "INVOICE_PAYMENT", enabled: true, pricePerCallInr: 5 },
+        ],
       },
     });
     const wrongScope = await authenticateApiKey("pr_live_valid", "INVOICE_PAYMENT");
@@ -94,7 +96,9 @@ describe("SaaS Gateway, Extractors & Audit Helpers", () => {
       organization: {
         id: "org-1",
         name: "Vanguard Retail",
-        moduleSubscriptions: [{ moduleKey: "INVOICE_PAYMENT", enabled: true, pricePerCallInr: 7 }],
+        moduleSubscriptions: [
+          { moduleKey: "INVOICE_PAYMENT", enabled: true, pricePerCallInr: 7 },
+        ],
       },
     });
     const valid = await authenticateApiKey("pr_live_valid", "INVOICE_PAYMENT");
@@ -145,7 +149,9 @@ describe("SaaS Gateway, Extractors & Audit Helpers", () => {
   });
 
   it("extracts refund message details, categories, reply sentiment, and CRM claims", () => {
-    expect(inferProductCategory("My wireless earbuds stopped working")).toBe("Audio Electronics");
+    expect(inferProductCategory("My wireless earbuds stopped working")).toBe(
+      "Audio Electronics"
+    );
     expect(inferProductCategory("")).toBe("General Merchandise");
 
     const refund = mockExtractRefund({

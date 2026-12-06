@@ -180,11 +180,7 @@ export default function RefundDetailPage() {
         title: `${label} recorded`,
         description: data.message,
         variant:
-          endpoint === "approve"
-            ? "success"
-            : endpoint === "reject"
-            ? "error"
-            : "warning",
+          endpoint === "approve" ? "success" : endpoint === "reject" ? "error" : "warning",
       });
       setComment("");
       await loadDetail();
@@ -308,9 +304,7 @@ export default function RefundDetailPage() {
           <Card className="p-5">
             <div className="mb-3 flex items-center gap-2">
               <MessageBubbleIcon className="h-4 w-4 text-[#2563EB]" />
-              <h2 className="text-sm font-bold text-slate-900">
-                Original Customer Message
-              </h2>
+              <h2 className="text-sm font-bold text-slate-900">Original Customer Message</h2>
             </div>
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed whitespace-pre-wrap text-slate-800">
               {rr.originalMessage}
@@ -370,7 +364,9 @@ export default function RefundDetailPage() {
               <h2 className="text-sm font-bold text-slate-900">Customer Order History</h2>
             </div>
             {customerOrders.length === 0 ? (
-              <p className="text-xs text-slate-500">No matching customer order records found.</p>
+              <p className="text-xs text-slate-500">
+                No matching customer order records found.
+              </p>
             ) : (
               <div className="space-y-2">
                 {customerOrders.map((ord) => (
@@ -402,7 +398,9 @@ export default function RefundDetailPage() {
               <h2 className="text-sm font-bold text-slate-900">Previous Refund History</h2>
             </div>
             {previousCustomerRefunds.length === 0 ? (
-              <p className="text-xs text-slate-500">No previous refund requests for this customer.</p>
+              <p className="text-xs text-slate-500">
+                No previous refund requests for this customer.
+              </p>
             ) : (
               <div className="space-y-2">
                 {previousCustomerRefunds.map((pr) => (
@@ -435,10 +433,10 @@ export default function RefundDetailPage() {
                 <div
                   className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border font-bold tabular-nums ${
                     rr.riskScore >= 86
-                      ? "border-red-200 bg-red-50 text-[#DC2626]"
+                      ? "border-red-200 bg-red-50 text-[#B91C1C]"
                       : rr.riskScore >= 31
-                      ? "border-amber-200 bg-amber-50 text-[#B45309]"
-                      : "border-green-200 bg-green-50 text-[#15803D]"
+                        ? "border-amber-200 bg-amber-50 text-[#B45309]"
+                        : "border-green-200 bg-green-50 text-[#15803D]"
                   }`}
                 >
                   <span className="text-lg leading-none">{rr.riskScore}</span>
@@ -481,7 +479,7 @@ export default function RefundDetailPage() {
                         <span className="font-semibold text-slate-900">{item.factor}</span>
                         <span className="ml-2 text-slate-600">{item.reason}</span>
                       </div>
-                      <span className="shrink-0 font-bold tabular-nums text-[#DC2626]">
+                      <span className="shrink-0 font-bold tabular-nums text-[#B91C1C]">
                         +{item.points}
                       </span>
                     </div>
@@ -546,9 +544,7 @@ export default function RefundDetailPage() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900">
-                        {vr.claimName}
-                      </span>
+                      <span className="text-xs font-bold text-slate-900">{vr.claimName}</span>
                       <span className="text-slate-500">·</span>
                       <span className="text-xs font-medium text-slate-700">
                         {vr.extractedValue}
@@ -627,13 +623,11 @@ export default function RefundDetailPage() {
                 onClick={() =>
                   executeAction("request-information", "Request More Information")
                 }
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] px-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-600 disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#B45309] px-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-800 disabled:opacity-60"
               >
                 <AlertTriangleOutlineIcon className="h-4 w-4 shrink-0" />
                 <span>
-                  {submitting === "request-information"
-                    ? "Saving..."
-                    : "Request More Info"}
+                  {submitting === "request-information" ? "Saving..." : "Request More Info"}
                 </span>
               </button>
 
@@ -663,9 +657,7 @@ export default function RefundDetailPage() {
                         <span className="font-bold text-slate-900">{a.decision}</span>
                         <span className="mx-1.5 text-slate-600">by</span>
                         <span className="font-medium text-slate-700">{a.reviewer.name}</span>
-                        {a.comment && (
-                          <p className="mt-0.5 text-slate-600">“{a.comment}”</p>
-                        )}
+                        {a.comment && <p className="mt-0.5 text-slate-600">“{a.comment}”</p>}
                       </div>
                       <span className="text-[11px] tabular-nums text-slate-500">
                         {new Date(a.createdAt).toLocaleString()}

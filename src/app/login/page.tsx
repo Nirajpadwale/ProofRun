@@ -76,12 +76,14 @@ function LoginFormContent() {
                 AI Verification & Approval Layer
               </span>
               <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-[26px] sm:leading-snug">
-                Verify every AI business action before it changes money, CRM, or customer trust.
+                Verify every AI business action before it changes money, CRM, or customer
+                trust.
               </h1>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                Connect your company website with one API key. ProofRun checks every AI-proposed
-                action against your records and policies, approves safe calls automatically, and
-                routes risky actions to your team for one-click human sign-off.
+                Connect your company website with one API key. ProofRun checks every
+                AI-proposed action against your records and policies, approves safe calls
+                automatically, and routes risky actions to your team for one-click human
+                sign-off.
               </p>
             </div>
 
@@ -152,8 +154,8 @@ function LoginFormContent() {
               Sign in to your workspace
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Use your company admin or authority credentials to review held requests, manage API
-              keys, and configure policies.
+              Use your company admin or authority credentials to review held requests, manage
+              API keys, and configure policies.
             </p>
           </div>
 
@@ -218,9 +220,7 @@ function LoginFormContent() {
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-slate-900">
-                  New to ProofRun?
-                </p>
+                <p className="text-xs font-bold text-slate-900">New to ProofRun?</p>
                 <p className="text-[11px] text-slate-600">
                   Register your company, select guard modules, and get ₹1,000 starter credits.
                 </p>

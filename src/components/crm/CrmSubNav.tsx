@@ -3,11 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BriefcaseDealIcon,
-  NavGridIcon,
-  NavInboxIcon,
-} from "@/components/ui/Icons";
+import { BriefcaseDealIcon, NavGridIcon, NavInboxIcon } from "@/components/ui/Icons";
 
 const SUB_TABS = [
   { href: "/crm", label: "CRM Dashboard", icon: NavGridIcon, exact: true },
@@ -20,12 +16,13 @@ export function CrmSubNav() {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-3 py-2 shadow-xs">
-      <nav aria-label="CRM Update Guard sections" className="flex flex-wrap items-center gap-1">
+      <nav
+        aria-label="CRM Update Guard sections"
+        className="flex flex-wrap items-center gap-1"
+      >
         {SUB_TABS.map((tab) => {
           const Icon = tab.icon;
-          const active = tab.exact
-            ? pathname === tab.href
-            : pathname.startsWith(tab.href);
+          const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
 
           return (
             <Link

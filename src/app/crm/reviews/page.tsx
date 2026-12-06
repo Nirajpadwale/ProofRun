@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CrmSubNav } from "@/components/crm/CrmSubNav";
 import { RiskBadge, StatusBadge } from "@/components/ui/Badge";
+import { PaginationControls } from "@/components/ui/PaginationControls";
+import type { PaginationMeta } from "@/lib/shared/pagination";
 import { SearchThinIcon, ShieldWarningIcon } from "@/components/ui/Icons";
 
 interface CrmReviewRow {
@@ -37,27 +39,38 @@ const CRM_FILTERS = [
 export default function CrmReviewsPage() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [updates, setUpdates] = useState<CrmReviewRow[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadUpdates = useCallback(async (nextFilter: string, nextSearch: string) => {
-    setLoading(true);
-    try {
-      const qs = new URLSearchParams({ filter: nextFilter, search: nextSearch });
-      const res = await fetch(`/api/crm/updates?${qs.toString()}`);
-      const data = await res.json();
-      setUpdates(data.updates ?? []);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadUpdates = useCallback(
+    async (nextFilter: string, nextSearch: string, nextPage: number) => {
+      setLoading(true);
+      try {
+        const qs = new URLSearchParams({
+          filter: nextFilter,
+          search: nextSearch,
+          page: String(nextPage),
+          limit: "25",
+        });
+        const res = await fetch(`/api/crm/updates?${qs.toString()}`);
+        const data = await res.json();
+        setUpdates(data.updates ?? []);
+        setPagination(data.pagination ?? null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      void loadUpdates(filter, search);
+      void loadUpdates(filter, search, page);
     }, 150);
     return () => clearTimeout(timer);
-  }, [filter, search, loadUpdates]);
+  }, [filter, page, search, loadUpdates]);
 
   return (
     <div className="space-y-6">
@@ -92,7 +105,10 @@ export default function CrmReviewsPage() {
             id="crm-inbox-search"
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by account, contact, deal ID (DEAL-2001), update type, or summary..."
             className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
@@ -105,7 +121,10 @@ export default function CrmReviewsPage() {
               <button
                 key={f.key}
                 type="button"
-                onClick={() => setFilter(f.key)}
+                onClick={() => {
+                  setFilter(f.key);
+                  setPage(1);
+                }}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? "border-[#2563EB] bg-blue-50 text-[#1D4ED8]"
@@ -124,19 +143,38 @@ export default function CrmReviewsPage() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="sr-only">
-              CRM update verification inbox showing account, deal, proposed change, risk, and status
+              CRM update verification inbox showing account, deal, proposed change, risk, and
+              status
             </caption>
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th scope="col" className="px-4 py-3">Account & Contact</th>
-                <th scope="col" className="px-4 py-3">Deal</th>
-                <th scope="col" className="px-4 py-3">Update Type</th>
-                <th scope="col" className="px-4 py-3">Proposed Change</th>
-                <th scope="col" className="px-4 py-3">Checks Flagged</th>
-                <th scope="col" className="px-4 py-3">Risk</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3">Requested</th>
-                <th scope="col" className="px-4 py-3 text-right">Action</th>
+                <th scope="col" className="px-4 py-3">
+                  Account & Contact
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Deal
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Update Type
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Proposed Change
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Checks Flagged
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Risk
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Status
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Requested
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -154,10 +192,7 @@ export default function CrmReviewsPage() {
                 </tr>
               ) : (
                 updates.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="transition-colors hover:bg-slate-50/70"
-                  >
+                  <tr key={row.id} className="transition-colors hover:bg-slate-50/70">
                     <td className="px-4 py-3.5 align-top">
                       <p className="font-semibold text-slate-900">{row.accountName}</p>
                       <p className="text-xs text-slate-500">{row.contactName}</p>
@@ -165,7 +200,9 @@ export default function CrmReviewsPage() {
                     <td className="px-4 py-3.5 align-top">
                       <p className="text-xs font-semibold text-slate-800">{row.dealName}</p>
                       {row.dealCode && (
-                        <p className="text-[11px] font-medium text-slate-500">{row.dealCode}</p>
+                        <p className="text-[11px] font-medium text-slate-500">
+                          {row.dealCode}
+                        </p>
                       )}
                     </td>
                     <td className="px-4 py-3.5 align-top">
@@ -211,6 +248,11 @@ export default function CrmReviewsPage() {
             </tbody>
           </table>
         </div>
+        <PaginationControls
+          pagination={pagination}
+          onPageChange={setPage}
+          itemLabel="CRM updates"
+        />
       </div>
     </div>
   );

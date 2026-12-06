@@ -88,21 +88,22 @@ npm run test:watch    # Run Vitest in interactive watch mode
 npm run test:coverage # Run Vitest with V8 coverage report on services
 npm run test:e2e      # Run Playwright E2E workflows and WCAG 2.1 AA axe audit
 npm run lint          # Run ESLint + jsx-a11y strict accessibility checks
+npm run format:check  # Verify Prettier formatting across src and tests
 npx tsc --noEmit      # Run strict TypeScript type-checking
 ```
 
 ### Coverage Summary (`src/lib/services/`)
 
-- **Test Files**: 9 passed (`tests/unit/*`, `tests/api/routes.test.ts`, `tests/components/ui-components.test.tsx`)
-- **Total Tests**: 52 passed (plus Playwright E2E tests for Safe / Review / Blocked flows and WCAG 2.1 AA across 17 routes)
-- **Service Coverage**: **80.15%** Statements · **68.54%** Branches · **81.76%** Functions · **82.33%** Lines
+- **Test Files**: 11 passed (`tests/unit/*`, `tests/api/*`, `tests/components/ui-components.test.tsx`)
+- **Total Tests**: 61 passed (plus Playwright E2E tests for Safe / Review / Blocked flows and WCAG 2.1 AA across 25 routes)
+- **Service Coverage**: **82.53%** Statements · **71.14%** Branches · **86.18%** Functions · **84.51%** Lines
 
 ---
 
 ## Security & Accessibility
 
-- **WCAG 2.1 AA**: Strict `eslint-plugin-jsx-a11y`, icon + text status badges, skip navigation link, semantic landmarks (`header`, `nav`, `main`, `footer`), table `<caption>` + `<th scope="col">`, `aria-live` announcements, focus trapping, and 0 violations in `@axe-core/playwright`.
-- **Security Hardening**: Zod schema validation across mutation APIs, strict role-based access control (`ADMIN`, `FINANCE_MANAGER`, `APPROVER`, `OPS_MANAGER`, `AUDITOR`), sliding-window rate limiting on auth/upload/AI routes, upload MIME/filename sanitization, and HTTP security headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`).
+- **WCAG 2.1 AA**: Strict `eslint-plugin-jsx-a11y`, icon + text status badges, skip navigation link, semantic landmarks (`header`, `nav`, `main`, `footer`), table `<caption>` + `<th scope="col">`, `aria-live` announcements, focus trapping, and 0 violations in `@axe-core/playwright` across 25 routes.
+- **Security Hardening**: Zod schema validation across all JSON and multipart mutation APIs, strict role-based access control (`FINANCE_REVIEWER`, `SUPPORT_AGENT`, `SUPPORT_LEAD`, `FINANCE_MANAGER`, `COMPLIANCE_OFFICER`, `SALES_REPRESENTATIVE`, `SALES_MANAGER`, `SALES_DIRECTOR`, `ADMIN`), authenticated tenant-isolated file streaming (`/api/files/[...path]`), sliding-window rate limiting on auth/upload/AI routes, upload MIME/filename sanitization, and HTTP security headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`).
 
 ---
 

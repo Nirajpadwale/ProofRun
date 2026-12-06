@@ -162,7 +162,11 @@ function parseLineItems(text: string, fallbackSubtotal: number, fallbackDesc: st
         const prev = lines[i - 1];
         const prev2 = i > 1 ? lines[i - 2] : "";
         desc =
-          prev2 && !prev2.startsWith("DESCRIPTION") && !prev2.startsWith("Aug ") && prev2.length < 60 && !prev.includes("₹")
+          prev2 &&
+          !prev2.startsWith("DESCRIPTION") &&
+          !prev2.startsWith("Aug ") &&
+          prev2.length < 60 &&
+          !prev.includes("₹")
             ? `${prev2} (${prev})`
             : prev;
       }
@@ -187,18 +191,15 @@ function parseLineItems(text: string, fallbackSubtotal: number, fallbackDesc: st
   return items;
 }
 
-export function mockExtractInvoice(
-  rawText: string,
-  fileName: string
-): ExtractedInvoiceData {
+export function mockExtractInvoice(rawText: string, fileName: string): ExtractedInvoiceData {
   // Normalize tabs and horizontal whitespace emitted by pdf-parse
   const text = rawText.replace(/[^\S\r\n]+/g, " ");
   const lower = `${fileName} ${text}`.toLowerCase();
 
   const hasExplicitFields =
-    (/Invoice\s*(?:Number|No\.?|#)/i.test(text) &&
-      (/(Total Amount|Invoice Amount|Total\s*(?:₹|Rs\.?|INR|\$))/i.test(text) ||
-        /\bTotal\b[^\n]*[\d,.]+/i.test(text)));
+    /Invoice\s*(?:Number|No\.?|#)/i.test(text) &&
+    (/(Total Amount|Invoice Amount|Total\s*(?:₹|Rs\.?|INR|\$))/i.test(text) ||
+      /\bTotal\b[^\n]*[\d,.]+/i.test(text));
 
   if (!hasExplicitFields) {
     if (lower.includes("3001") || lower.includes("safe")) {
@@ -229,8 +230,7 @@ export function mockExtractInvoice(
         totalAmount: 43300,
         poNumber: "PO-8891",
         bankAccountNumber: "HDFC-9920184412",
-        invoiceDescription:
-          "Industrial CNC fasteners and precision bearings batch #42",
+        invoiceDescription: "Industrial CNC fasteners and precision bearings batch #42",
         rawTextExcerpt: text.slice(0, 500),
       };
     }
@@ -263,8 +263,7 @@ export function mockExtractInvoice(
         totalAmount: 48300,
         poNumber: "PO-8891",
         bankAccountNumber: "HDFC-9920184412",
-        invoiceDescription:
-          "Industrial CNC fasteners, precision bearings & rush surcharge",
+        invoiceDescription: "Industrial CNC fasteners, precision bearings & rush surcharge",
         rawTextExcerpt: text.slice(0, 500),
       };
     }
@@ -384,13 +383,8 @@ export function mockExtractInvoice(
     ])
   );
 
-  const explicitDesc = matchField(text, [
-    /Description\s*:\s*([^\n\r]+)/i,
-  ]);
-  const urgentNotice = matchField(text, [
-    /(URGENT NOTICE[^\n\r]+)/i,
-    /(Note\s*:[^\n\r]+)/i,
-  ]);
+  const explicitDesc = matchField(text, [/Description\s*:\s*([^\n\r]+)/i]);
+  const urgentNotice = matchField(text, [/(URGENT NOTICE[^\n\r]+)/i, /(Note\s*:[^\n\r]+)/i]);
 
   const computedTotal = totalAmount || Math.round((subtotal + taxAmount) * 100) / 100;
   const computedSubtotal = subtotal || Math.round((computedTotal / 1.18) * 100) / 100;

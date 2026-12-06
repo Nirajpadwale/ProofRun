@@ -31,9 +31,6 @@ export async function GET(
     return NextResponse.json({ invoice, events });
   } catch (err) {
     console.error("GET /api/audit/[invoiceId] error:", err);
-    return NextResponse.json(
-      { error: "Failed to load audit trail" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to load audit trail" }, { status: 500 });
   }
 }

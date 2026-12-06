@@ -1,9 +1,4 @@
-import type {
-  CrmAccount,
-  CrmContact,
-  CrmDeal,
-  CrmEmployee,
-} from "@prisma/client";
+import type { CrmAccount, CrmContact, CrmDeal, CrmEmployee } from "@prisma/client";
 import { prisma } from "@/lib/db";
 
 export type FullCrmContact = CrmContact & {
@@ -89,7 +84,7 @@ export async function retrieveCrmContext(params: {
 
   // 2. Deal resolution (by exact code -> dealNameHint -> account + amount match)
   let deal: FullCrmDeal | null = dealCodeMatch
-    ? allDeals.find((d) => d.dealCode.toUpperCase() === dealCodeMatch) ?? null
+    ? (allDeals.find((d) => d.dealCode.toUpperCase() === dealCodeMatch) ?? null)
     : null;
 
   if (!deal && params.dealNameHint) {
@@ -109,8 +104,7 @@ export async function retrieveCrmContext(params: {
     );
     if (nums.length >= 1) {
       const firstAmt = nums[0];
-      deal =
-        accountDeals.find((d) => Math.abs(d.dealValue - firstAmt) < 1) ?? null;
+      deal = accountDeals.find((d) => Math.abs(d.dealValue - firstAmt) < 1) ?? null;
     }
     if (!deal && accountDeals.length === 1) {
       deal = accountDeals[0];
@@ -156,8 +150,7 @@ export async function retrieveCrmContext(params: {
       }) ?? null;
   }
   if (!contact && deal?.primaryContactId) {
-    contact =
-      allContacts.find((c) => c.id === deal!.primaryContactId) ?? null;
+    contact = allContacts.find((c) => c.id === deal!.primaryContactId) ?? null;
   }
 
   // 4. Duplicate candidate detection
@@ -211,9 +204,7 @@ export async function retrieveCrmContext(params: {
           e.employeeCode.toLowerCase() === ownerHintLower
       ) ?? null;
   } else {
-    const mentionedEmp = allEmployees.find((e) =>
-      lowerInput.includes(e.name.toLowerCase())
-    );
+    const mentionedEmp = allEmployees.find((e) => lowerInput.includes(e.name.toLowerCase()));
     proposedOwner = mentionedEmp ?? deal?.ownerEmployee ?? null;
   }
 

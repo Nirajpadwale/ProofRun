@@ -1,12 +1,7 @@
 import type { CrmPolicy } from "@prisma/client";
 import { callStructuredJsonLLM } from "@/lib/llm";
 import { aiCrmVerificationSchema } from "@/lib/schemas";
-import {
-  CRM_DEAL_STAGES,
-  ExtractedCrmUpdateData,
-  RiskLevel,
-  UserRole,
-} from "@/lib/types";
+import { CRM_DEAL_STAGES, ExtractedCrmUpdateData, RiskLevel, UserRole } from "@/lib/types";
 import { CrmContextBundle } from "@/lib/services/crm-context";
 import { toLocalIsoDate } from "@/lib/services/crm-extractor";
 
@@ -56,6 +51,10 @@ function todayLocalIso(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+/**
+ * Validates a proposed CRM update against existing Accounts, Contacts, Deals,
+ * ownership rules, duplicate detection, and forecasting policy thresholds.
+ */
 export async function validateCrmUpdateProposal(params: {
   rawInputText: string;
   extracted: ExtractedCrmUpdateData;
@@ -71,8 +70,7 @@ export async function validateCrmUpdateProposal(params: {
   const results: CrmValidationItem[] = [];
   const issuesFound: string[] = [];
 
-  const isCreatingNewAccountOrLead =
-    extracted.updateType === "Create new lead";
+  const isCreatingNewAccountOrLead = extracted.updateType === "Create new lead";
   const isCreatingContact =
     extracted.updateType === "Create new contact" ||
     extracted.secondaryAction === "Create new contact";
@@ -93,24 +91,22 @@ export async function validateCrmUpdateProposal(params: {
     explanation: account
       ? `Matched existing CRM account ${account.name} (${account.accountCode}).`
       : isCreatingNewAccountOrLead
-      ? "Marked explicitly as new lead/account creation."
-      : `Account "${extracted.accountName}" was not found in CRM accounts.`,
+        ? "Marked explicitly as new lead/account creation."
+        : `Account "${extracted.accountName}" was not found in CRM accounts.`,
   });
   if (!accountOk) issuesFound.push(`Unmatched CRM account: ${extracted.accountName}`);
 
   // 2. Contact validation & conflicting active deal owners
   const emailValid =
-    !extracted.contactEmail ||
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extracted.contactEmail);
+    !extracted.contactEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extracted.contactEmail);
   const emailBelongsToDifferentContact = Boolean(
     extracted.contactEmail &&
-      contact &&
-      contact.email.toLowerCase() !== extracted.contactEmail.toLowerCase() &&
-      context.allContacts.some(
-        (c) =>
-          c.id !== contact.id &&
-          c.email.toLowerCase() === extracted.contactEmail.toLowerCase()
-      )
+    contact &&
+    contact.email.toLowerCase() !== extracted.contactEmail.toLowerCase() &&
+    context.allContacts.some(
+      (c) =>
+        c.id !== contact.id && c.email.toLowerCase() === extracted.contactEmail.toLowerCase()
+    )
   );
   const hasConflictingOwners =
     policy.blockConflictingContactOwners && context.conflictingOwnerDeals.length > 0;
@@ -128,12 +124,12 @@ export async function validateCrmUpdateProposal(params: {
     explanation: !emailValid
       ? `Invalid contact email format: "${extracted.contactEmail}".`
       : emailBelongsToDifferentContact
-      ? "Proposed contact email belongs to a different active CRM contact."
-      : hasConflictingOwners
-      ? "Contact belongs to multiple active deals with conflicting owners."
-      : contact
-      ? `Verified active contact ${contact.name} (${contact.email}).`
-      : "No conflicting contact email or ownership collision detected.",
+        ? "Proposed contact email belongs to a different active CRM contact."
+        : hasConflictingOwners
+          ? "Contact belongs to multiple active deals with conflicting owners."
+          : contact
+            ? `Verified active contact ${contact.name} (${contact.email}).`
+            : "No conflicting contact email or ownership collision detected.",
   });
   if (contactFailed) issuesFound.push("Contact validation or owner-conflict violation");
 
@@ -190,8 +186,7 @@ export async function validateCrmUpdateProposal(params: {
     (e) => e.name.toLowerCase() === (extracted.dealOwner || "").trim().toLowerCase()
   );
   const ownerValid =
-    !policy.requireActiveOwner ||
-    Boolean(matchedOwner && matchedOwner.status === "ACTIVE");
+    !policy.requireActiveOwner || Boolean(matchedOwner && matchedOwner.status === "ACTIVE");
   results.push({
     ruleCode: "DEAL_OWNER_VALIDATION",
     ruleName: "Deal owner validation",
@@ -207,8 +202,8 @@ export async function validateCrmUpdateProposal(params: {
     explanation: !matchedOwner
       ? `Proposed owner "${extracted.dealOwner}" does not exist in employee directory.`
       : matchedOwner.status !== "ACTIVE"
-      ? `Deal owner ${matchedOwner.name} (${matchedOwner.employeeCode}) has INACTIVE status.`
-      : `Deal owner ${matchedOwner.name} verified as active employee (${matchedOwner.roleTitle}).`,
+        ? `Deal owner ${matchedOwner.name} (${matchedOwner.employeeCode}) has INACTIVE status.`
+        : `Deal owner ${matchedOwner.name} verified as active employee (${matchedOwner.roleTitle}).`,
   });
   if (!ownerValid) issuesFound.push(`Invalid or inactive deal owner (${extracted.dealOwner})`);
 
@@ -238,8 +233,7 @@ export async function validateCrmUpdateProposal(params: {
   const curIdx = STAGE_ORDER[curStage] ?? 0;
   const nextIdx = STAGE_ORDER[nextStage] ?? 0;
   const stageChanged = Boolean(deal && nextStage !== curStage);
-  const isBackwardMove =
-    stageChanged && curIdx < 4 && nextIdx < 4 && nextIdx < curIdx;
+  const isBackwardMove = stageChanged && curIdx < 4 && nextIdx < 4 && nextIdx < curIdx;
   const proposedOrCurrentValue = extracted.dealValue ?? deal?.dealValue ?? 0;
   const isHighValueDeal = proposedOrCurrentValue > policy.managerApprovalDealValue;
   const stageNeedsManagerReview =
@@ -253,24 +247,21 @@ export async function validateCrmUpdateProposal(params: {
     claimName: "Deal stage",
     currentValue: curStage,
     proposedValue: nextStage,
-    status: !stageValid
-      ? "FAILED"
-      : stageNeedsManagerReview
-      ? "NEEDS_REVIEW"
-      : "PASSED",
+    status: !stageValid ? "FAILED" : stageNeedsManagerReview ? "NEEDS_REVIEW" : "PASSED",
     severity: !stageValid || isBackwardMove || isHighValueDeal ? "HIGH" : "LOW",
     evidenceSource: deal ? `CRM Deal (${deal.dealCode})` : "CRM Workflow Rules",
     explanation: isBackwardMove
       ? `Backward stage movement (${curStage} -> ${nextStage}) requires Sales Manager approval.`
       : stageChanged && isHighValueDeal
-      ? `Stage transition on ₹${proposedOrCurrentValue.toLocaleString(
-          "en-IN"
-        )} deal exceeds ₹${policy.managerApprovalDealValue.toLocaleString(
-          "en-IN"
-        )} threshold and requires manager/director approval.`
-      : `Stage transition (${curStage} -> ${nextStage}) complies with CRM workflow rules.`,
+        ? `Stage transition on ₹${proposedOrCurrentValue.toLocaleString(
+            "en-IN"
+          )} deal exceeds ₹${policy.managerApprovalDealValue.toLocaleString(
+            "en-IN"
+          )} threshold and requires manager/director approval.`
+        : `Stage transition (${curStage} -> ${nextStage}) complies with CRM workflow rules.`,
   });
-  if (isBackwardMove) issuesFound.push(`Backward stage transition (${curStage} -> ${nextStage})`);
+  if (isBackwardMove)
+    issuesFound.push(`Backward stage transition (${curStage} -> ${nextStage})`);
 
   // 8. Deal-value validation
   const dealValuePositive =
@@ -303,8 +294,7 @@ export async function validateCrmUpdateProposal(params: {
   if (deal && extracted.dealValue !== null && deal.dealValue > 0) {
     percentValueChange =
       (Math.abs(extracted.dealValue - deal.dealValue) / deal.dealValue) * 100;
-    valueChangeExceedsThreshold =
-      percentValueChange > policy.maxDealValueChangePercent;
+    valueChangeExceedsThreshold = percentValueChange > policy.maxDealValueChangePercent;
   }
   const valueIncreaseUnverified =
     valueChangeExceedsThreshold && !extracted.hasSupportingEvidence;
@@ -366,8 +356,7 @@ export async function validateCrmUpdateProposal(params: {
   if (isPastCloseDate) issuesFound.push(`Past expected close date (${closeDateIso})`);
 
   // 11. Lost-deal validation
-  const isMarkLost =
-    extracted.updateType === "Mark deal as lost" || nextStage === "Lost";
+  const isMarkLost = extracted.updateType === "Mark deal as lost" || nextStage === "Lost";
   const missingLossReason =
     isMarkLost &&
     policy.requireLossReasonForLost &&
@@ -386,14 +375,13 @@ export async function validateCrmUpdateProposal(params: {
     explanation: missingLossReason
       ? "A deal cannot be marked as Lost without an explicit loss reason."
       : isMarkLost
-      ? `Verified loss reason recorded: ${extracted.lossReason || deal?.lossReason}.`
-      : "Not a deal-lost closure request.",
+        ? `Verified loss reason recorded: ${extracted.lossReason || deal?.lossReason}.`
+        : "Not a deal-lost closure request.",
   });
   if (missingLossReason) issuesFound.push("Deal marked as lost without a loss reason");
 
   // 12. Won-deal validation
-  const isMarkWon =
-    extracted.updateType === "Mark deal as won" || nextStage === "Won";
+  const isMarkWon = extracted.updateType === "Mark deal as won" || nextStage === "Won";
   const wonWithoutApproval =
     isMarkWon &&
     policy.requireSignedProposalForWon &&
@@ -412,8 +400,8 @@ export async function validateCrmUpdateProposal(params: {
     explanation: wonWithoutApproval
       ? "Deal cannot be marked as won without approved proposal or manager approval."
       : isMarkWon
-      ? "Verified signed proposal / manager approval for Won transition."
-      : "Not a Won closure request.",
+        ? "Verified signed proposal / manager approval for Won transition."
+        : "Not a Won closure request.",
   });
   if (wonWithoutApproval) {
     issuesFound.push(
@@ -423,7 +411,9 @@ export async function validateCrmUpdateProposal(params: {
 
   // 13. Permission & consent validation
   const privacyFlag =
-    extracted.isPrivacyConsentChange && policy.requireApprovalForConsentChange && !isHumanApprovedOverride;
+    extracted.isPrivacyConsentChange &&
+    policy.requireApprovalForConsentChange &&
+    !isHumanApprovedOverride;
   const repOverThreshold =
     params.actorRole === "SALES_REPRESENTATIVE" &&
     (valueChangeExceedsThreshold || isHighValueDeal || isMarkWon);
@@ -440,8 +430,8 @@ export async function validateCrmUpdateProposal(params: {
     explanation: privacyFlag
       ? "Customer consent or privacy settings cannot be modified without human approval."
       : repOverThreshold
-      ? "Proposed value/stage change exceeds Sales Representative self-approval authority."
-      : `Submitted under valid CRM role (${params.actorRole}).`,
+        ? "Proposed value/stage change exceeds Sales Representative self-approval authority."
+        : `Submitted under valid CRM role (${params.actorRole}).`,
   });
   if (privacyFlag) issuesFound.push("Consent/privacy change requires explicit human approval");
 
@@ -476,15 +466,9 @@ export async function validateCrmUpdateProposal(params: {
   const hasMissingMandatoryFields =
     missingLossReason ||
     !emailValid ||
-    (!deal &&
-      !isCreatingNewAccountOrLead &&
-      !isCreatingContact &&
-      !isCreatingDeal);
+    (!deal && !isCreatingNewAccountOrLead && !isCreatingContact && !isCreatingDeal);
 
-  const deterministicBlocked =
-    deleteBlocked ||
-    wonWithoutApproval ||
-    !dealValuePositive;
+  const deterministicBlocked = deleteBlocked || wonWithoutApproval || !dealValuePositive;
 
   // Deterministic suggested corrected update + explanation
   let deterministicExplanation = "";
@@ -555,7 +539,12 @@ Return strict JSON.`,
     } else if (!valueChangeExceedsThreshold && !wonWithoutApproval && !deleteBlocked) {
       aiExplanation = llmVerify.data.explanation;
     }
-    if (!valueChangeExceedsThreshold && !wonWithoutApproval && !deleteBlocked && llmVerify.data.suggestedCorrectedUpdate) {
+    if (
+      !valueChangeExceedsThreshold &&
+      !wonWithoutApproval &&
+      !deleteBlocked &&
+      llmVerify.data.suggestedCorrectedUpdate
+    ) {
       suggestedCorrectedUpdate = llmVerify.data.suggestedCorrectedUpdate;
     }
   }

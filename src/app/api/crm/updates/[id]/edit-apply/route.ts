@@ -3,10 +3,7 @@ import { getActiveUser } from "@/lib/auth";
 import { crmEditApplySchema } from "@/lib/schemas";
 import { executeCrmReviewerAction } from "@/lib/services/crm-reviewer-action";
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
     const user = await getActiveUser();

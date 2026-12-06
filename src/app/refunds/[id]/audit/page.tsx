@@ -164,7 +164,8 @@ export default function RefundAuditTrailPage() {
                       Result: {ev.result}
                     </span>
                     <span className="text-slate-600">
-                      Actor: <span className="font-semibold text-slate-800">{ev.actorName}</span>
+                      Actor:{" "}
+                      <span className="font-semibold text-slate-800">{ev.actorName}</span>
                     </span>
                     {ev.evidenceReference && (
                       <span className="text-slate-600">

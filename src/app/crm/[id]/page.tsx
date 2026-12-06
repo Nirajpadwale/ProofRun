@@ -97,7 +97,9 @@ export default function CrmDetailPage() {
   const { addToast } = useToast();
 
   const [crmUpdate, setCrmUpdate] = useState<CrmDetail | null>(null);
-  const [employees, setEmployees] = useState<Array<{ id: string; name: string; roleTitle: string }>>([]);
+  const [employees, setEmployees] = useState<
+    Array<{ id: string; name: string; roleTitle: string }>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -111,12 +113,8 @@ export default function CrmDetailPage() {
 
   const syncFormState = (u: CrmDetail) => {
     setEditStage(u.proposedStage || u.deal?.stage || "Qualified");
-    setEditValue(
-      String(u.proposedDealValue || u.deal?.dealValue || 0)
-    );
-    setEditCloseDate(
-      u.proposedCloseDate || u.deal?.expectedCloseDate || ""
-    );
+    setEditValue(String(u.proposedDealValue || u.deal?.dealValue || 0));
+    setEditCloseDate(u.proposedCloseDate || u.deal?.expectedCloseDate || "");
     setEditOwner(u.deal?.ownerEmployee?.name || "");
     setEditNextAction(u.deal?.nextAction || "");
   };
@@ -185,8 +183,8 @@ export default function CrmDetailPage() {
           data.crmUpdate.status === "APPLIED"
             ? "success"
             : data.crmUpdate.status === "REJECTED"
-            ? "error"
-            : "warning",
+              ? "error"
+              : "warning",
       });
     } catch (err) {
       addToast({
@@ -280,8 +278,8 @@ export default function CrmDetailPage() {
               {crmUpdate.deal?.dealCode
                 ? ` · ${crmUpdate.deal.dealCode} (${crmUpdate.deal.dealName})`
                 : crmUpdate.dealCodeRaw
-                ? ` · ${crmUpdate.dealCodeRaw}`
-                : ""}
+                  ? ` · ${crmUpdate.dealCodeRaw}`
+                  : ""}
             </h1>
             <p className="mt-1 text-sm text-slate-600">{crmUpdate.aiExplanation}</p>
           </div>
@@ -340,9 +338,7 @@ export default function CrmDetailPage() {
 
             {suggestion && !isApplied && (
               <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-xs text-slate-800">
-                <p className="font-bold text-[#1D4ED8]">
-                  ProofRun Suggested Corrected Action
-                </p>
+                <p className="font-bold text-[#1D4ED8]">ProofRun Suggested Corrected Action</p>
                 <p className="mt-1 leading-relaxed">{suggestion}</p>
               </div>
             )}
@@ -460,7 +456,10 @@ export default function CrmDetailPage() {
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <p id="crm-deal-stage-label" className="block text-xs font-semibold text-slate-700">
+                <p
+                  id="crm-deal-stage-label"
+                  className="block text-xs font-semibold text-slate-700"
+                >
                   Deal Stage
                 </p>
                 <div
@@ -601,14 +600,16 @@ export default function CrmDetailPage() {
             {isReadOnlyRole && (
               <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-[#92400E]">
                 Switch role in the top menu to <strong>Sales Manager</strong>,{" "}
-                <strong>Sales Director</strong>, or <strong>Admin</strong> to approve or apply CRM changes.
+                <strong>Sales Director</strong>, or <strong>Admin</strong> to approve or apply
+                CRM changes.
               </div>
             )}
 
             {isSalesRep && (
               <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-[#1D4ED8]">
                 Sales Representative role cannot approve deal-value increases above policy
-                threshold or sensitive closures. Switch to Sales Manager, Sales Director, or Admin to apply.
+                threshold or sensitive closures. Switch to Sales Manager, Sales Director, or
+                Admin to apply.
               </div>
             )}
 
@@ -717,7 +718,8 @@ export default function CrmDetailPage() {
       <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-900">
-            Claim-by-Claim Validation Matrix ({crmUpdate.validationResults.length} Policy Rules)
+            Claim-by-Claim Validation Matrix ({crmUpdate.validationResults.length} Policy
+            Rules)
           </h2>
           <span className="text-xs text-slate-500">
             {flaggedChecks.length} flagged · {crmUpdate.claims.length} claims checked
@@ -727,17 +729,32 @@ export default function CrmDetailPage() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <caption className="sr-only">
-              Claim-by-claim CRM validation matrix comparing proposed values against CRM policy rules
+              Claim-by-claim CRM validation matrix comparing proposed values against CRM policy
+              rules
             </caption>
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 font-semibold text-slate-600">
-                <th scope="col" className="px-3 py-2.5">Rule / Claim</th>
-                <th scope="col" className="px-3 py-2.5">Current Value</th>
-                <th scope="col" className="px-3 py-2.5">Proposed Value</th>
-                <th scope="col" className="px-3 py-2.5">Status</th>
-                <th scope="col" className="px-3 py-2.5">Evidence Source</th>
-                <th scope="col" className="px-3 py-2.5">Explanation</th>
-                <th scope="col" className="px-3 py-2.5">Severity</th>
+                <th scope="col" className="px-3 py-2.5">
+                  Rule / Claim
+                </th>
+                <th scope="col" className="px-3 py-2.5">
+                  Current Value
+                </th>
+                <th scope="col" className="px-3 py-2.5">
+                  Proposed Value
+                </th>
+                <th scope="col" className="px-3 py-2.5">
+                  Status
+                </th>
+                <th scope="col" className="px-3 py-2.5">
+                  Evidence Source
+                </th>
+                <th scope="col" className="px-3 py-2.5">
+                  Explanation
+                </th>
+                <th scope="col" className="px-3 py-2.5">
+                  Severity
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

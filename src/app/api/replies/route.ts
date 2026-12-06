@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateReplyRequest, getActiveUser } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { replyCreateJsonSchema } from "@/lib/schemas";
 import { rateLimitedResponse } from "@/lib/shared/api-response";
 import { extractTextFromBuffer } from "@/lib/pdf";
 import { processCustomerReplyPipeline } from "@/lib/services/reply-pipeline";
@@ -74,12 +75,12 @@ export async function POST(request: Request) {
           (lower.endsWith(".pdf")
             ? "application/pdf"
             : lower.endsWith(".png")
-            ? "image/png"
-            : lower.endsWith(".webp")
-            ? "image/webp"
-            : lower.endsWith(".txt")
-            ? "text/plain"
-            : "image/jpeg");
+              ? "image/png"
+              : lower.endsWith(".webp")
+                ? "image/webp"
+                : lower.endsWith(".txt")
+                  ? "text/plain"
+                  : "image/jpeg");
 
         if (!ALLOWED_MIMES.has(inferredMime)) {
           return NextResponse.json(
@@ -113,14 +114,21 @@ export async function POST(request: Request) {
         }
       }
     } else {
-      const body = (await request.json()) as Record<string, unknown>;
-      channel = typeof body.channel === "string" && body.channel.trim() ? body.channel.trim() : "EMAIL";
-      ticketReference = typeof body.ticketReference === "string" ? body.ticketReference.trim() : "";
-      customerName = typeof body.customerName === "string" ? body.customerName.trim() : "";
-      customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim() : "";
-      orderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim() : "";
-      messageText = typeof body.messageText === "string" ? body.messageText.trim() : "";
-      simulatedDraft = typeof body.simulatedDraft === "string" ? body.simulatedDraft.trim() : "";
+      const rawBody = await request.json().catch(() => null);
+      const parsed = replyCreateJsonSchema.safeParse(rawBody);
+      if (!parsed.success) {
+        return NextResponse.json(
+          { error: parsed.error.issues[0]?.message || "Invalid reply payload" },
+          { status: 400 }
+        );
+      }
+      channel = parsed.data.channel || "EMAIL";
+      ticketReference = parsed.data.ticketReference;
+      customerName = parsed.data.customerName;
+      customerEmail = parsed.data.customerEmail;
+      orderNumber = parsed.data.orderNumber;
+      messageText = parsed.data.messageText;
+      simulatedDraft = parsed.data.simulatedDraft;
     }
 
     if (!messageText) {
@@ -166,17 +174,54 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
+    const { page, limit } = parsePaginationParams(searchParams);
 
-    const replies = await prisma.customerReply.findMany({
-      where: { organizationId: user.organizationId },
-      include: {
-        customerMessage: true,
-        customer: true,
-        order: true,
-        validationResults: true,
+    const dbWhereMap: Record<string, Record<string, unknown>> = {
+      all: { organizationId: user.organizationId },
+      needs_review: {
+        organizationId: user.organizationId,
+        status: { in: ["NEEDS_REVIEW", "REVISION_REQUESTED"] },
       },
-      orderBy: { createdAt: "desc" },
-    });
+      blocked: { organizationId: user.organizationId, status: "BLOCKED" },
+      sent: { organizationId: user.organizationId, status: "SENT" },
+      high_risk: {
+        organizationId: user.organizationId,
+        riskLevel: { in: ["HIGH", "CRITICAL"] },
+      },
+      complaints: { organizationId: user.organizationId, category: "Complaint" },
+      escalated: { organizationId: user.organizationId, status: "ESCALATED" },
+    };
+    const dbWhere = !search ? dbWhereMap[filter] : undefined;
+
+    const [replies, dbTotal] = dbWhere
+      ? await Promise.all([
+          prisma.customerReply.findMany({
+            where: dbWhere,
+            include: {
+              customerMessage: true,
+              customer: true,
+              order: true,
+              validationResults: true,
+            },
+            orderBy: { createdAt: "desc" },
+            skip: (page - 1) * limit,
+            take: limit,
+          }),
+          prisma.customerReply.count({ where: dbWhere }),
+        ])
+      : [
+          await prisma.customerReply.findMany({
+            where: { organizationId: user.organizationId },
+            include: {
+              customerMessage: true,
+              customer: true,
+              order: true,
+              validationResults: true,
+            },
+            orderBy: { createdAt: "desc" },
+          }),
+          0,
+        ];
 
     const enriched = replies.map((r) => {
       const failedChecks = r.validationResults.filter((v) => v.status === "FAILED");
@@ -219,56 +264,44 @@ export async function GET(request: Request) {
       };
     });
 
+    if (dbWhere) {
+      const totalPages = Math.max(1, Math.ceil(dbTotal / limit));
+      return NextResponse.json({
+        replies: enriched,
+        pagination: { page: Math.min(page, totalPages), limit, total: dbTotal, totalPages },
+      });
+    }
+
     const filtered = enriched.filter((item) => {
       if (search) {
-        const hay = `${item.customerName} ${item.customerEmail} ${item.orderNumber} ${item.ticketReference} ${item.category} ${item.draftReply}`.toLowerCase();
+        const hay =
+          `${item.customerName} ${item.customerEmail} ${item.orderNumber} ${item.ticketReference} ${item.category} ${item.draftReply}`.toLowerCase();
         if (!hay.includes(search)) return false;
       }
 
       switch (filter) {
-        case "needs_review":
-          return item.status === "NEEDS_REVIEW" || item.status === "REVISION_REQUESTED";
-        case "blocked":
-          return item.status === "BLOCKED";
-        case "sent":
-          return item.status === "SENT";
-        case "high_risk":
-          return item.riskLevel === "HIGH" || item.riskLevel === "CRITICAL";
         case "unsupported_promise":
           return item.hasUnsupportedPromise;
         case "privacy_legal_risk":
           return item.hasPrivacyLegalRisk;
-        case "complaints":
-          return item.category === "Complaint";
         case "negative_sentiment":
           return (
             item.sentiment === "Angry" ||
             item.sentiment === "Frustrated" ||
             item.sentiment === "Urgent"
           );
-        case "escalated":
-          return item.status === "ESCALATED";
         default:
           return true;
       }
     });
 
-    const paginated = paginateItems(
-      filtered,
-      ...(() => {
-        const p = parsePaginationParams(searchParams);
-        return [p.page, p.limit] as const;
-      })()
-    );
+    const paginated = paginateItems(filtered, page, limit);
     return NextResponse.json({
       replies: paginated.items,
       pagination: paginated.pagination,
     });
   } catch (err) {
     console.error("GET /api/replies error:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch customer replies" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch customer replies" }, { status: 500 });
   }
 }

@@ -89,7 +89,9 @@ export async function handleReviewerDecision(
 
     if (!canPerformReviewerAction(user.role, allowedRoles)) {
       return NextResponse.json(
-        { error: `Role ${user.role} is not permitted to perform reviewer actions under active policy.` },
+        {
+          error: `Role ${user.role} is not permitted to perform reviewer actions under active policy.`,
+        },
         { status: 403 }
       );
     }
@@ -185,9 +187,6 @@ export async function handleReviewerDecision(
     });
   } catch (err) {
     console.error("Reviewer decision error:", err);
-    return NextResponse.json(
-      { error: "Failed to record reviewer decision" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to record reviewer decision" }, { status: 500 });
   }
 }

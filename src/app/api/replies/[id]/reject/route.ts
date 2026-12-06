@@ -3,10 +3,7 @@ import { getActiveUser } from "@/lib/auth";
 import { reviewerDecisionSchema } from "@/lib/schemas";
 import { executeReplyReviewerAction } from "@/lib/services/reply-reviewer-action";
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await context.params;
     const user = await getActiveUser();

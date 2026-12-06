@@ -3,11 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const AUTH_COOKIE_NAME = "proofrun_auth_session";
 
 function getBackendUrl(): string {
-  const raw = (
-    process.env.BACKEND_URL ||
-    process.env.NEXT_PUBLIC_BACKEND_URL ||
-    ""
-  )
+  const raw = (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "")
     .trim()
     .replace(/\/+$/, "");
 
