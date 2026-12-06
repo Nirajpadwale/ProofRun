@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSession } from "@/components/layout/SessionProvider";
@@ -121,25 +121,26 @@ export default function CrmDetailPage() {
     setEditNextAction(u.deal?.nextAction || "");
   };
 
-  const loadDetail = useCallback(async () => {
-    if (!updateId) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/crm/updates/${updateId}`);
-      const data = await res.json();
-      if (data.crmUpdate) {
-        setCrmUpdate(data.crmUpdate);
-        setEmployees(data.employees ?? []);
-        syncFormState(data.crmUpdate);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [updateId]);
-
   useEffect(() => {
-    void loadDetail();
-  }, [loadDetail]);
+    if (!updateId) return;
+    let active = true;
+    fetch(`/api/crm/updates/${updateId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        if (data.crmUpdate) {
+          setCrmUpdate(data.crmUpdate);
+          setEmployees(data.employees ?? []);
+          syncFormState(data.crmUpdate);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [updateId]);
 
   const handleAction = async (
     endpoint: "approve" | "edit-apply" | "reject" | "request-revision" | "escalate"
@@ -459,10 +460,14 @@ export default function CrmDetailPage() {
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <p id="crm-deal-stage-label" className="block text-xs font-semibold text-slate-700">
                   Deal Stage
-                </label>
-                <div className="mt-1 flex flex-wrap gap-1">
+                </p>
+                <div
+                  role="group"
+                  aria-labelledby="crm-deal-stage-label"
+                  className="mt-1 flex flex-wrap gap-1"
+                >
                   {CRM_DEAL_STAGES.map((st) => (
                     <button
                       key={st}
@@ -612,7 +617,7 @@ export default function CrmDetailPage() {
                 type="button"
                 disabled={isReadOnlyRole || submitting}
                 onClick={() => handleAction("approve")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#16A34A] px-3.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
               >
                 <CheckCircleOutlineIcon className="h-3.5 w-3.5" />
                 Approve and Apply
@@ -721,15 +726,18 @@ export default function CrmDetailPage() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
+            <caption className="sr-only">
+              Claim-by-claim CRM validation matrix comparing proposed values against CRM policy rules
+            </caption>
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 font-semibold text-slate-500">
-                <th className="px-3 py-2.5">Rule / Claim</th>
-                <th className="px-3 py-2.5">Current Value</th>
-                <th className="px-3 py-2.5">Proposed Value</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-3 py-2.5">Evidence Source</th>
-                <th className="px-3 py-2.5">Explanation</th>
-                <th className="px-3 py-2.5">Severity</th>
+              <tr className="border-b border-slate-200 bg-slate-50/80 font-semibold text-slate-600">
+                <th scope="col" className="px-3 py-2.5">Rule / Claim</th>
+                <th scope="col" className="px-3 py-2.5">Current Value</th>
+                <th scope="col" className="px-3 py-2.5">Proposed Value</th>
+                <th scope="col" className="px-3 py-2.5">Status</th>
+                <th scope="col" className="px-3 py-2.5">Evidence Source</th>
+                <th scope="col" className="px-3 py-2.5">Explanation</th>
+                <th scope="col" className="px-3 py-2.5">Severity</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

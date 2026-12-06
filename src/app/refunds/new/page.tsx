@@ -272,7 +272,7 @@ export default function NewRefundRequestPage() {
                 value={customerMessage}
                 onChange={(e) => setCustomerMessage(e.target.value)}
                 placeholder="Paste customer refund email or chat message (e.g. product issue, reason, and details)..."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -292,7 +292,7 @@ export default function NewRefundRequestPage() {
                   value={orderIdOverride}
                   onChange={(e) => handleOrderChange(e.target.value)}
                   placeholder="e.g. ORD-1001"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
                 <datalist id="tenant-order-options">
                   {orders.map((o) => (
@@ -317,7 +317,7 @@ export default function NewRefundRequestPage() {
                   value={customerEmailOverride}
                   onChange={(e) => setCustomerEmailOverride(e.target.value)}
                   placeholder="customer@example.com"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -335,7 +335,7 @@ export default function NewRefundRequestPage() {
                   value={customerNameOverride}
                   onChange={(e) => setCustomerNameOverride(e.target.value)}
                   placeholder="e.g. Priya Sharma"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -355,7 +355,7 @@ export default function NewRefundRequestPage() {
                   value={requestedAmountOverride}
                   onChange={(e) => setRequestedAmountOverride(e.target.value)}
                   placeholder="e.g. 800"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium tabular-nums text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
               </div>
 

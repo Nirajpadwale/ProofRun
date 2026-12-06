@@ -1,3 +1,4 @@
+import { clampRiskScore, deriveRiskLevel } from "@/lib/shared/risk";
 import { RiskBreakdownItem, RiskLevel } from "@/lib/types";
 import { CrmValidationSummary } from "@/lib/services/crm-validator";
 
@@ -9,6 +10,10 @@ export interface CrmRiskAssessmentResult {
   summary: string;
 }
 
+/**
+ * Scores a proposed CRM update (0..100) and determines whether it can auto-apply,
+ * needs sales-manager review, or must be blocked.
+ */
 export function calculateCrmRiskAndRoute(
   validation: CrmValidationSummary
 ): CrmRiskAssessmentResult {
@@ -35,8 +40,7 @@ export function calculateCrmRiskAndRoute(
     stageRes?.status === "FAILED" ||
     stageInvalidRes?.status === "FAILED" ||
     wonRes?.status === "FAILED" ||
-    (stageRes?.status === "NEEDS_REVIEW" &&
-      stageRes.explanation.includes("Backward"))
+    (stageRes?.status === "NEEDS_REVIEW" && stageRes.explanation.includes("Backward"))
   ) {
     addFactor(
       "Invalid or Unapproved Stage Transition",
@@ -51,9 +55,10 @@ export function calculateCrmRiskAndRoute(
     addFactor(
       "Duplicate Contact or Deal Detected",
       20,
-      byCode.get("DUPLICATE_CONTACT_DETECTION")?.status !== "PASSED"
-        ? byCode.get("DUPLICATE_CONTACT_DETECTION")!.explanation
-        : byCode.get("DUPLICATE_DEAL_DETECTION")!.explanation
+      (byCode.get("DUPLICATE_CONTACT_DETECTION")?.status !== "PASSED"
+        ? byCode.get("DUPLICATE_CONTACT_DETECTION")?.explanation
+        : byCode.get("DUPLICATE_DEAL_DETECTION")?.explanation) ||
+        "Duplicate contact or deal detected in CRM."
     );
   }
 
@@ -115,22 +120,10 @@ export function calculateCrmRiskAndRoute(
     );
   }
 
-  const score = Math.min(
-    100,
-    Math.max(
-      0,
-      breakdown.reduce((sum, item) => sum + item.points, 0)
-    )
-  );
+  const score = clampRiskScore(breakdown.reduce((sum, item) => sum + item.points, 0));
+  let level = deriveRiskLevel(score);
 
-  let level: RiskLevel = "LOW";
-  if (score >= 86) level = "CRITICAL";
-  else if (score >= 61) level = "HIGH";
-  else if (score >= 31) level = "MEDIUM";
-
-  const hasNonPassMandatoryCheck = validation.results.some(
-    (r) => r.status !== "PASSED"
-  );
+  const hasNonPassMandatoryCheck = validation.results.some((r) => r.status !== "PASSED");
 
   let routingDecision: "APPLIED" | "NEEDS_REVIEW" | "BLOCKED" = "NEEDS_REVIEW";
 
@@ -152,12 +145,12 @@ export function calculateCrmRiskAndRoute(
     routingDecision === "APPLIED"
       ? `Low risk (${score}/100). All 14 CRM policy checks passed; update auto-approved and applied to CRM.`
       : routingDecision === "BLOCKED"
-      ? `Blocked (${score}/100, ${level}). Policy guard prevented unsafe CRM mutation: ${
-          validation.issuesFound.join("; ") || "critical violation"
-        }.`
-      : `Needs human review (${score}/100, ${level}). Held before changing CRM revenue records: ${
-          validation.issuesFound.join("; ") || "requires manager sign-off"
-        }.`;
+        ? `Blocked (${score}/100, ${level}). Policy guard prevented unsafe CRM mutation: ${
+            validation.issuesFound.join("; ") || "critical violation"
+          }.`
+        : `Needs human review (${score}/100, ${level}). Held before changing CRM revenue records: ${
+            validation.issuesFound.join("; ") || "requires manager sign-off"
+          }.`;
 
   return {
     score,

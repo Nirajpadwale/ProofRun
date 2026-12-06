@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSession } from "@/components/layout/SessionProvider";
@@ -122,28 +122,27 @@ export default function ReplyDetailPage() {
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const loadReply = useCallback(async () => {
+  useEffect(() => {
     if (!replyId) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/replies/${replyId}`);
-      const data = await res.json();
-      if (data.reply) {
+    let active = true;
+    fetch(`/api/replies/${replyId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !data.reply) return;
         setReply(data.reply);
         setFinalReplyText(
           data.reply.finalReply ||
             data.reply.suggestedSaferReply ||
             data.reply.draftReply
         );
-      }
-    } finally {
-      setLoading(false);
-    }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [replyId]);
-
-  useEffect(() => {
-    void loadReply();
-  }, [loadReply]);
 
   const handleAction = async (
     endpoint:
@@ -441,7 +440,7 @@ export default function ReplyDetailPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => handleAction("edit-send")}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#16A34A] px-3.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
                 >
                   <SendPlaneIcon className="h-3.5 w-3.5" />
                   Edit and Send
@@ -604,7 +603,7 @@ export default function ReplyDetailPage() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-slate-900">{v.ruleName}</span>
-                    <span className="text-[11px] text-slate-400">{v.evidenceSource}</span>
+                    <span className="text-[11px] text-slate-600">{v.evidenceSource}</span>
                   </div>
                   <p className="mt-1 text-xs text-slate-600">{v.explanation}</p>
                 </div>
@@ -625,7 +624,7 @@ export default function ReplyDetailPage() {
               <div key={claim.id} className="py-2.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-600">{claim.claimName}</span>
-                  <span className="text-[11px] text-slate-400 tabular-nums">
+                  <span className="text-[11px] text-slate-600 tabular-nums">
                     {Math.round(claim.confidence * 100)}% conf.
                   </span>
                 </div>

@@ -2,27 +2,38 @@ import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getActiveUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { rateLimitedResponse } from "@/lib/shared/api-response";
+import {
+  ALLOWED_INVOICE_MIMES,
+  MAX_UPLOAD_BYTES,
+  sanitizeUploadFilename,
+} from "@/lib/shared/constants";
 import { processUploadedInvoice } from "@/lib/services/pipeline";
 
-const ALLOWED_MIME_TYPES = new Set([
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-]);
-
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
-
-function sanitizeFilename(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
-}
+const ALLOWED_MIME_TYPES = ALLOWED_INVOICE_MIMES;
+const MAX_BYTES = MAX_UPLOAD_BYTES;
+const sanitizeFilename = sanitizeUploadFilename;
 
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
     if (!user) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    if (
+      user.role !== "FINANCE_REVIEWER" &&
+      user.role !== "FINANCE_MANAGER" &&
+      user.role !== "ADMIN"
+    ) {
+      return NextResponse.json(
+        { error: "Current role is not authorized to upload invoices." },
+        { status: 403 }
+      );
+    }
+    const rl = checkRateLimit(`upload:invoice:${user.id}`, 40, 60_000);
+    if (!rl.allowed) {
+      return rateLimitedResponse(rl.retryAfterSec);
     }
     const formData = await request.formData();
     const file = formData.get("file");

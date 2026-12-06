@@ -42,8 +42,21 @@ export function SessionProvider({
   }, []);
 
   useEffect(() => {
-    void refreshSession();
-  }, [refreshSession]);
+    let active = true;
+    fetch("/api/session", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setUser(data?.user ?? null);
+        setUsers(Array.isArray(data?.availableUsers) ? data.availableUsers : []);
+      })
+      .catch(() => {
+        // ignore transient network errors
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <SessionContext.Provider value={{ user, users, refreshSession }}>

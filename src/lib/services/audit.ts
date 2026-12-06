@@ -1,6 +1,10 @@
+import { clearCache } from "@/lib/cache";
 import { prisma } from "@/lib/db";
 import { ActorType } from "@/lib/types";
 
+/**
+ * Appends an immutable invoice audit trail event and invalidates org dashboard cache.
+ */
 export async function logAuditEvent(params: {
   invoiceId: string;
   actorType: ActorType;
@@ -10,6 +14,7 @@ export async function logAuditEvent(params: {
   evidenceReference?: string;
   details?: Record<string, unknown>;
 }) {
+  clearCache();
   return prisma.auditEvent.create({
     data: {
       invoiceId: params.invoiceId,

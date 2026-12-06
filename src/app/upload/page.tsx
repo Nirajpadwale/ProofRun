@@ -138,7 +138,7 @@ export default function UploadPage() {
     runPipeline({ file });
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLElement>) => {
     e.preventDefault();
     setDragActive(false);
     const file = e.dataTransfer.files?.[0];
@@ -183,53 +183,52 @@ export default function UploadPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Dropzone */}
         <Card className="flex flex-col p-6 lg:col-span-7">
-          <div
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,image/png,image/jpeg,image/webp"
+            onChange={(e) => handleFileSelected(e.target.files?.[0])}
+            className="sr-only"
+            id="invoice-file-input"
+            aria-label="Upload invoice PDF or image file"
+          />
+          <button
+            type="button"
+            disabled={processing}
+            onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => {
               e.preventDefault();
               setDragActive(true);
             }}
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
-            className={`flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all ${
+            className={`flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
               dragActive
                 ? "border-[#2563EB] bg-blue-50/70"
                 : "border-slate-300 bg-slate-50/40 hover:border-blue-400 hover:bg-blue-50/20"
             }`}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#2563EB]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#2563EB]">
               <UploadArrowIcon className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 text-base font-bold text-slate-900">
+            </span>
+            <span className="mt-4 block text-base font-bold text-slate-900">
               Drag and drop your invoice PDF or image
-            </h2>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
+            </span>
+            <span className="mt-1 block max-w-sm text-xs leading-relaxed text-slate-600">
               Supports PDF, PNG, JPG, or WEBP up to 10 MB. Runs with OpenAI/Gemini when configured or automatically via built-in extraction.
-            </p>
+            </span>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,image/png,image/jpeg,image/webp"
-              onChange={(e) => handleFileSelected(e.target.files?.[0])}
-              className="sr-only"
-              id="invoice-file-input"
-            />
-            <button
-              type="button"
-              disabled={processing}
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 disabled:opacity-60"
-            >
+            <span className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-700">
               <DocLedgerIcon className="h-4 w-4" />
               <span>{processing ? "Processing Invoice..." : "Select Invoice File"}</span>
-            </button>
+            </span>
 
             {selectedFile && (
-              <p className="mt-3 text-xs font-medium tabular-nums text-slate-600">
+              <span className="mt-3 block text-xs font-medium tabular-nums text-slate-600">
                 Selected: {selectedFile.name} ({Math.max(1, Math.round(selectedFile.size / 1024))} KB)
-              </p>
+              </span>
             )}
-          </div>
+          </button>
 
           {errorMsg && (
             <div

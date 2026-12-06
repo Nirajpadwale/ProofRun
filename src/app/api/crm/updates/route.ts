@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateCrmUpdateRequest, getActiveUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { rateLimitedResponse } from "@/lib/shared/api-response";
 import { crmCreateUpdateSchema } from "@/lib/schemas";
 import { processCrmUpdatePipeline } from "@/lib/services/crm-pipeline";
+import { paginateItems, parsePaginationParams } from "@/lib/shared/pagination";
 
 export async function POST(request: Request) {
   try {
@@ -15,6 +18,10 @@ export async function POST(request: Request) {
         { error: "Current role is not authorized to submit CRM update requests." },
         { status: 403 }
       );
+    }
+    const rl = checkRateLimit(`ai:crm:${user.id}`, 40, 60_000);
+    if (!rl.allowed) {
+      return rateLimitedResponse(rl.retryAfterSec);
     }
 
     const body = await request.json().catch(() => ({}));
@@ -69,6 +76,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
+    const { page, limit } = parsePaginationParams(searchParams);
 
     const updates = await prisma.crmUpdateRequest.findMany({
       where: user.organizationId ? { organizationId: user.organizationId } : undefined,
@@ -164,7 +172,11 @@ export async function GET(request: Request) {
       }
     });
 
-    return NextResponse.json({ updates: filtered });
+    const paginated = paginateItems(filtered, page, limit);
+    return NextResponse.json({
+      updates: paginated.items,
+      pagination: paginated.pagination,
+    });
   } catch (err) {
     console.error("GET /api/crm/updates error:", err);
     return NextResponse.json(

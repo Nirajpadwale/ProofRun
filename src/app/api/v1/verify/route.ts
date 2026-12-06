@@ -3,6 +3,7 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { buildSimplePdfBuffer } from "@/lib/pdf-builder";
 import { externalVerifySchema } from "@/lib/schemas";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { processUploadedInvoice } from "@/lib/services/pipeline";
 import { processRefundRequest } from "@/lib/services/refund-pipeline";
 import { processCustomerReplyPipeline } from "@/lib/services/reply-pipeline";
@@ -26,6 +27,17 @@ export async function OPTIONS() {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`v1:verify:${ip}`, 120, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded. Retry shortly." },
+        {
+          status: 429,
+          headers: { ...CORS_HEADERS, "Retry-After": String(rl.retryAfterSec) },
+        }
+      );
+    }
     const rawKey =
       request.headers.get("x-api-key") || request.headers.get("authorization");
     const contentType = request.headers.get("content-type") || "";

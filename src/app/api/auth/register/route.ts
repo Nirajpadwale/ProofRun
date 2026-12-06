@@ -7,6 +7,8 @@ import {
   signAuthCookie,
 } from "@/lib/auth";
 import { companyRegisterSchema } from "@/lib/schemas";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { rateLimitedResponse } from "@/lib/shared/api-response";
 import {
   generateRawApiKey,
   provisionTenantStarterData,
@@ -15,6 +17,11 @@ import { WorkflowType } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`auth:register:${ip}`, 10, 60_000);
+    if (!rl.allowed) {
+      return rateLimitedResponse(rl.retryAfterSec);
+    }
     const body = await request.json().catch(() => null);
     const parsed = companyRegisterSchema.safeParse(body);
     if (!parsed.success) {
@@ -103,10 +110,14 @@ export async function POST(request: Request) {
       { status: 201 }
     );
 
+    const isHttps =
+      request.url.startsWith("https://") ||
+      request.headers.get("x-forwarded-proto") === "https";
     response.cookies.set(AUTH_COOKIE_NAME, signAuthCookie(user.id), {
       path: "/",
       httpOnly: true,
       sameSite: "lax",
+      secure: isHttps,
       maxAge: 60 * 60 * 24 * 7,
     });
 

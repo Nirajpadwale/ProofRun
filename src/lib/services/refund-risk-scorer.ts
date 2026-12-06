@@ -1,4 +1,5 @@
 import { RefundPolicy } from "@prisma/client";
+import { clampRiskScore, deriveRiskLevel } from "@/lib/shared/risk";
 import { RefundStatus, RiskBreakdownItem, RiskLevel } from "@/lib/types";
 import { RefundValidationOutput } from "@/lib/services/refund-validator";
 
@@ -10,6 +11,10 @@ export interface RefundRiskScoringResult {
   breakdown: RiskBreakdownItem[];
 }
 
+/**
+ * Scores a customer refund request (0..100) and determines auto-approval,
+ * human review, or policy block routing.
+ */
 export function calculateRefundRiskAndRoute(params: {
   requestedAmount: number;
   validation: RefundValidationOutput;
@@ -107,12 +112,8 @@ export function calculateRefundRiskAndRoute(params: {
     });
   }
 
-  score = Math.min(100, Math.max(0, score));
-
-  let level: RiskLevel = "LOW";
-  if (score >= 86) level = "CRITICAL";
-  else if (score >= 61) level = "HIGH";
-  else if (score >= 31) level = "MEDIUM";
+  score = clampRiskScore(score);
+  const level = deriveRiskLevel(score);
 
   let routingDecision: "AUTO_APPROVED" | "NEEDS_REVIEW" | "BLOCKED";
 

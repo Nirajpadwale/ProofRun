@@ -44,7 +44,7 @@ export function RefundSubNav() {
           );
         })}
       </nav>
-      <span className="hidden text-[11px] font-semibold tracking-wider text-slate-400 uppercase sm:inline">
+      <span className="hidden text-[11px] font-semibold tracking-wider text-slate-600 uppercase sm:inline">
         Workflow: Customer Refund Guard
       </span>
     </div>

@@ -1,7 +1,20 @@
+import { z } from "zod";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canManagePolicies, getActiveUser } from "@/lib/auth";
 import { MODULE_PRICING_CATALOG } from "@/lib/types";
+
+const portalPatchSchema = z.object({
+  webhookUrl: z.string().trim().max(500).optional(),
+  websiteUrl: z.string().trim().max(500).optional(),
+  topUpAmountInr: z.number().finite().positive().max(1_000_000).optional(),
+  toggleModule: z
+    .object({
+      moduleKey: z.string().min(1),
+      enabled: z.boolean(),
+    })
+    .optional(),
+});
 
 export async function GET() {
   try {
@@ -106,12 +119,15 @@ export async function PATCH(request: Request) {
     }
 
     const orgId = user.organizationId;
-    const body = (await request.json().catch(() => ({}))) as {
-      webhookUrl?: string;
-      websiteUrl?: string;
-      topUpAmountInr?: number;
-      toggleModule?: { moduleKey: string; enabled: boolean };
-    };
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = portalPatchSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid organization update payload" },
+        { status: 400 }
+      );
+    }
+    const body = parsed.data;
 
     if (body.toggleModule) {
       const catalog = MODULE_PRICING_CATALOG.find(

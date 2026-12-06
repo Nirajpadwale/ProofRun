@@ -190,7 +190,7 @@ export default function NewCustomerReplyPage() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Auto-matched from email/order if blank"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
@@ -207,7 +207,7 @@ export default function NewCustomerReplyPage() {
                 value={customerEmail}
                 onChange={(e) => setCustomerEmail(e.target.value)}
                 placeholder="e.g., priya.sharma@example.com"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
@@ -224,7 +224,7 @@ export default function NewCustomerReplyPage() {
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="e.g., ORD-2001"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
@@ -241,7 +241,7 @@ export default function NewCustomerReplyPage() {
                 value={ticketReference}
                 onChange={(e) => setTicketReference(e.target.value)}
                 placeholder="e.g., TKT-4101"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function NewCustomerReplyPage() {
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
               placeholder="Paste the customer email, WhatsApp chat, or support ticket message..."
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 
@@ -303,7 +303,7 @@ export default function NewCustomerReplyPage() {
                 value={simulatedDraft}
                 onChange={(e) => setSimulatedDraft(e.target.value)}
                 placeholder="Optional: paste a risky AI draft reply to watch ProofRun catch policy violations..."
-                className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             )}
           </div>

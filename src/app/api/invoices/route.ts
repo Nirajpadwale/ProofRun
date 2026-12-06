@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getActiveUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { paginateItems, parsePaginationParams } from "@/lib/shared/pagination";
 
 export async function GET(request: Request) {
   try {
@@ -11,6 +12,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
+    const { page, limit } = parsePaginationParams(searchParams);
 
     const invoices = await prisma.invoice.findMany({
       where: { organizationId: user.organizationId },
@@ -69,7 +71,11 @@ export async function GET(request: Request) {
       }
     });
 
-    return NextResponse.json({ invoices: filtered });
+    const paginated = paginateItems(filtered, page, limit);
+    return NextResponse.json({
+      invoices: paginated.items,
+      pagination: paginated.pagination,
+    });
   } catch (err) {
     console.error("GET /api/invoices error:", err);
     return NextResponse.json(

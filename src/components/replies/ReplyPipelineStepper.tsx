@@ -20,8 +20,17 @@ export function ReplyPipelineStepper({
   activeIndex: number;
   completed: boolean;
 }) {
+  const currentStep = completed
+    ? REPLY_PIPELINE_STEPS[REPLY_PIPELINE_STEPS.length - 1]
+    : REPLY_PIPELINE_STEPS[Math.min(Math.max(activeIndex, 0), REPLY_PIPELINE_STEPS.length - 1)];
+
   return (
     <div aria-label="Customer Reply verification pipeline progress" className="w-full">
+      <p className="sr-only" aria-live="polite">
+        {completed
+          ? "Customer reply verification pipeline completed."
+          : `Reply step ${activeIndex + 1} of ${REPLY_PIPELINE_STEPS.length}: ${currentStep.label}`}
+      </p>
       <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-7">
         {REPLY_PIPELINE_STEPS.map((step, idx) => {
           const isDone = completed || activeIndex > idx;
@@ -42,7 +51,7 @@ export function ReplyPipelineStepper({
               <div
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
                   isDone
-                    ? "bg-[#16A34A] text-white"
+                    ? "bg-[#15803D] text-white"
                     : isCurrent
                     ? "bg-[#2563EB] text-white"
                     : "border border-slate-200 bg-slate-50 text-slate-600"

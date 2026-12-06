@@ -237,8 +237,9 @@ export default function ClientWebsiteSimulatorPage() {
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700">Invoice Number</label>
+                  <label htmlFor="sim-inv-number" className="font-semibold text-slate-700">Invoice Number</label>
                   <input
+                    id="sim-inv-number"
                     type="text"
                     value={invNumber}
                     onChange={(e) => setInvNumber(e.target.value)}
@@ -246,8 +247,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700">Vendor</label>
+                  <label htmlFor="sim-inv-vendor" className="font-semibold text-slate-700">Vendor</label>
                   <input
+                    id="sim-inv-vendor"
                     type="text"
                     value={invVendor}
                     onChange={(e) => setInvVendor(e.target.value)}
@@ -255,8 +257,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700">PO Number</label>
+                  <label htmlFor="sim-inv-po" className="font-semibold text-slate-700">PO Number</label>
                   <input
+                    id="sim-inv-po"
                     type="text"
                     value={invPo}
                     onChange={(e) => setInvPo(e.target.value)}
@@ -264,8 +267,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700">Total Amount (₹)</label>
+                  <label htmlFor="sim-inv-amount" className="font-semibold text-slate-700">Total Amount (₹)</label>
                   <input
+                    id="sim-inv-amount"
                     type="number"
                     value={invAmount}
                     onChange={(e) => setInvAmount(Number(e.target.value) || 0)}
@@ -329,8 +333,9 @@ export default function ClientWebsiteSimulatorPage() {
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700">Order ID</label>
+                  <label htmlFor="sim-ref-order" className="font-semibold text-slate-700">Order ID</label>
                   <input
+                    id="sim-ref-order"
                     type="text"
                     value={refOrder}
                     onChange={(e) => setRefOrder(e.target.value)}
@@ -338,8 +343,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700">Customer Refund Request</label>
+                  <label htmlFor="sim-ref-message" className="font-semibold text-slate-700">Customer Refund Request</label>
                   <textarea
+                    id="sim-ref-message"
                     rows={3}
                     value={refMessage}
                     onChange={(e) => setRefMessage(e.target.value)}
@@ -372,8 +378,9 @@ export default function ClientWebsiteSimulatorPage() {
             <div className="mt-4 space-y-4">
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700">Deal ID</label>
+                  <label htmlFor="sim-crm-deal" className="font-semibold text-slate-700">Deal ID</label>
                   <input
+                    id="sim-crm-deal"
                     type="text"
                     value={crmDeal}
                     onChange={(e) => setCrmDeal(e.target.value)}
@@ -381,8 +388,9 @@ export default function ClientWebsiteSimulatorPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700">CRM Notes / Proposed Change</label>
+                  <label htmlFor="sim-crm-notes" className="font-semibold text-slate-700">CRM Notes / Proposed Change</label>
                   <textarea
+                    id="sim-crm-notes"
                     rows={3}
                     value={crmNotes}
                     onChange={(e) => setCrmNotes(e.target.value)}

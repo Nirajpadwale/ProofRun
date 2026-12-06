@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { OutcomeChart, OutcomeDatum } from "@/components/dashboard/OutcomeChart";
+import { DynamicOutcomeChart as OutcomeChart, OutcomeDatum } from "@/components/dashboard/DynamicOutcomeChart";
 import { RefundSubNav } from "@/components/refunds/RefundSubNav";
 import {
   AlertTriangleOutlineIcon,
@@ -309,7 +309,7 @@ export default function RefundDashboardPage() {
                     <StatusBadge status={ev.refundStatus} />
                   </div>
                   <p className="mt-1 text-xs font-medium text-slate-700">
-                    {ev.action} <span className="text-slate-400">·</span>{" "}
+                    {ev.action} <span className="text-slate-600">·</span>{" "}
                     <span className="font-semibold text-[#2563EB]">{ev.result}</span>
                   </p>
                   <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-slate-500">

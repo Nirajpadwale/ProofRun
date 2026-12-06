@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { OutcomeChart, OutcomeDatum } from "@/components/dashboard/OutcomeChart";
+import { DynamicOutcomeChart as OutcomeChart, OutcomeDatum } from "@/components/dashboard/DynamicOutcomeChart";
 import {
   AlertTriangleOutlineIcon,
   ArrowRightThinIcon,
@@ -71,10 +71,35 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    loadStats();
-    const onFocus = () => loadStats();
+    let active = true;
+    fetch("/api/dashboard/stats", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => null);
+          throw new Error(errBody?.error || "Could not load dashboard metrics.");
+        }
+        return res.json() as Promise<DashboardStatsResponse>;
+      })
+      .then((json) => {
+        if (!active) return;
+        setData(json);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : "Failed to load dashboard.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    const onFocus = () => {
+      void loadStats();
+    };
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onFocus);
+    };
   }, [loadStats]);
 
   if (loading) {
@@ -195,6 +220,48 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Problem and Solution Alignment */}
+      <section
+        aria-labelledby="problem-solution-heading"
+        className="rounded-2xl border border-blue-200/80 bg-white p-5 shadow-xs"
+      >
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5">
+            <h2
+              id="problem-solution-heading"
+              className="text-sm font-bold text-slate-900"
+            >
+              Problem and Solution: Safe AI Workflow Automation
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              AI agents accelerate invoice processing, refunds, customer replies, and CRM
+              updates—but unverified outputs risk duplicate payouts, policy violations, and
+              corrupted records.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-7">
+            <div className="rounded-xl border border-slate-200/80 bg-[#FAFBFF] p-3">
+              <p className="text-xs font-bold text-[#1D4ED8]">Intelligent Systems</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                Extracts claims and cross-checks POs, order ledgers, KB policies, and CRM history before execution.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200/80 bg-[#FAFBFF] p-3">
+              <p className="text-xs font-bold text-[#15803D]">Workflow Optimization</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                Low-risk work auto-approves instantly; risky items escalate with evidence for human review.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200/80 bg-[#FAFBFF] p-3">
+              <p className="text-xs font-bold text-slate-900">Team Productivity</p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                Eliminates manual cross-checking across finance, support, and RevOps with immutable audit trails.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 6 KPI Cards */}
       <section
         aria-label="Key verification metrics"
@@ -297,7 +364,7 @@ export default function DashboardPage() {
                     <StatusBadge status={ev.invoiceStatus} />
                   </div>
                   <p className="mt-1 text-xs font-medium text-slate-700">
-                    {ev.action} <span className="text-slate-400">·</span>{" "}
+                    {ev.action} <span className="text-slate-600">·</span>{" "}
                     <span className="font-semibold text-[#2563EB]">{ev.result}</span>
                   </p>
                   <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-slate-500">

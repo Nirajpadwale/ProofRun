@@ -150,6 +150,9 @@ model Invoice {
   auditEvents       AuditEvent[]
 
   @@index([organizationId, status])
+  @@index([organizationId, riskLevel])
+  @@index([organizationId, uploadedAt])
+  @@index([vendorId])
   @@index([invoiceNumber])
   @@index([uploadedAt])
 }
@@ -408,6 +411,9 @@ model RefundRequest {
   auditEvents       RefundAuditEvent[]
 
   @@index([organizationId, status])
+  @@index([organizationId, riskLevel])
+  @@index([organizationId, createdAt])
+  @@index([customerId])
   @@index([orderNumberRaw])
   @@index([createdAt])
 }
@@ -626,6 +632,8 @@ model CustomerReply {
   auditEvents         ReplyAuditEvent[]
 
   @@index([organizationId, status])
+  @@index([organizationId, riskLevel])
+  @@index([organizationId, createdAt])
   @@index([category])
   @@index([createdAt])
 }
@@ -888,6 +896,8 @@ model CrmUpdateRequest {
   auditEvents             CrmUpdateAuditEvent[]
 
   @@index([organizationId, status])
+  @@index([organizationId, riskLevel])
+  @@index([organizationId, createdAt])
   @@index([updateType])
   @@index([createdAt])
 }

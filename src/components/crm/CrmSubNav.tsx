@@ -44,7 +44,7 @@ export function CrmSubNav() {
           );
         })}
       </nav>
-      <span className="hidden text-[11px] font-semibold tracking-wider text-slate-400 uppercase sm:inline">
+      <span className="hidden text-[11px] font-semibold tracking-wider text-slate-600 uppercase sm:inline">
         Workflow: CRM Update Guard
       </span>
     </div>

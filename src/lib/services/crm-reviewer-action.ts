@@ -133,7 +133,7 @@ export async function executeCrmReviewerAction(params: {
   }
 
   const now = new Date();
-  let nextStatus =
+  const nextStatus =
     params.decision === "APPROVE" || params.decision === "EDIT_APPLY"
       ? "APPLIED"
       : params.decision === "REJECT"

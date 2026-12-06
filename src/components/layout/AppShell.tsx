@@ -169,24 +169,50 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
-    invoice: true,
-    refund: false,
-    reply: false,
-    crm: false,
-  });
+  const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({});
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const roleMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (activeModuleId) {
-      setExpandedModules((prev) => ({ ...prev, [activeModuleId]: true }));
-    }
-  }, [activeModuleId]);
+    document.title = `ProofRun — ${breadcrumb.title} (${breadcrumb.section})`;
+  }, [breadcrumb.section, breadcrumb.title]);
 
   useEffect(() => {
-    setMobileDrawerOpen(false);
-  }, [pathname]);
+    if (!mobileDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const drawerEl = mobileDrawerRef.current;
+    const focusables = drawerEl?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileDrawerOpen(false);
+        mobileMenuTriggerRef.current?.focus();
+        return;
+      }
+      if (event.key === "Tab" && focusables && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileDrawerOpen]);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
@@ -224,7 +250,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const toggleGroup = (id: string) => {
-    setExpandedModules((prev) => ({ ...prev, [id]: !prev[id] }));
+    setExpandedOverrides((prev) => {
+      const current = prev[id] ?? (activeModuleId === id || id === "invoice");
+      return { ...prev, [id]: !current };
+    });
   };
 
   const isLinkActive = (link: ModuleSubLink | { href: string; matchExact?: boolean }) => {
@@ -281,11 +310,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Navigation Groups */}
-        <div className="space-y-5 overflow-y-auto px-3 py-4">
+        <nav aria-label="Workspace modules" className="space-y-5 overflow-y-auto px-3 py-4">
           {/* Guard Modules */}
           <div>
             {!collapsed && (
-              <p className="mb-2 px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+              <p className="mb-2 px-2 text-[10px] font-bold tracking-wider text-slate-600 uppercase">
                 Guard Modules
               </p>
             )}
@@ -293,13 +322,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {MODULE_GROUPS.map((group) => {
                 const Icon = group.icon;
                 const isGroupActive = activeModuleId === group.id;
-                const isOpen = !!expandedModules[group.id];
+                const isOpen =
+                  expandedOverrides[group.id] ?? (isGroupActive || group.id === "invoice");
 
                 if (collapsed) {
                   return (
                     <Link
                       key={group.id}
                       href={group.dashboardHref}
+                      onClick={() => setMobileDrawerOpen(false)}
+                      aria-label={group.label}
                       title={group.label}
                       className={`flex h-10 w-full items-center justify-center rounded-xl transition-colors ${
                         isGroupActive
@@ -323,11 +355,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     >
                       <Link
                         href={group.dashboardHref}
+                        onClick={() => setMobileDrawerOpen(false)}
                         className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-[13px] font-semibold"
                       >
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            isGroupActive ? "text-[#2563EB]" : "text-slate-500"
+                            isGroupActive ? "text-[#2563EB]" : "text-slate-600"
                           }`}
                         />
                         <span className="truncate">{group.label}</span>
@@ -337,7 +370,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         onClick={() => toggleGroup(group.id)}
                         aria-label={`Toggle ${group.label} links`}
                         aria-expanded={isOpen}
-                        className="mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-white/70 hover:text-slate-700"
+                        className="mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-600 hover:bg-white/70 hover:text-slate-900"
                       >
                         <ChevronDownThinIcon
                           className={`h-3.5 w-3.5 transition-transform ${
@@ -355,10 +388,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             <Link
                               key={sub.href}
                               href={sub.href}
+                              onClick={() => setMobileDrawerOpen(false)}
                               aria-current={active ? "page" : undefined}
                               className={`block rounded-lg px-2.5 py-1.5 text-[12.5px] transition-colors ${
                                 active
-                                  ? "bg-blue-50 font-semibold text-[#2563EB]"
+                                  ? "bg-blue-50 font-semibold text-[#1D4ED8]"
                                   : "font-medium text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
                               }`}
                             >
@@ -377,7 +411,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Platform & Developers */}
           <div>
             {!collapsed && (
-              <p className="mb-2 px-2 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+              <p className="mb-2 px-2 text-[10px] font-bold tracking-wider text-slate-600 uppercase">
                 Platform & Developers
               </p>
             )}
@@ -389,6 +423,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center rounded-xl transition-colors ${
@@ -397,13 +433,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         : "gap-2.5 px-2.5 py-2 text-[13px] font-semibold"
                     } ${
                       active
-                        ? "bg-blue-50 text-[#2563EB]"
+                        ? "bg-blue-50 text-[#1D4ED8]"
                         : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        active ? "text-[#2563EB]" : "text-slate-500"
+                        active ? "text-[#2563EB]" : "text-slate-600"
                       }`}
                     />
                     {!collapsed && <span className="truncate">{item.label}</span>}
@@ -412,7 +448,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               })}
             </div>
           </div>
-        </div>
+        </nav>
       </div>
 
       {/* Bottom Tenant Status Card */}
@@ -452,8 +488,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#FAFBFF] text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop Left Sidebar */}
       <aside
+        aria-label="Primary sidebar navigation"
         className={`fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/90 bg-white transition-all duration-200 lg:block ${
           sidebarCollapsed ? "w-[72px]" : "w-64"
         }`}
@@ -463,16 +507,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Slide-Over Sidebar */}
       {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs"
-            onClick={() => setMobileDrawerOpen(false)}
+        <div
+          ref={mobileDrawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className="fixed inset-0 z-50 lg:hidden"
+        >
+          <button
+            type="button"
+            aria-label="Close navigation backdrop"
+            className="fixed inset-0 h-full w-full cursor-default bg-slate-900/35 backdrop-blur-xs"
+            onClick={() => {
+              setMobileDrawerOpen(false);
+              mobileMenuTriggerRef.current?.focus();
+            }}
           />
           <aside className="fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-200 bg-white shadow-xl">
             <div className="flex justify-end px-3 pt-3 lg:hidden">
               <button
                 type="button"
-                onClick={() => setMobileDrawerOpen(false)}
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  mobileMenuTriggerRef.current?.focus();
+                }}
                 aria-label="Close navigation drawer"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
               >
@@ -496,9 +554,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Left: Mobile Drawer Trigger + Breadcrumb */}
             <div className="flex min-w-0 items-center gap-3">
               <button
+                ref={mobileMenuTriggerRef}
                 type="button"
                 onClick={() => setMobileDrawerOpen(true)}
                 aria-label="Open navigation menu"
+                aria-expanded={mobileDrawerOpen}
                 className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden"
               >
                 <MenuThinIcon className="h-5 w-5" />
@@ -509,8 +569,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
 
               <div className="hidden min-w-0 items-center gap-2 text-sm sm:flex">
-                <span className="font-medium text-slate-500">{breadcrumb.section}</span>
-                <span className="text-slate-300">/</span>
+                <span className="font-medium text-slate-600">{breadcrumb.section}</span>
+                <span aria-hidden="true" className="text-slate-500">/</span>
                 <span className="truncate font-bold text-slate-900">{breadcrumb.title}</span>
               </div>
             </div>
@@ -544,32 +604,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setRoleMenuOpen((prev) => !prev)}
                   aria-expanded={roleMenuOpen}
-                  aria-haspopup="listbox"
-                  aria-label="Workspace account menu"
+                  aria-haspopup="dialog"
                   className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1 text-left transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[11px] font-bold text-[#2563EB]">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[11px] font-bold text-[#2563EB]"
+                  >
                     {getInitials(displayName)}
                   </span>
                   <div className="hidden max-w-[140px] leading-tight sm:block">
                     <p className="truncate text-xs font-bold text-slate-900">{displayName}</p>
-                    <p className="truncate text-[10px] font-medium text-slate-500">
+                    <p className="truncate text-[10px] font-medium text-slate-600">
                       {displayRole}
                     </p>
                   </div>
-                  <ChevronDownThinIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  <span className="sr-only">Account menu</span>
+                  <ChevronDownThinIcon className="h-3.5 w-3.5 shrink-0 text-slate-600" />
                 </button>
 
                 {roleMenuOpen && (
                   <div
-                    role="listbox"
+                    role="dialog"
                     aria-label="Account and workspace controls"
                     className="animate-fade-slide absolute right-0 mt-2 max-h-[30rem] w-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/8"
                   >
                     <div className="rounded-xl bg-[#FAFBFF] px-3 py-2.5 text-xs">
                       <p className="font-bold text-slate-900">{displayName}</p>
                       {displayEmail && (
-                        <p className="truncate text-[11px] text-slate-500">{displayEmail}</p>
+                        <p className="truncate text-[11px] text-slate-600">{displayEmail}</p>
                       )}
                       <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-1.5 text-[11px]">
                         <span className="truncate font-semibold text-slate-700">
@@ -588,7 +651,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="flex items-center justify-between rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <span>API Keys & Billing</span>
-                        <span className="text-slate-400">→</span>
+                        <span aria-hidden="true" className="text-slate-600">→</span>
                       </Link>
                       <Link
                         href="/portal/simulator"
@@ -596,7 +659,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="flex items-center justify-between rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <span>Client Website Simulator</span>
-                        <span className="text-slate-400">→</span>
+                        <span aria-hidden="true" className="text-slate-600">→</span>
                       </Link>
                       <Link
                         href="/settings"
@@ -604,7 +667,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         className="flex items-center justify-between rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <span>Policy Settings</span>
-                        <span className="text-slate-400">→</span>
+                        <span aria-hidden="true" className="text-slate-600">→</span>
                       </Link>
                     </div>
 
@@ -624,9 +687,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Body */}
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none sm:px-6 sm:py-8 lg:px-8"
+        >
           {children}
         </main>
+
+        {/* Semantic Footer */}
+        <footer className="border-t border-slate-200/80 bg-white/80">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-slate-600 sm:px-6 lg:px-8">
+            <p className="font-medium">
+              ProofRun — Pre-Execution Verification Layer for AI Workflows
+            </p>
+            <p>WCAG 2.1 AA · Verified against business records &amp; policy controls</p>
+          </div>
+        </footer>
       </div>
     </div>
   );

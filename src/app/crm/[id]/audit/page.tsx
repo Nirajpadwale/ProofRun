@@ -84,7 +84,7 @@ export default function CrmAuditTrailPage() {
                     ev.actorType === "AI"
                       ? "bg-[#7C3AED]"
                       : ev.actorType === "REVIEWER"
-                      ? "bg-[#16A34A]"
+                      ? "bg-[#15803D]"
                       : "bg-[#2563EB]"
                   }`}
                 />
@@ -95,7 +95,7 @@ export default function CrmAuditTrailPage() {
                     </span>
                     <span className="text-sm font-bold text-slate-900">{ev.action}</span>
                   </div>
-                  <span className="text-xs text-slate-400 tabular-nums">
+                  <span className="text-xs text-slate-600 tabular-nums">
                     {new Date(ev.createdAt).toLocaleString()}
                   </span>
                 </div>

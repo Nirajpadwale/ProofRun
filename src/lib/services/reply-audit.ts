@@ -1,3 +1,4 @@
+import { clearCache } from "@/lib/cache";
 import { prisma } from "@/lib/db";
 import { ActorType } from "@/lib/types";
 
@@ -10,6 +11,7 @@ export async function logReplyAuditEvent(params: {
   evidenceReference?: string;
   details?: Record<string, unknown>;
 }) {
+  clearCache();
   return prisma.replyAuditEvent.create({
     data: {
       customerReplyId: params.customerReplyId,

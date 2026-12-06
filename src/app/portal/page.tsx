@@ -94,22 +94,33 @@ export default function ApiBillingPortalPage() {
   const [memberRole, setMemberRole] = useState("FINANCE_MANAGER");
 
   const loadPortal = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/portal", { cache: "no-store" });
-      const json = (await res.json()) as PortalData;
-      if (json.organization) {
-        setData(json);
-        setWebhookUrl(json.organization.webhookUrl || "");
-      }
-    } finally {
-      setLoading(false);
+    const res = await fetch("/api/portal", { cache: "no-store" });
+    const json = (await res.json()) as PortalData;
+    if (json.organization) {
+      setData(json);
+      setWebhookUrl(json.organization.webhookUrl || "");
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    void loadPortal();
-  }, [loadPortal, user?.id, user?.organizationId]);
+    let active = true;
+    fetch("/api/portal", { cache: "no-store" })
+      .then((res) => res.json() as Promise<PortalData>)
+      .then((json) => {
+        if (!active) return;
+        if (json.organization) {
+          setData(json);
+          setWebhookUrl(json.organization.webhookUrl || "");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, user?.organizationId]);
 
   const handleToggleModule = async (moduleKey: WorkflowType, enabled: boolean) => {
     const res = await fetch("/api/portal", {
@@ -361,8 +372,8 @@ export default function ApiBillingPortalPage() {
                     onClick={() => handleToggleModule(mod.key, !mod.enabled)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       mod.enabled
-                        ? "bg-[#16A34A] text-white hover:bg-green-700"
-                        : "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#15803D] text-white hover:bg-green-800"
+                        : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {mod.enabled ? "Enabled" : "Disabled"}
@@ -399,15 +410,21 @@ export default function ApiBillingPortalPage() {
               </code>
             </div>
 
-            <form onSubmit={handleGenerateKey} className="mt-4 flex flex-wrap gap-2">
-              <input
-                type="text"
-                required
-                value={newKeyName}
-                onChange={(e) => setNewKeyName(e.target.value)}
-                placeholder="Key label (e.g., Storefront Prod)"
-                className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-              />
+            <form onSubmit={handleGenerateKey} className="mt-4 flex flex-wrap items-end gap-2">
+              <div className="min-w-[180px] flex-1">
+                <label htmlFor="portal-api-key-name" className="block text-[11px] font-semibold text-slate-700">
+                  API Key Label
+                </label>
+                <input
+                  id="portal-api-key-name"
+                  type="text"
+                  required
+                  value={newKeyName}
+                  onChange={(e) => setNewKeyName(e.target.value)}
+                  placeholder="Key label (e.g., Storefront Prod)"
+                  className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                />
+              </div>
               <button
                 type="submit"
                 className="inline-flex h-9 items-center rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-blue-700"
@@ -451,14 +468,20 @@ export default function ApiBillingPortalPage() {
               When an authority approves or rejects a held request, ProofRun posts a signed
               HMAC payload to this URL.
             </p>
-            <form onSubmit={handleSaveWebhook} className="mt-3 flex gap-2">
-              <input
-                type="text"
-                value={webhookUrl}
-                onChange={(e) => setWebhookUrl(e.target.value)}
-                placeholder="https://yourwebsite.com/api/proofrun-webhook"
-                className="h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-              />
+            <form onSubmit={handleSaveWebhook} className="mt-3 flex items-end gap-2">
+              <div className="flex-1">
+                <label htmlFor="portal-webhook-url" className="block text-[11px] font-semibold text-slate-700">
+                  Callback Webhook URL
+                </label>
+                <input
+                  id="portal-webhook-url"
+                  type="text"
+                  value={webhookUrl}
+                  onChange={(e) => setWebhookUrl(e.target.value)}
+                  placeholder="https://yourwebsite.com/api/proofrun-webhook"
+                  className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                />
+              </div>
               <button
                 type="submit"
                 className="inline-flex h-9 items-center rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-blue-700"
@@ -479,44 +502,68 @@ export default function ApiBillingPortalPage() {
 
             <form onSubmit={handleAddAuthority} className="mt-3 space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  required
-                  value={memberName}
-                  onChange={(e) => setMemberName(e.target.value)}
-                  placeholder="Authority name"
-                  className="h-9 rounded-lg border border-slate-200 px-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-                />
-                <input
-                  type="email"
-                  required
-                  value={memberEmail}
-                  onChange={(e) => setMemberEmail(e.target.value)}
-                  placeholder="approver@company.com"
-                  className="h-9 rounded-lg border border-slate-200 px-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-                />
+                <div>
+                  <label htmlFor="portal-member-name" className="block text-[11px] font-semibold text-slate-700">
+                    Authority Name
+                  </label>
+                  <input
+                    id="portal-member-name"
+                    type="text"
+                    required
+                    value={memberName}
+                    onChange={(e) => setMemberName(e.target.value)}
+                    placeholder="Authority name"
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="portal-member-email" className="block text-[11px] font-semibold text-slate-700">
+                    Authority Email
+                  </label>
+                  <input
+                    id="portal-member-email"
+                    type="email"
+                    required
+                    value={memberEmail}
+                    onChange={(e) => setMemberEmail(e.target.value)}
+                    placeholder="approver@company.com"
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={memberPassword}
-                  onChange={(e) => setMemberPassword(e.target.value)}
-                  placeholder="Password"
-                  className="h-9 rounded-lg border border-slate-200 px-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-                />
-                <select
-                  value={memberRole}
-                  onChange={(e) => setMemberRole(e.target.value)}
-                  className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
-                >
-                  {Object.values(UserRoles).map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
+                <div>
+                  <label htmlFor="portal-member-password" className="block text-[11px] font-semibold text-slate-700">
+                    Password
+                  </label>
+                  <input
+                    id="portal-member-password"
+                    type="password"
+                    required
+                    minLength={6}
+                    value={memberPassword}
+                    onChange={(e) => setMemberPassword(e.target.value)}
+                    placeholder="Password"
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2.5 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="portal-member-role" className="block text-[11px] font-semibold text-slate-700">
+                    Authority Role
+                  </label>
+                  <select
+                    id="portal-member-role"
+                    value={memberRole}
+                    onChange={(e) => setMemberRole(e.target.value)}
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-900 focus:border-[#2563EB] focus:outline-none"
+                  >
+                    {Object.values(UserRoles).map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
               <button
                 type="submit"

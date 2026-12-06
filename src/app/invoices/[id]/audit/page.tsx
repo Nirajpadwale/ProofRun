@@ -52,7 +52,7 @@ const ACTOR_STYLES: Record<
   },
   REVIEWER: {
     badge: "bg-green-50 text-[#15803D] border-green-200",
-    iconBg: "bg-[#16A34A] text-white",
+    iconBg: "bg-[#15803D] text-white",
     label: "Reviewer",
   },
 };

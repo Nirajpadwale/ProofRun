@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { RiskBadge, StatusBadge, ValidationBadge } from "@/components/ui/Badge";
@@ -248,7 +249,7 @@ export default function RefundDetailPage() {
               <ArrowLeftThinIcon className="h-3.5 w-3.5" />
               <span>Refund Review Inbox</span>
             </Link>
-            <span className="text-slate-300">/</span>
+            <span className="text-slate-500">/</span>
             <span className="font-mono text-slate-800">{rr.orderNumberRaw}</span>
           </div>
 
@@ -330,9 +331,12 @@ export default function RefundDetailPage() {
                     className="h-72 w-full rounded-xl border border-slate-200 bg-white"
                   />
                 ) : (
-                  <img
+                  <Image
                     src={proofUrl}
                     alt={`Refund proof for ${rr.orderNumberRaw}`}
+                    width={720}
+                    height={420}
+                    unoptimized
                     className="max-h-72 w-full rounded-xl border border-slate-200 bg-white object-contain"
                   />
                 )}
@@ -504,7 +508,7 @@ export default function RefundDetailPage() {
                     <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                       {claim.claimName}
                     </span>
-                    <span className="text-[11px] font-medium tabular-nums text-slate-400">
+                    <span className="text-[11px] font-medium tabular-nums text-slate-600">
                       {Math.round(claim.confidence * 100)}%
                     </span>
                   </div>
@@ -545,7 +549,7 @@ export default function RefundDetailPage() {
                       <span className="text-xs font-bold text-slate-900">
                         {vr.claimName}
                       </span>
-                      <span className="text-slate-300">·</span>
+                      <span className="text-slate-500">·</span>
                       <span className="text-xs font-medium text-slate-700">
                         {vr.extractedValue}
                       </span>
@@ -592,7 +596,7 @@ export default function RefundDetailPage() {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Add rationale for refund approval, rejection, information request, or escalation..."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -601,7 +605,7 @@ export default function RefundDetailPage() {
                 type="button"
                 disabled={submitting !== null}
                 onClick={() => executeAction("approve", "Approve Refund")}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#16A34A] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-green-700 disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-green-800 disabled:opacity-60"
               >
                 <CheckCircleOutlineIcon className="h-4 w-4 shrink-0" />
                 <span>{submitting === "approve" ? "Saving..." : "Approve Refund"}</span>
@@ -657,7 +661,7 @@ export default function RefundDetailPage() {
                     >
                       <div>
                         <span className="font-bold text-slate-900">{a.decision}</span>
-                        <span className="mx-1.5 text-slate-400">by</span>
+                        <span className="mx-1.5 text-slate-600">by</span>
                         <span className="font-medium text-slate-700">{a.reviewer.name}</span>
                         {a.comment && (
                           <p className="mt-0.5 text-slate-600">“{a.comment}”</p>

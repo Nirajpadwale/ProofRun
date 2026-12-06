@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { OutcomeChart } from "@/components/dashboard/OutcomeChart";
+import { DynamicOutcomeChart as OutcomeChart } from "@/components/dashboard/DynamicOutcomeChart";
 import { ReplySubNav } from "@/components/replies/ReplySubNav";
 import { StatusBadge } from "@/components/ui/Badge";
 import {

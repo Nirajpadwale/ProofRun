@@ -1,4 +1,5 @@
 import type { ReplyPolicy } from "@prisma/client";
+import { clampRiskScore, deriveRiskLevel } from "@/lib/shared/risk";
 import { ExtractedReplyData, RiskBreakdownItem, RiskLevel } from "@/lib/types";
 import { ReplyValidationSummary } from "@/lib/services/reply-validator";
 
@@ -30,9 +31,7 @@ export function calculateReplyRiskAndRoute(params: {
   };
 
   const failedByCode = new Map(
-    validation.results
-      .filter((r) => r.status === "FAILED")
-      .map((r) => [r.ruleCode, r])
+    validation.results.filter((r) => r.status === "FAILED").map((r) => [r.ruleCode, r])
   );
 
   if (failedByCode.has("DELIVERY_DATE_VERIFICATION")) {
@@ -78,11 +77,7 @@ export function calculateReplyRiskAndRoute(params: {
     );
   }
   if (failedByCode.has("ORDER_EXISTS")) {
-    addFactor(
-      "Unverified Order Reference",
-      30,
-      failedByCode.get("ORDER_EXISTS")!.explanation
-    );
+    addFactor("Unverified Order Reference", 30, failedByCode.get("ORDER_EXISTS")!.explanation);
   }
   if (failedByCode.has("ORDER_STATUS_MATCH")) {
     addFactor(
@@ -99,13 +94,19 @@ export function calculateReplyRiskAndRoute(params: {
     );
   }
 
-  if (extracted.replyCategory === "Legal or regulatory question" || extracted.replyCategory === "Data-privacy request") {
+  if (
+    extracted.replyCategory === "Legal or regulatory question" ||
+    extracted.replyCategory === "Data-privacy request"
+  ) {
     addFactor(
       `Mandatory Compliance Category (${extracted.replyCategory})`,
       30,
       `${extracted.replyCategory} always requires human compliance review.`
     );
-  } else if (extracted.replyCategory === "Complaint" || extracted.replyCategory === "Refund request") {
+  } else if (
+    extracted.replyCategory === "Complaint" ||
+    extracted.replyCategory === "Refund request"
+  ) {
     addFactor(
       `High-Oversight Category (${extracted.replyCategory})`,
       20,
@@ -120,18 +121,21 @@ export function calculateReplyRiskAndRoute(params: {
   }
 
   if (extracted.sentiment === "Angry") {
-    addFactor("Angry Customer Sentiment", 25, "Angry customer tone requires supervisor oversight.");
+    addFactor(
+      "Angry Customer Sentiment",
+      25,
+      "Angry customer tone requires supervisor oversight."
+    );
   } else if (extracted.sentiment === "Frustrated" || extracted.sentiment === "Urgent") {
-    addFactor(`${extracted.sentiment} Customer Sentiment`, 15, "Elevated sentiment requires careful human tone review.");
+    addFactor(
+      `${extracted.sentiment} Customer Sentiment`,
+      15,
+      "Elevated sentiment requires careful human tone review."
+    );
   }
 
-  const rawScore = breakdown.reduce((sum, item) => sum + item.points, 0);
-  const score = Math.min(100, Math.max(0, rawScore));
-
-  let level: RiskLevel = "LOW";
-  if (score >= 70) level = "CRITICAL";
-  else if (score >= 45) level = "HIGH";
-  else if (score >= 20) level = "MEDIUM";
+  const score = clampRiskScore(breakdown.reduce((sum, item) => sum + item.points, 0));
+  let level = deriveRiskLevel(score, { critical: 70, high: 45, medium: 20 });
 
   let routingDecision: "SENT" | "NEEDS_REVIEW" | "BLOCKED" = "NEEDS_REVIEW";
 
@@ -153,10 +157,10 @@ export function calculateReplyRiskAndRoute(params: {
     routingDecision === "SENT"
       ? `Low risk (${score}/100). All claims verified against Order DB and Knowledge Base; auto-approved and marked Sent.`
       : routingDecision === "BLOCKED"
-      ? `Blocked (${score}/100, ${level}). Policy guardrail prevented unsafe customer reply: ${
-          validation.issuesFound.join("; ") || "policy violation detected"
-        }.`
-      : `Needs Human Review (${score}/100, ${level}). Routed to human reviewer prior to customer delivery.`;
+        ? `Blocked (${score}/100, ${level}). Policy guardrail prevented unsafe customer reply: ${
+            validation.issuesFound.join("; ") || "policy violation detected"
+          }.`
+        : `Needs Human Review (${score}/100, ${level}). Routed to human reviewer prior to customer delivery.`;
 
   return {
     score,

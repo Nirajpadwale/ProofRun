@@ -196,7 +196,7 @@ export default function NewCrmUpdatePage() {
                 value={accountHint}
                 onChange={(e) => setAccountHint(e.target.value)}
                 placeholder="e.g., Target Account Name"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
@@ -213,7 +213,7 @@ export default function NewCrmUpdatePage() {
                 value={contactHint}
                 onChange={(e) => setContactHint(e.target.value)}
                 placeholder="e.g., Priya Nair"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
 
@@ -230,7 +230,7 @@ export default function NewCrmUpdatePage() {
                 value={dealIdHint}
                 onChange={(e) => setDealIdHint(e.target.value)}
                 placeholder="e.g., DEAL-2001"
-                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
           </div>
@@ -248,7 +248,7 @@ export default function NewCrmUpdatePage() {
               value={rawInputText}
               onChange={(e) => setRawInputText(e.target.value)}
               placeholder="Paste sales call notes, email thread, meeting notes, or CRM change request..."
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:outline-none"
             />
           </div>
 

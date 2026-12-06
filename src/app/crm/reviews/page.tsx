@@ -83,17 +83,20 @@ export default function CrmReviewsPage() {
 
       {/* Filter & Search Bar */}
       <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
-        <search className="relative block">
-          <SearchThinIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <div role="search" className="relative block">
+          <SearchThinIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-600" />
+          <label htmlFor="crm-inbox-search" className="sr-only">
+            Search CRM updates
+          </label>
           <input
+            id="crm-inbox-search"
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by account, contact, deal ID (DEAL-2001), update type, or summary..."
-            aria-label="Search CRM updates"
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
-        </search>
+        </div>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="CRM update filters">
           {CRM_FILTERS.map((f) => {
@@ -120,17 +123,20 @@ export default function CrmReviewsPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
+            <caption className="sr-only">
+              CRM update verification inbox showing account, deal, proposed change, risk, and status
+            </caption>
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-500">
-                <th className="px-4 py-3">Account & Contact</th>
-                <th className="px-4 py-3">Deal</th>
-                <th className="px-4 py-3">Update Type</th>
-                <th className="px-4 py-3">Proposed Change</th>
-                <th className="px-4 py-3">Checks Flagged</th>
-                <th className="px-4 py-3">Risk</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Requested</th>
-                <th className="px-4 py-3 text-right">Action</th>
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                <th scope="col" className="px-4 py-3">Account & Contact</th>
+                <th scope="col" className="px-4 py-3">Deal</th>
+                <th scope="col" className="px-4 py-3">Update Type</th>
+                <th scope="col" className="px-4 py-3">Proposed Change</th>
+                <th scope="col" className="px-4 py-3">Checks Flagged</th>
+                <th scope="col" className="px-4 py-3">Risk</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3">Requested</th>
+                <th scope="col" className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

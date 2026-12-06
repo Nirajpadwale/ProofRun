@@ -3,24 +3,20 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateReplyRequest, getActiveUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { rateLimitedResponse } from "@/lib/shared/api-response";
 import { extractTextFromBuffer } from "@/lib/pdf";
 import { processCustomerReplyPipeline } from "@/lib/services/reply-pipeline";
+import {
+  ALLOWED_REPLY_MIMES,
+  MAX_UPLOAD_BYTES,
+  sanitizeUploadFilename,
+} from "@/lib/shared/constants";
+import { paginateItems, parsePaginationParams } from "@/lib/shared/pagination";
 
-const ALLOWED_MIMES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-  "image/svg+xml",
-  "application/pdf",
-  "text/plain",
-]);
-
-const MAX_BYTES = 10 * 1024 * 1024;
-
-function sanitizeName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
-}
+const ALLOWED_MIMES = ALLOWED_REPLY_MIMES;
+const MAX_BYTES = MAX_UPLOAD_BYTES;
+const sanitizeName = sanitizeUploadFilename;
 
 export async function POST(request: Request) {
   try {
@@ -33,6 +29,10 @@ export async function POST(request: Request) {
         { error: "Current role is not authorized to submit customer reply checks." },
         { status: 403 }
       );
+    }
+    const rl = checkRateLimit(`ai:reply:${user.id}`, 40, 60_000);
+    if (!rl.allowed) {
+      return rateLimitedResponse(rl.retryAfterSec);
     }
 
     const contentType = request.headers.get("content-type") || "";
@@ -253,7 +253,17 @@ export async function GET(request: Request) {
       }
     });
 
-    return NextResponse.json({ replies: filtered });
+    const paginated = paginateItems(
+      filtered,
+      ...(() => {
+        const p = parsePaginationParams(searchParams);
+        return [p.page, p.limit] as const;
+      })()
+    );
+    return NextResponse.json({
+      replies: paginated.items,
+      pagination: paginated.pagination,
+    });
   } catch (err) {
     console.error("GET /api/replies error:", err);
     return NextResponse.json(

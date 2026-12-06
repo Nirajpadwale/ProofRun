@@ -438,15 +438,6 @@ export async function validateCustomerReply(params: {
     extracted.sentiment === "Angry" ||
     extracted.sentiment === "Frustrated" ||
     extracted.sentiment === "Urgent";
-  const isMandatoryReviewCategory = [
-    "Complaint",
-    "Refund request",
-    "Return request",
-    "Account access",
-    "Data-privacy request",
-    "Legal or regulatory question",
-    "Unknown or unclear request",
-  ].includes(extracted.replyCategory);
 
   const reviewTriggerNeeded =
     (extracted.replyCategory === "Complaint" && policy.requireReviewComplaints) ||

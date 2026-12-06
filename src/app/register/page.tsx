@@ -256,7 +256,7 @@ export default function CompanyRegisterPage() {
                       Run invoice, refund & CRM payloads using your key
                     </p>
                   </div>
-                  <span className="text-base font-bold text-slate-400">→</span>
+                  <span className="text-base font-bold text-slate-600">→</span>
                 </Link>
 
                 <Link
@@ -269,7 +269,7 @@ export default function CompanyRegisterPage() {
                       Create Finance, Support & Sales reviewer logins
                     </p>
                   </div>
-                  <span className="text-base font-bold text-slate-400">→</span>
+                  <span className="text-base font-bold text-slate-600">→</span>
                 </Link>
 
                 <Link
@@ -282,7 +282,7 @@ export default function CompanyRegisterPage() {
                       Set auto-approval caps & risk thresholds
                     </p>
                   </div>
-                  <span className="text-base font-bold text-slate-400">→</span>
+                  <span className="text-base font-bold text-slate-600">→</span>
                 </Link>
               </div>
             </div>

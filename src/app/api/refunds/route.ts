@@ -3,22 +3,18 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateRefundRequest, getActiveUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { rateLimitedResponse } from "@/lib/shared/api-response";
 import { processRefundRequest } from "@/lib/services/refund-pipeline";
+import {
+  ALLOWED_PROOF_MIMES,
+  MAX_UPLOAD_BYTES,
+  sanitizeUploadFilename,
+} from "@/lib/shared/constants";
+import { paginateItems, parsePaginationParams } from "@/lib/shared/pagination";
 
-const ALLOWED_PROOF_MIMES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/jpg",
-  "image/webp",
-  "image/svg+xml",
-  "application/pdf",
-]);
-
-const MAX_BYTES = 10 * 1024 * 1024;
-
-function sanitizeName(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
-}
+const MAX_BYTES = MAX_UPLOAD_BYTES;
+const sanitizeName = sanitizeUploadFilename;
 
 export async function POST(request: Request) {
   try {
@@ -28,6 +24,10 @@ export async function POST(request: Request) {
     }
     if (!canCreateRefundRequest(user.role)) {
       return NextResponse.json({ error: "Unauthorized role" }, { status: 403 });
+    }
+    const rl = checkRateLimit(`upload:refund:${user.id}`, 40, 60_000);
+    if (!rl.allowed) {
+      return rateLimitedResponse(rl.retryAfterSec);
     }
 
     const contentType = request.headers.get("content-type") || "";
@@ -224,7 +224,17 @@ export async function GET(request: Request) {
       }
     });
 
-    return NextResponse.json({ refunds: filtered });
+    const paginated = paginateItems(
+      filtered,
+      ...(() => {
+        const p = parsePaginationParams(searchParams);
+        return [p.page, p.limit] as const;
+      })()
+    );
+    return NextResponse.json({
+      refunds: paginated.items,
+      pagination: paginated.pagination,
+    });
   } catch (err) {
     console.error("GET /api/refunds error:", err);
     return NextResponse.json(

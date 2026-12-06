@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 interface IconProps {
   className?: string;
@@ -6,9 +7,12 @@ interface IconProps {
 
 export function ProofRunLogoMark({ className = "h-7 w-7" }: IconProps) {
   return (
-    <img
+    <Image
       src="/logo-mark.png"
       alt="ProofRun"
+      width={40}
+      height={40}
+      priority
       className={`${className} shrink-0 object-contain select-none`}
     />
   );
@@ -16,9 +20,12 @@ export function ProofRunLogoMark({ className = "h-7 w-7" }: IconProps) {
 
 export function ProofRunLogo({ className = "h-9 w-auto" }: IconProps) {
   return (
-    <img
+    <Image
       src="/logo.png"
       alt="ProofRun — The Seatbelt for AI Work"
+      width={180}
+      height={48}
+      priority
       className={`${className} shrink-0 object-contain select-none`}
     />
   );

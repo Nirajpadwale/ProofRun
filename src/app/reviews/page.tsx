@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { RiskBadge, StatusBadge } from "@/components/ui/Badge";
@@ -45,27 +45,23 @@ export default function ReviewsPage() {
   const [invoices, setInvoices] = useState<InboxInvoice[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadInvoices = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      params.set("filter", filter);
-      if (search.trim()) params.set("search", search.trim());
-      const res = await fetch(`/api/invoices?${params.toString()}`, {
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setInvoices(data.invoices ?? []);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, search]);
-
   useEffect(() => {
-    loadInvoices();
-  }, [loadInvoices]);
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    params.set("filter", filter);
+    if (search.trim()) params.set("search", search.trim());
+    fetch(`/api/invoices?${params.toString()}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setInvoices(data.invoices ?? []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, [filter, search]);
 
   return (
     <div className="animate-fade-slide space-y-6">
@@ -112,15 +108,24 @@ export default function ReviewsPage() {
             })}
           </div>
 
-          <search className="w-full lg:w-72">
+          <div role="search" className="w-full lg:w-72">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                loadInvoices();
+                setLoading(true);
+                const params = new URLSearchParams();
+                params.set("filter", filter);
+                if (search.trim()) params.set("search", search.trim());
+                fetch(`/api/invoices?${params.toString()}`, { cache: "no-store" })
+                  .then((res) => (res.ok ? res.json() : null))
+                  .then((data) => {
+                    if (data) setInvoices(data.invoices ?? []);
+                  })
+                  .finally(() => setLoading(false));
               }}
               className="relative"
             >
-              <SearchThinIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <SearchThinIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-600" />
               <label htmlFor="inbox-search" className="sr-only">
                 Search invoice number, vendor, or PO
               </label>
@@ -130,10 +135,10 @@ export default function ReviewsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search invoice #, vendor, PO..."
-                className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
               />
             </form>
-          </search>
+          </div>
         </div>
       </Card>
 
@@ -155,23 +160,25 @@ export default function ReviewsPage() {
       ) : (
         <Card className="overflow-hidden">
           <div
-            tabIndex={0}
             role="region"
             aria-label="Invoices verification queue"
             className="overflow-x-auto"
           >
             <table className="w-full min-w-[920px] border-collapse text-left text-sm">
-              <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              <caption className="sr-only">
+                Invoices verification queue showing risk score, policy checks, and approval status
+              </caption>
+              <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
                 <tr>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Invoice #</th>
-                  <th className="px-4 py-3.5">Vendor</th>
-                  <th className="px-4 py-3.5 text-right whitespace-nowrap">Amount</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">PO Number</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Risk Level</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Checks</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Uploaded</th>
-                  <th className="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Invoice #</th>
+                  <th scope="col" className="px-4 py-3.5">Vendor</th>
+                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">Amount</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">PO Number</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Risk Level</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Checks</th>
+                  <th scope="col" className="px-4 py-3.5 whitespace-nowrap">Uploaded</th>
+                  <th scope="col" className="px-4 py-3.5 text-right whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">

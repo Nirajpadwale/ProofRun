@@ -90,17 +90,20 @@ export default function ReplyReviewsPage() {
 
       {/* Filter & Search Bar */}
       <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
-        <search className="relative block">
-          <SearchThinIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <div role="search" className="relative block">
+          <SearchThinIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-600" />
+          <label htmlFor="reply-inbox-search" className="sr-only">
+            Search customer replies
+          </label>
           <input
+            id="reply-inbox-search"
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by customer, email, order ID (ORD-2001), category, or draft text..."
-            aria-label="Search customer replies"
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
-        </search>
+        </div>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Reply filters">
           {REPLY_FILTERS.map((f) => {
@@ -127,16 +130,19 @@ export default function ReplyReviewsPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
+            <caption className="sr-only">
+              Customer reply verification queue showing customer, channel, draft preview, risk, and delivery status
+            </caption>
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-500">
-                <th className="px-4 py-3">Customer / Order</th>
-                <th className="px-4 py-3">Channel</th>
-                <th className="px-4 py-3">Category & Sentiment</th>
-                <th className="px-4 py-3">Draft Preview</th>
-                <th className="px-4 py-3">Failed Checks</th>
-                <th className="px-4 py-3">Risk</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Action</th>
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                <th scope="col" className="px-4 py-3">Customer / Order</th>
+                <th scope="col" className="px-4 py-3">Channel</th>
+                <th scope="col" className="px-4 py-3">Category & Sentiment</th>
+                <th scope="col" className="px-4 py-3">Draft Preview</th>
+                <th scope="col" className="px-4 py-3">Failed Checks</th>
+                <th scope="col" className="px-4 py-3">Risk</th>
+                <th scope="col" className="px-4 py-3">Status</th>
+                <th scope="col" className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

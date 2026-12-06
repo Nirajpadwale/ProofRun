@@ -1,4 +1,5 @@
 import { Policy } from "@prisma/client";
+import { clampRiskScore, deriveRiskLevel } from "@/lib/shared/risk";
 import { InvoiceStatus, RiskBreakdownItem, RiskLevel } from "@/lib/types";
 import { ValidationOutput } from "@/lib/services/validator";
 
@@ -10,6 +11,10 @@ export interface RiskScoringResult {
   breakdown: RiskBreakdownItem[];
 }
 
+/**
+ * Scores an invoice on a 0..100 scale and determines whether to auto-approve,
+ * hold for human review, or hard-block based on validation flags and policy limits.
+ */
 export function calculateRiskAndRoute(params: {
   totalAmount: number;
   validation: ValidationOutput;
@@ -86,23 +91,15 @@ export function calculateRiskAndRoute(params: {
     });
   }
 
-  score = Math.min(100, Math.max(0, score));
-
-  let level: RiskLevel = "LOW";
-  if (score >= 86) level = "CRITICAL";
-  else if (score >= 61) level = "HIGH";
-  else if (score >= 31) level = "MEDIUM";
+  score = clampRiskScore(score);
+  const level = deriveRiskLevel(score);
 
   let routingDecision: "AUTO_APPROVED" | "NEEDS_REVIEW" | "BLOCKED";
 
   // Hard block rules per specification
   if (flags.duplicateDetected || flags.changedBankAccount || score >= 86) {
     routingDecision = "BLOCKED";
-  } else if (
-    score >= 31 ||
-    flags.anyFailed ||
-    totalAmount > policy.humanApprovalThreshold
-  ) {
+  } else if (score >= 31 || flags.anyFailed || totalAmount > policy.humanApprovalThreshold) {
     routingDecision = "NEEDS_REVIEW";
   } else {
     routingDecision = "AUTO_APPROVED";

@@ -18,8 +18,17 @@ export function PipelineStepper({
   activeIndex: number;
   completed: boolean;
 }) {
+  const currentStep = completed
+    ? PIPELINE_STEPS[PIPELINE_STEPS.length - 1]
+    : PIPELINE_STEPS[Math.min(Math.max(activeIndex, 0), PIPELINE_STEPS.length - 1)];
+
   return (
     <div aria-label="Verification pipeline progress" className="w-full">
+      <p className="sr-only" aria-live="polite">
+        {completed
+          ? "Verification pipeline completed."
+          : `Verification step ${activeIndex + 1} of ${PIPELINE_STEPS.length}: ${currentStep.label} — ${currentStep.desc}`}
+      </p>
       <ol className="grid grid-cols-1 gap-3 sm:grid-cols-5">
         {PIPELINE_STEPS.map((step, idx) => {
           const isDone = completed || activeIndex > idx;
@@ -40,7 +49,7 @@ export function PipelineStepper({
               <div
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
                   isDone
-                    ? "bg-[#16A34A] text-white"
+                    ? "bg-[#15803D] text-white"
                     : isCurrent
                     ? "bg-[#2563EB] text-white"
                     : "border border-slate-200 bg-slate-50 text-slate-600"

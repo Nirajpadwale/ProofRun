@@ -6,9 +6,17 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { companyLoginSchema } from "@/lib/schemas";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { rateLimitedResponse } from "@/lib/shared/api-response";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`auth:login:${ip}`, 20, 60_000);
+    if (!rl.allowed) {
+      return rateLimitedResponse(rl.retryAfterSec);
+    }
+
     const body = await request.json().catch(() => null);
     const parsed = companyLoginSchema.safeParse(body);
     if (!parsed.success) {
@@ -43,10 +51,14 @@ export async function POST(request: Request) {
       },
     });
 
+    const isHttps =
+      request.url.startsWith("https://") ||
+      request.headers.get("x-forwarded-proto") === "https";
     response.cookies.set(AUTH_COOKIE_NAME, signAuthCookie(user.id), {
       path: "/",
       httpOnly: true,
       sameSite: "lax",
+      secure: isHttps,
       maxAge: 60 * 60 * 24 * 7,
     });
 
