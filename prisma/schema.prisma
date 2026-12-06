@@ -1,0 +1,1102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id                    String                        @id @default(cuid()) @map("_id")
+  name                  String
+  gstNumber             String
+  currency              String                        @default("INR")
+  industry              String                        @default("Technology")
+  websiteUrl            String                        @default("")
+  webhookUrl            String                        @default("")
+  webhookSecret         String                        @default("")
+  walletBalance         Float                         @default(1000)
+  monthlySpend          Float                         @default(0)
+  isDemo                Boolean                       @default(false)
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+  users                 User[]
+  vendors               Vendor[]
+  purchaseOrders        PurchaseOrder[]
+  invoices              Invoice[]
+  policy                Policy?
+  customers             Customer[]
+  orders                Order[]
+  refundRequests        RefundRequest[]
+  refundPolicy          RefundPolicy?
+  customerMessages      CustomerMessage[]
+  customerReplies       CustomerReply[]
+  replyPolicy           ReplyPolicy?
+  knowledgeBaseArticles KnowledgeBaseArticle[]
+  productCatalogItems   ProductCatalogItem[]
+  crmAccounts           CrmAccount[]
+  crmEmployees          CrmEmployee[]
+  crmContacts           CrmContact[]
+  crmDeals              CrmDeal[]
+  crmUpdateRequests     CrmUpdateRequest[]
+  crmPolicy             CrmPolicy?
+  moduleSubscriptions   OrganizationModule[]
+  apiKeys               ApiKey[]
+  usageLogs             UsageChargeLog[]
+  webhookDeliveries     WebhookDelivery[]
+  externalRequests      ExternalVerificationRequest[]
+}
+
+model User {
+  id             String       @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  email          String       @unique
+  passwordHash   String       @default("")
+  role           String       @default("FINANCE_REVIEWER") // FINANCE_REVIEWER | ADMIN | ...
+  isDemoUser     Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  approvals       Approval[]
+  refundApprovals RefundApproval[]
+  replyApprovals  ReplyApproval[]
+  crmApprovals    CrmUpdateApproval[]
+
+  @@index([organizationId, role])
+}
+
+model Vendor {
+  id                String          @id @default(cuid()) @map("_id")
+  organizationId    String
+  organization      Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name              String
+  gstNumber         String
+  bankAccountNumber String
+  bankName          String
+  ifscCode          String
+  email             String
+  status            String          @default("ACTIVE")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  purchaseOrders    PurchaseOrder[]
+  invoices          Invoice[]
+
+  @@index([organizationId, name])
+}
+
+model PurchaseOrder {
+  id             String       @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vendorId       String
+  vendor         Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  poNumber       String
+  amount         Float
+  currency       String       @default("INR")
+  description    String
+  status         String       @default("APPROVED")
+  issuedAt       DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  invoices       Invoice[]
+
+  @@unique([organizationId, poNumber])
+  @@index([organizationId, vendorId])
+}
+
+model Invoice {
+  id                String             @id @default(cuid()) @map("_id")
+  organizationId    String
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vendorId          String?
+  vendor            Vendor?            @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  purchaseOrderId   String?
+  purchaseOrder     PurchaseOrder?     @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull)
+  invoiceNumber     String
+  invoiceDate       String
+  dueDate           String
+  subtotal          Float
+  taxAmount         Float
+  totalAmount       Float
+  currency          String             @default("INR")
+  description       String
+  bankAccountNumber String
+  vendorGstNumber   String
+  vendorNameRaw     String
+  poNumberRaw       String
+  fileName          String
+  filePath          String
+  fileMimeType      String
+  status            String             @default("PROCESSING") // PROCESSING | AUTO_APPROVED | NEEDS_REVIEW | BLOCKED | APPROVED | REJECTED | CORRECTION_REQUESTED | ESCALATED
+  riskScore         Int                @default(0)
+  riskLevel         String             @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  aiExplanation     String             @default("")
+  isHistorical      Boolean            @default(false)
+  uploadedAt        DateTime           @default(now())
+  processedAt       DateTime?
+  reviewedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  lineItems         InvoiceLineItem[]
+  workflowRuns      WorkflowRun[]
+  extractedClaims   ExtractedClaim[]
+  evidenceLinks     EvidenceLink[]
+  validationResults ValidationResult[]
+  riskAssessment    RiskAssessment?
+  approvalRequests  ApprovalRequest[]
+  approvals         Approval[]
+  auditEvents       AuditEvent[]
+
+  @@index([organizationId, status])
+  @@index([invoiceNumber])
+  @@index([uploadedAt])
+}
+
+model InvoiceLineItem {
+  id          String  @id @default(cuid()) @map("_id")
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Float
+  unitPrice   Float
+  amount      Float
+
+  @@index([invoiceId])
+}
+
+model WorkflowRun {
+  id              String           @id @default(cuid()) @map("_id")
+  workflowType       String             @default("INVOICE_PAYMENT") // INVOICE_PAYMENT | CUSTOMER_REFUND | CUSTOMER_REPLY | CRM_UPDATE
+  invoiceId          String?
+  invoice            Invoice?           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  refundRequestId    String?
+  refundRequest      RefundRequest?     @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  customerReplyId    String?
+  customerReply      CustomerReply?     @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  crmUpdateRequestId String?
+  crmUpdateRequest   CrmUpdateRequest?  @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  status             String             @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  currentStep        String             @default("UPLOAD") // UPLOAD | EXTRACT | VALIDATE | SCORE_RISK | ROUTE_DECISION | COMPLETED | FAILED
+  extractorMode      String             @default("MOCK") // GROQ | OPENAI | GEMINI | MOCK
+  startedAt          DateTime           @default(now())
+  completedAt        DateTime?
+  errorMessage       String?
+  extractedClaims    ExtractedClaim[]
+  refundClaims       RefundClaim[]
+  replyClaims        ReplyClaim[]
+  crmClaims          CrmUpdateClaim[]
+
+  @@index([invoiceId])
+  @@index([refundRequestId])
+  @@index([customerReplyId])
+  @@index([crmUpdateRequestId])
+  @@index([workflowType])
+}
+
+model ExtractedClaim {
+  id             String             @id @default(cuid()) @map("_id")
+  invoiceId      String
+  invoice        Invoice            @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  workflowRunId  String
+  workflowRun    WorkflowRun        @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  claimKey       String
+  claimName      String
+  extractedValue String
+  confidence     Float              @default(0.95)
+  createdAt      DateTime           @default(now())
+  evidenceLinks  EvidenceLink[]
+  validations    ValidationResult[]
+
+  @@index([invoiceId])
+}
+
+model EvidenceLink {
+  id             String          @id @default(cuid()) @map("_id")
+  invoiceId      String
+  invoice        Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  claimId        String?
+  claim          ExtractedClaim? @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  sourceType     String          // VENDOR_MASTER | PURCHASE_ORDER | INVOICE_HISTORY | POLICY | GST_FORMAT
+  referenceId    String
+  referenceLabel String
+  summary        String
+  rawDataJson    String
+  createdAt      DateTime        @default(now())
+
+  @@index([invoiceId])
+}
+
+model ValidationResult {
+  id             String          @id @default(cuid()) @map("_id")
+  invoiceId      String
+  invoice        Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  claimId        String?
+  claim          ExtractedClaim? @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  ruleCode       String
+  ruleName       String
+  claimName      String
+  extractedValue String
+  status         String          // PASSED | FAILED | WARNING
+  severity       String          // LOW | MEDIUM | HIGH | CRITICAL
+  evidenceSource String
+  explanation    String
+  createdAt      DateTime        @default(now())
+
+  @@index([invoiceId, status])
+}
+
+model RiskAssessment {
+  id              String   @id @default(cuid()) @map("_id")
+  invoiceId       String   @unique
+  invoice         Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  score           Int
+  level           String   // LOW | MEDIUM | HIGH | CRITICAL
+  breakdownJson   String
+  routingDecision String   // AUTO_APPROVED | NEEDS_REVIEW | BLOCKED
+  aiConfidence    Float    @default(0.9)
+  aiSummary       String
+  createdAt       DateTime @default(now())
+}
+
+model ApprovalRequest {
+  id            String     @id @default(cuid()) @map("_id")
+  invoiceId     String
+  invoice       Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  requestedRole String     @default("FINANCE_REVIEWER")
+  status        String     @default("PENDING") // PENDING | APPROVED | REJECTED | CORRECTION_REQUESTED | ESCALATED | BLOCKED | AUTO_APPROVED
+  reason        String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  approvals     Approval[]
+
+  @@index([invoiceId, status])
+}
+
+model Approval {
+  id                String          @id @default(cuid()) @map("_id")
+  approvalRequestId String
+  approvalRequest   ApprovalRequest @relation(fields: [approvalRequestId], references: [id], onDelete: Cascade)
+  invoiceId         String
+  invoice           Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  reviewerId        String
+  reviewer          User            @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  decision          String          // APPROVE | REJECT | REQUEST_CORRECTION | ESCALATE
+  comment           String          @default("")
+  createdAt         DateTime        @default(now())
+
+  @@index([invoiceId])
+}
+
+model AuditEvent {
+  id                String   @id @default(cuid()) @map("_id")
+  invoiceId         String
+  invoice           Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  actorType         String   // AI | SYSTEM | REVIEWER
+  actorName         String
+  action            String
+  result            String
+  evidenceReference String   @default("")
+  detailsJson       String   @default("{}")
+  createdAt         DateTime @default(now())
+
+  @@index([invoiceId, createdAt])
+}
+
+model Policy {
+  id                       String       @id @default(cuid()) @map("_id")
+  organizationId           String       @unique
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  maxAutoApprovalAmount    Float        @default(50000)
+  humanApprovalThreshold   Float        @default(50000)
+  blockDuplicateInvoices   Boolean      @default(true)
+  blockChangedBankAccounts Boolean      @default(true)
+  requirePoMatching        Boolean      @default(true)
+  requireGstValidation     Boolean      @default(true)
+  approvalRolesJson        String       @default("[\"FINANCE_REVIEWER\",\"ADMIN\"]")
+  updatedAt                DateTime     @updatedAt
+}
+
+model Customer {
+  id                  String          @id @default(cuid()) @map("_id")
+  organizationId      String
+  organization        Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                String
+  email               String
+  phone               String          @default("")
+  previousRefundCount Int             @default(0)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  orders           Order[]
+  refundRequests   RefundRequest[]
+  customerMessages CustomerMessage[]
+  customerReplies  CustomerReply[]
+
+  @@unique([organizationId, email])
+}
+
+model Order {
+  id                 String          @id @default(cuid()) @map("_id")
+  organizationId     String
+  organization       Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customerId         String
+  customer           Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orderNumber        String
+  productName        String
+  productCategory    String
+  isDigital          Boolean         @default(false)
+  isHighRiskCategory Boolean         @default(false)
+  orderAmount        Float
+  currency           String          @default("INR")
+  paymentMethod      String
+  purchaseDate          String
+  deliveryDate          String
+  confirmedDeliveryDate String            @default("")
+  status                String            @default("DELIVERED")
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  refundRequests        RefundRequest[]
+  customerMessages      CustomerMessage[]
+  customerReplies       CustomerReply[]
+
+  @@unique([organizationId, orderNumber])
+  @@index([organizationId, customerId])
+}
+
+model RefundRequest {
+  id                String                   @id @default(cuid()) @map("_id")
+  organizationId    String
+  organization      Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customerId        String?
+  customer          Customer?                @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderId           String?
+  order             Order?                   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderNumberRaw    String
+  customerNameRaw   String
+  customerEmailRaw  String
+  productNameRaw    String
+  productCategoryRaw String                  @default("")
+  purchaseDateRaw   String
+  deliveryDateRaw   String
+  refundReasonRaw   String
+  requestedAmount   Float
+  currency          String                   @default("INR")
+  refundMethodRaw   String
+  customerSentiment String                   @default("NEUTRAL")
+  evidenceMentioned String                   @default("")
+  originalMessage   String
+  proofFileName     String                   @default("")
+  proofFilePath     String                   @default("")
+  proofMimeType     String                   @default("")
+  status            String                   @default("PROCESSING") // PROCESSING | AUTO_APPROVED | NEEDS_REVIEW | BLOCKED | APPROVED | REJECTED | INFO_REQUESTED | ESCALATED
+  riskScore         Int                      @default(0)
+  riskLevel         String                   @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  aiExplanation     String                   @default("")
+  recommendedAction String                   @default("")
+  isHistorical      Boolean                  @default(false)
+  createdAt         DateTime                 @default(now())
+  processedAt       DateTime?
+  reviewedAt        DateTime?
+  updatedAt         DateTime                 @updatedAt
+  workflowRuns      WorkflowRun[]
+  claims            RefundClaim[]
+  evidences         RefundEvidence[]
+  validationResults RefundValidationResult[]
+  riskAssessment    RefundRiskAssessment?
+  approvals         RefundApproval[]
+  auditEvents       RefundAuditEvent[]
+
+  @@index([organizationId, status])
+  @@index([orderNumberRaw])
+  @@index([createdAt])
+}
+
+model RefundClaim {
+  id              String                   @id @default(cuid()) @map("_id")
+  refundRequestId String
+  refundRequest   RefundRequest            @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  workflowRunId   String
+  workflowRun     WorkflowRun              @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  claimKey        String
+  claimName       String
+  extractedValue  String
+  confidence      Float                    @default(0.95)
+  createdAt       DateTime                 @default(now())
+  evidences       RefundEvidence[]
+  validations     RefundValidationResult[]
+
+  @@index([refundRequestId])
+}
+
+model RefundEvidence {
+  id              String        @id @default(cuid()) @map("_id")
+  refundRequestId String
+  refundRequest   RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  claimId         String?
+  claim           RefundClaim?  @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  sourceType      String        // ORDER_DB | CUSTOMER_DB | REFUND_HISTORY | REFUND_POLICY | PROOF_ATTACHMENT
+  referenceId     String
+  referenceLabel  String
+  summary         String
+  rawDataJson     String
+  createdAt       DateTime      @default(now())
+
+  @@index([refundRequestId])
+}
+
+model RefundValidationResult {
+  id              String        @id @default(cuid()) @map("_id")
+  refundRequestId String
+  refundRequest   RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  claimId         String?
+  claim           RefundClaim?  @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  ruleCode        String
+  ruleName        String
+  claimName       String
+  extractedValue  String
+  status          String        // PASSED | FAILED | WARNING
+  severity        String        // LOW | MEDIUM | HIGH | CRITICAL
+  evidenceSource  String
+  explanation     String
+  createdAt       DateTime      @default(now())
+
+  @@index([refundRequestId, status])
+}
+
+model RefundRiskAssessment {
+  id              String        @id @default(cuid()) @map("_id")
+  refundRequestId String        @unique
+  refundRequest   RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  score           Int
+  level           String        // LOW | MEDIUM | HIGH | CRITICAL
+  breakdownJson   String
+  routingDecision String        // AUTO_APPROVED | NEEDS_REVIEW | BLOCKED
+  aiConfidence    Float         @default(0.9)
+  aiSummary       String
+  createdAt       DateTime      @default(now())
+}
+
+model RefundApproval {
+  id              String        @id @default(cuid()) @map("_id")
+  refundRequestId String
+  refundRequest   RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  reviewerId      String
+  reviewer        User          @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  decision        String        // APPROVE | REJECT | REQUEST_INFORMATION | ESCALATE
+  comment         String        @default("")
+  createdAt       DateTime      @default(now())
+
+  @@index([refundRequestId])
+}
+
+model RefundAuditEvent {
+  id                String        @id @default(cuid()) @map("_id")
+  refundRequestId   String
+  refundRequest     RefundRequest @relation(fields: [refundRequestId], references: [id], onDelete: Cascade)
+  actorType         String        // AI | SYSTEM | REVIEWER
+  actorName         String
+  action            String
+  result            String
+  evidenceReference String        @default("")
+  detailsJson       String        @default("{}")
+  createdAt         DateTime      @default(now())
+
+  @@index([refundRequestId, createdAt])
+}
+
+model RefundPolicy {
+  id                          String       @id @default(cuid()) @map("_id")
+  organizationId              String       @unique
+  organization                Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  refundWindowDays            Int          @default(30)
+  maxAutoApproveAmount        Float        @default(1000)
+  maxNoManagerAmount          Float        @default(5000)
+  blockDuplicateRefunds       Boolean      @default(true)
+  requireManagerOutsideWindow Boolean      @default(true)
+  blockOutsideWindow          Boolean      @default(false)
+  requireReviewMissingProof   Boolean      @default(true)
+  blockDigitalProducts        Boolean      @default(true)
+  allowDigitalOverride        Boolean      @default(false)
+  requireManagerAboveLimit    Boolean      @default(true)
+  requireReviewHighRisk       Boolean      @default(true)
+  requireMethodMatch          Boolean      @default(true)
+  updatedAt                   DateTime     @updatedAt
+}
+
+model KnowledgeBaseArticle {
+  id             String       @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  code           String
+  title          String
+  category       String
+  summary        String
+  content        String
+  tags           String       @default("")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, code])
+  @@index([organizationId, category])
+}
+
+model ProductCatalogItem {
+  id             String       @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sku            String
+  name           String
+  category       String
+  price          Float
+  currency       String       @default("INR")
+  inStock        Boolean      @default(true)
+  warrantyMonths Int          @default(12)
+  specs          String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, sku])
+  @@index([organizationId, name])
+}
+
+model CustomerMessage {
+  id                 String         @id @default(cuid()) @map("_id")
+  organizationId     String
+  organization       Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customerId         String?
+  customer           Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderId            String?
+  order              Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  channel            String         @default("EMAIL") // EMAIL | WHATSAPP | CHAT | SUPPORT_TICKET
+  ticketReference    String         @default("")
+  customerNameRaw    String
+  customerEmailRaw   String         @default("")
+  orderNumberRaw     String         @default("")
+  messageText        String
+  attachmentFileName String         @default("")
+  attachmentFilePath String         @default("")
+  attachmentMimeType String         @default("")
+  category           String         @default("Unknown or unclear request")
+  sentiment          String         @default("Neutral")
+  createdAt          DateTime       @default(now())
+  reply              CustomerReply?
+
+  @@index([organizationId, channel])
+  @@index([createdAt])
+}
+
+model CustomerReply {
+  id                  String                  @id @default(cuid()) @map("_id")
+  organizationId      String
+  organization        Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customerMessageId   String                  @unique
+  customerMessage     CustomerMessage         @relation(fields: [customerMessageId], references: [id], onDelete: Cascade)
+  customerId          String?
+  customer            Customer?               @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  orderId             String?
+  order               Order?                  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  category            String
+  customerIssue       String
+  requestedAction     String
+  draftReply          String
+  finalReply          String                  @default("")
+  suggestedSaferReply String                  @default("")
+  tone                String                  @default("Professional")
+  sentiment           String                  @default("Neutral")
+  escalationNeeded    Boolean                 @default(false)
+  status              String                  @default("PROCESSING") // PROCESSING | SENT | NEEDS_REVIEW | BLOCKED | REJECTED | REVISION_REQUESTED | ESCALATED
+  outboxChannel       String                  @default("EMAIL")
+  sentAt              DateTime?
+  riskScore           Int                     @default(0)
+  riskLevel           String                  @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  aiExplanation       String                  @default("")
+  issuesFoundJson     String                  @default("[]")
+  isHistorical        Boolean                 @default(false)
+  createdAt           DateTime                @default(now())
+  processedAt         DateTime?
+  reviewedAt          DateTime?
+  updatedAt           DateTime                @updatedAt
+  workflowRuns        WorkflowRun[]
+  claims              ReplyClaim[]
+  evidences           ReplyEvidence[]
+  validationResults   ReplyValidationResult[]
+  riskAssessment      ReplyRiskAssessment?
+  approvals           ReplyApproval[]
+  auditEvents         ReplyAuditEvent[]
+
+  @@index([organizationId, status])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model ReplyClaim {
+  id              String                  @id @default(cuid()) @map("_id")
+  customerReplyId String
+  customerReply   CustomerReply           @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  workflowRunId   String
+  workflowRun     WorkflowRun             @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  claimKey        String
+  claimName       String
+  extractedValue  String
+  confidence      Float                   @default(0.95)
+  createdAt       DateTime                @default(now())
+  evidences       ReplyEvidence[]
+  validations     ReplyValidationResult[]
+
+  @@index([customerReplyId])
+}
+
+model ReplyEvidence {
+  id              String        @id @default(cuid()) @map("_id")
+  customerReplyId String
+  customerReply   CustomerReply @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  claimId         String?
+  claim           ReplyClaim?   @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  sourceType      String        // ORDER_DB | PRODUCT_CATALOG | KNOWLEDGE_BASE | REPLY_POLICY | REFUND_HISTORY | CUSTOMER_DB
+  referenceId     String
+  referenceLabel  String
+  summary         String
+  rawDataJson     String
+  createdAt       DateTime      @default(now())
+
+  @@index([customerReplyId])
+}
+
+model ReplyValidationResult {
+  id              String        @id @default(cuid()) @map("_id")
+  customerReplyId String
+  customerReply   CustomerReply @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  claimId         String?
+  claim           ReplyClaim?   @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  ruleCode        String
+  ruleName        String
+  claimName       String
+  extractedValue  String
+  status          String        // PASSED | FAILED | WARNING
+  severity        String        // LOW | MEDIUM | HIGH | CRITICAL
+  evidenceSource  String
+  explanation     String
+  createdAt       DateTime      @default(now())
+
+  @@index([customerReplyId, status])
+}
+
+model ReplyRiskAssessment {
+  id              String        @id @default(cuid()) @map("_id")
+  customerReplyId String        @unique
+  customerReply   CustomerReply @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  score           Int
+  level           String        // LOW | MEDIUM | HIGH | CRITICAL
+  breakdownJson   String
+  routingDecision String        // SENT | NEEDS_REVIEW | BLOCKED
+  aiConfidence    Float         @default(0.9)
+  aiSummary       String
+  createdAt       DateTime      @default(now())
+}
+
+model ReplyApproval {
+  id              String        @id @default(cuid()) @map("_id")
+  customerReplyId String
+  customerReply   CustomerReply @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  reviewerId      String
+  reviewer        User          @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  decision        String        // APPROVE_SEND | EDIT_SEND | REJECT | REQUEST_REVISION | ESCALATE
+  finalReplyText  String        @default("")
+  comment         String        @default("")
+  createdAt       DateTime      @default(now())
+
+  @@index([customerReplyId])
+}
+
+model ReplyAuditEvent {
+  id                String        @id @default(cuid()) @map("_id")
+  customerReplyId   String
+  customerReply     CustomerReply @relation(fields: [customerReplyId], references: [id], onDelete: Cascade)
+  actorType         String        // AI | SYSTEM | REVIEWER
+  actorName         String
+  action            String
+  result            String
+  evidenceReference String        @default("")
+  detailsJson       String        @default("{}")
+  createdAt         DateTime      @default(now())
+
+  @@index([customerReplyId, createdAt])
+}
+
+model ReplyPolicy {
+  id                               String       @id @default(cuid()) @map("_id")
+  organizationId                   String       @unique
+  organization                     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  autoSendLowRiskOnly              Boolean      @default(true)
+  blockUnapprovedRefundPromise     Boolean      @default(true)
+  blockUnapprovedDiscountPromise   Boolean      @default(true)
+  blockUnapprovedReplacementPromise Boolean     @default(true)
+  blockUnapprovedDeliveryDate      Boolean      @default(true)
+  blockUnapprovedPriceChange       Boolean      @default(true)
+  blockSensitiveDataExposure       Boolean      @default(true)
+  requireReviewComplaints          Boolean      @default(true)
+  requireReviewLegalPrivacy        Boolean      @default(true)
+  requireReviewNegativeSentiment   Boolean      @default(true)
+  requireTicketReference           Boolean      @default(true)
+  requireKbGrounding               Boolean      @default(true)
+  updatedAt                        DateTime     @updatedAt
+}
+
+model CrmAccount {
+  id             String             @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountCode    String
+  name           String
+  industry       String
+  website        String             @default("")
+  country        String             @default("India")
+  annualRevenue  Float              @default(0)
+  status         String             @default("ACTIVE")
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  contacts       CrmContact[]
+  deals          CrmDeal[]
+  updateRequests CrmUpdateRequest[]
+
+  @@unique([organizationId, accountCode])
+  @@index([organizationId, name])
+}
+
+model CrmEmployee {
+  id             String       @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  employeeCode   String
+  name           String
+  email          String
+  roleTitle      String
+  status         String       @default("ACTIVE") // ACTIVE | INACTIVE
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  contacts       CrmContact[]
+  deals          CrmDeal[]
+
+  @@unique([organizationId, employeeCode])
+  @@unique([organizationId, email])
+  @@index([organizationId, status])
+}
+
+model CrmContact {
+  id              String             @id @default(cuid()) @map("_id")
+  organizationId  String
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountId       String
+  account         CrmAccount         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  ownerEmployeeId String?
+  ownerEmployee   CrmEmployee?       @relation(fields: [ownerEmployeeId], references: [id], onDelete: SetNull)
+  name            String
+  email           String
+  phone           String             @default("")
+  title           String             @default("")
+  leadSource      String             @default("Inbound")
+  consentOptIn    Boolean            @default(true)
+  status          String             @default("ACTIVE") // ACTIVE | MERGED
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  deals           CrmDeal[]
+  updateRequests  CrmUpdateRequest[]
+
+  @@index([organizationId, email])
+  @@index([accountId, name])
+}
+
+model CrmDeal {
+  id                String             @id @default(cuid()) @map("_id")
+  organizationId    String
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountId         String
+  account           CrmAccount         @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  primaryContactId  String?
+  primaryContact    CrmContact?        @relation(fields: [primaryContactId], references: [id], onDelete: SetNull)
+  ownerEmployeeId   String?
+  ownerEmployee     CrmEmployee?       @relation(fields: [ownerEmployeeId], references: [id], onDelete: SetNull)
+  dealCode          String
+  dealName          String
+  productService    String
+  dealValue         Float
+  currency          String             @default("INR")
+  stage             String             @default("Qualified") // New | Qualified | Proposal Sent | Negotiation | Won | Lost
+  expectedCloseDate String
+  hasSignedProposal Boolean            @default(false)
+  lossReason        String             @default("")
+  nextAction        String             @default("")
+  notes             String             @default("")
+  status            String             @default("OPEN") // OPEN | WON | LOST | MERGED
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  updateRequests    CrmUpdateRequest[]
+
+  @@unique([organizationId, dealCode])
+  @@index([organizationId, stage])
+  @@index([accountId])
+}
+
+model CrmUpdateRequest {
+  id                      String                      @id @default(cuid()) @map("_id")
+  organizationId          String
+  organization            Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountId               String?
+  account                 CrmAccount?                 @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  contactId               String?
+  contact                 CrmContact?                 @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  dealId                  String?
+  deal                    CrmDeal?                    @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  updateType              String
+  rawInputText            String
+  submittedByRole         String                      @default("SALES_REPRESENTATIVE")
+  accountNameRaw          String                      @default("")
+  contactNameRaw          String                      @default("")
+  contactEmailRaw         String                      @default("")
+  dealCodeRaw             String                      @default("")
+  dealNameRaw             String                      @default("")
+  proposedDealValue       Float                       @default(0)
+  proposedStage           String                      @default("")
+  proposedCloseDate       String                      @default("")
+  isDeleteRequest         Boolean                     @default(false)
+  isPrivacyConsentChange  Boolean                     @default(false)
+  evidenceProvided        String                      @default("")
+  proposedDataJson        String                      @default("{}")
+  beforeSnapshotJson      String                      @default("{}")
+  afterSnapshotJson       String                      @default("{}")
+  suggestedCorrectionJson String                      @default("{}")
+  appliedChangesSummary   String                      @default("")
+  status                  String                      @default("PROCESSING") // PROCESSING | APPLIED | NEEDS_REVIEW | BLOCKED | REJECTED | REVISION_REQUESTED | ESCALATED
+  riskScore               Int                         @default(0)
+  riskLevel               String                      @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  aiExplanation           String                      @default("")
+  issuesFoundJson         String                      @default("[]")
+  affectsForecasting      Boolean                     @default(false)
+  isHistorical            Boolean                     @default(false)
+  createdAt               DateTime                    @default(now())
+  processedAt             DateTime?
+  reviewedAt              DateTime?
+  appliedAt               DateTime?
+  updatedAt               DateTime                    @updatedAt
+  workflowRuns            WorkflowRun[]
+  claims                  CrmUpdateClaim[]
+  evidences               CrmUpdateEvidence[]
+  validationResults       CrmUpdateValidationResult[]
+  riskAssessment          CrmUpdateRiskAssessment?
+  approvals               CrmUpdateApproval[]
+  auditEvents             CrmUpdateAuditEvent[]
+
+  @@index([organizationId, status])
+  @@index([updateType])
+  @@index([createdAt])
+}
+
+model CrmUpdateClaim {
+  id                 String                      @id @default(cuid()) @map("_id")
+  crmUpdateRequestId String
+  crmUpdateRequest   CrmUpdateRequest            @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  workflowRunId      String
+  workflowRun        WorkflowRun                 @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  claimKey           String
+  claimName          String
+  currentValue       String                      @default("None")
+  proposedValue      String                      @default("None")
+  confidence         Float                       @default(0.95)
+  createdAt          DateTime                    @default(now())
+  evidences          CrmUpdateEvidence[]
+  validations        CrmUpdateValidationResult[]
+
+  @@index([crmUpdateRequestId])
+}
+
+model CrmUpdateEvidence {
+  id                 String           @id @default(cuid()) @map("_id")
+  crmUpdateRequestId String
+  crmUpdateRequest   CrmUpdateRequest @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  claimId            String?
+  claim              CrmUpdateClaim?  @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  sourceType         String           // CRM_ACCOUNT | CRM_CONTACT | CRM_DEAL | CRM_EMPLOYEE | CRM_POLICY | INPUT_NOTES
+  referenceId        String
+  referenceLabel     String
+  summary            String
+  rawDataJson        String
+  createdAt          DateTime         @default(now())
+
+  @@index([crmUpdateRequestId])
+}
+
+model CrmUpdateValidationResult {
+  id                 String           @id @default(cuid()) @map("_id")
+  crmUpdateRequestId String
+  crmUpdateRequest   CrmUpdateRequest @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  claimId            String?
+  claim              CrmUpdateClaim?  @relation(fields: [claimId], references: [id], onDelete: SetNull)
+  ruleCode           String
+  ruleName           String
+  claimName          String
+  currentValue       String           @default("None")
+  proposedValue      String           @default("None")
+  status             String           // PASSED | FAILED | NEEDS_REVIEW
+  severity           String           // LOW | MEDIUM | HIGH | CRITICAL
+  evidenceSource     String
+  explanation        String
+  createdAt          DateTime         @default(now())
+
+  @@index([crmUpdateRequestId, status])
+}
+
+model CrmUpdateRiskAssessment {
+  id                 String           @id @default(cuid()) @map("_id")
+  crmUpdateRequestId String           @unique
+  crmUpdateRequest   CrmUpdateRequest @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  score              Int
+  level              String           // LOW | MEDIUM | HIGH | CRITICAL
+  breakdownJson      String
+  routingDecision    String           // APPLIED | NEEDS_REVIEW | BLOCKED
+  aiConfidence       Float            @default(0.9)
+  aiSummary          String
+  createdAt          DateTime         @default(now())
+}
+
+model CrmUpdateApproval {
+  id                 String           @id @default(cuid()) @map("_id")
+  crmUpdateRequestId String
+  crmUpdateRequest   CrmUpdateRequest @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  reviewerId         String
+  reviewer           User             @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  decision           String           // APPROVE | EDIT_APPLY | REJECT | REQUEST_REVISION | ESCALATE
+  editedPayloadJson  String           @default("{}")
+  comment            String           @default("")
+  createdAt          DateTime         @default(now())
+
+  @@index([crmUpdateRequestId])
+}
+
+model CrmUpdateAuditEvent {
+  id                 String           @id @default(cuid()) @map("_id")
+  crmUpdateRequestId String
+  crmUpdateRequest   CrmUpdateRequest @relation(fields: [crmUpdateRequestId], references: [id], onDelete: Cascade)
+  actorType          String           // AI | SYSTEM | REVIEWER
+  actorName          String
+  action             String
+  result             String
+  evidenceReference  String           @default("")
+  detailsJson        String           @default("{}")
+  createdAt          DateTime         @default(now())
+
+  @@index([crmUpdateRequestId, createdAt])
+}
+
+model CrmPolicy {
+  id                               String       @id @default(cuid()) @map("_id")
+  organizationId                   String       @unique
+  organization                     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  managerApprovalDealValue         Float        @default(500000)
+  directorApprovalDealValue        Float        @default(1000000)
+  maxDealValueChangePercent        Float        @default(20)
+  maxAllowedDealValue              Float        @default(50000000)
+  blockBackwardStageWithoutManager Boolean      @default(true)
+  requireSignedProposalForWon      Boolean      @default(true)
+  requireLossReasonForLost         Boolean      @default(true)
+  flagDuplicateContactsAndDeals    Boolean      @default(true)
+  blockConflictingContactOwners    Boolean      @default(true)
+  blockPastCloseDate               Boolean      @default(true)
+  requireActiveOwner               Boolean      @default(true)
+  blockAiDelete                    Boolean      @default(true)
+  requireApprovalForConsentChange  Boolean      @default(true)
+  updatedAt                        DateTime     @updatedAt
+}
+
+model OrganizationModule {
+  id               String       @id @default(cuid()) @map("_id")
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  moduleKey        String       // INVOICE_PAYMENT | CUSTOMER_REFUND | CUSTOMER_REPLY | CRM_UPDATE
+  enabled          Boolean      @default(true)
+  pricePerCallInr  Float        @default(5)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([organizationId, moduleKey])
+  @@index([organizationId])
+}
+
+model ApiKey {
+  id                 String                        @id @default(cuid()) @map("_id")
+  organizationId     String
+  organization       Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name               String
+  keyPrefix          String
+  keyHash            String                        @unique
+  allowedModulesJson String                        @default("[\"INVOICE_PAYMENT\",\"CUSTOMER_REFUND\",\"CUSTOMER_REPLY\",\"CRM_UPDATE\"]")
+  status             String                        @default("ACTIVE") // ACTIVE | REVOKED
+  totalCalls         Int                           @default(0)
+  lastUsedAt         DateTime?
+  createdAt          DateTime                      @default(now())
+  revokedAt          DateTime?
+  usageLogs          UsageChargeLog[]
+  externalRequests   ExternalVerificationRequest[]
+
+  @@index([organizationId, status])
+}
+
+model UsageChargeLog {
+  id             String       @id @default(cuid()) @map("_id")
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  apiKeyId       String?
+  apiKey         ApiKey?      @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  moduleKey      String       // INVOICE_PAYMENT | CUSTOMER_REFUND | CUSTOMER_REPLY | CRM_UPDATE
+  referenceId    String
+  actionLabel    String
+  amountInr      Float
+  billingStatus  String       @default("CHARGED") // CHARGED | CREDITED
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([moduleKey])
+}
+
+model ExternalVerificationRequest {
+  id                  String            @id @default(cuid()) @map("_id")
+  organizationId      String
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  apiKeyId            String?
+  apiKey              ApiKey?           @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  workflowType        String            // INVOICE_PAYMENT | CUSTOMER_REFUND | CUSTOMER_REPLY | CRM_UPDATE
+  entityId            String
+  externalRefId       String            @default("")
+  sourceSiteUrl       String            @default("")
+  callbackUrl         String            @default("")
+  status              String            // AUTO_APPROVED | APPLIED | SENT | NEEDS_REVIEW | BLOCKED | APPROVED | REJECTED | ESCALATED | CORRECTION_REQUESTED | INFO_REQUESTED | REVISION_REQUESTED
+  allowExecution      Boolean           @default(false)
+  initialDecisionJson String            @default("{}")
+  finalDecisionJson   String            @default("{}")
+  revertedAt          DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  webhookDeliveries   WebhookDelivery[]
+
+  @@unique([workflowType, entityId])
+  @@index([organizationId, createdAt])
+  @@index([status])
+}
+
+model WebhookDelivery {
+  id                String                       @id @default(cuid()) @map("_id")
+  organizationId    String
+  organization      Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  externalRequestId String
+  externalRequest   ExternalVerificationRequest  @relation(fields: [externalRequestId], references: [id], onDelete: Cascade)
+  targetUrl         String
+  eventType         String                       // verification.completed | verification.reviewed
+  payloadJson       String
+  httpStatus        Int                          @default(200)
+  responseSnippet   String                       @default("")
+  deliveryStatus    String                       @default("DELIVERED") // DELIVERED | FAILED | SIMULATED_LOCAL
+  createdAt         DateTime                     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([externalRequestId])
+}

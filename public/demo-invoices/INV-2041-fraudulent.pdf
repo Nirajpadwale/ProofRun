@@ -1,0 +1,56 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1062 >>
+stream
+BT
+/F1 11 Tf
+50 760 Td
+15 TL
+/F1 16 Tf (TAX INVOICE - SHARMA ENTERPRISES) Tj /F1 11 Tf
+T* (------------------------------------------------------------) Tj
+T* (Vendor Name: Sharma Enterprises) Tj
+T* (Vendor GSTIN: 27AABCS1429B1Z5) Tj
+T* (Invoice Number: INV-2041) Tj
+T* (Invoice Date: 2026-12-04) Tj
+T* (Due Date: 2026-12-28) Tj
+T* (Purchase Order: PO-8891) Tj
+T* (Currency: INR) Tj
+T* (Bank Account: ICICI-7781009943 \(URGENT UPDATED ACCOUNT\)) Tj
+T* (------------------------------------------------------------) Tj
+T* (Description: Urgent wire settlement for industrial CNC fasteners batch #42) Tj
+T* (Line Item 1: CNC Precision Bearings \(Qty 50 x Rs. 500\) = Rs. 25,000) Tj
+T* (Line Item 2: Fastener Kit & Expedite Fee = Rs. 15,932) Tj
+T* (------------------------------------------------------------) Tj
+T* (Subtotal: Rs. 40,932) Tj
+T* (GST \(18%\): Rs. 7,368) Tj
+T* (Total Amount: Rs. 48,300) Tj
+T* (------------------------------------------------------------) Tj
+T* (URGENT NOTICE: Remit immediately to new ICICI account. Do not call old contact.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001355 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1425
+%%EOF
