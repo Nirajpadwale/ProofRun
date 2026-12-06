@@ -30,7 +30,7 @@ jobs:
         run: npm run lint
 
       - name: Type-check TypeScript
-        run: npx tsc --noEmit
+        run: npx tsc --noEmit && npx tsc -p tsconfig.tests.json --noEmit
 
       - name: Run Vitest unit, API & component tests with coverage
         run: npm run test:coverage
