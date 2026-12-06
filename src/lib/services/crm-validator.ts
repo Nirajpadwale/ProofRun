@@ -491,20 +491,22 @@ export async function validateCrmUpdateProposal(params: {
   let deterministicCorrection = "";
 
   if (wonWithoutApproval && hasDuplicateContact) {
-    deterministicExplanation =
-      "Blocked: Duplicate contact RahuI/Rahul Mehta already exists under Acme Corp, and DEAL-2003 cannot be marked as Won without a signed proposal or manager approval.";
-    deterministicCorrection =
-      "Link updates to existing contact Rahul Mehta (rahul.mehta@acmecorp.example) instead of creating a duplicate, and upload a signed proposal or request Sales Manager approval before marking DEAL-2003 Won.";
+    const dealLabel = deal?.dealCode || extracted.dealName || "the deal";
+    const accountLabel = account?.name || extracted.accountName || "this account";
+    const contactLabel = contact?.name || extracted.contactName || "the existing contact";
+    deterministicExplanation = `Blocked: Duplicate contact detected under ${accountLabel}, and ${dealLabel} cannot be marked as Won without a signed proposal or manager approval.`;
+    deterministicCorrection = `Link updates to existing contact ${contactLabel} instead of creating a duplicate, and attach a signed proposal or request Sales Manager approval before marking ${dealLabel} Won.`;
   } else if (deleteBlocked) {
     deterministicExplanation =
       "Blocked: AI is strictly prohibited from deleting CRM records. Archive or mark the deal Lost with a verified reason instead.";
     deterministicCorrection =
       "Keep the CRM record intact and propose adding an archival note or setting deal status to Lost with a documented loss reason.";
   } else if (valueChangeExceedsThreshold) {
+    const dealLabel = deal?.dealCode || extracted.dealName || "the deal";
     deterministicExplanation =
       "AI proposes a large value increase, but no proposal, email, or meeting note supports it.";
-    deterministicCorrection = `Keep DEAL-2002 deal value at ₹${
-      deal?.dealValue.toLocaleString("en-IN") || "5,00,000"
+    deterministicCorrection = `Keep ${dealLabel} deal value at ₹${
+      deal?.dealValue.toLocaleString("en-IN") || "current baseline"
     } until commercial proposal/quote evidence is attached, or route to Sales Manager for review before moving to ${nextStage}.`;
   } else if (missingLossReason) {
     deterministicExplanation =

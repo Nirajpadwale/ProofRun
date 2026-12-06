@@ -1,43 +1,40 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { DEMO_USERS, DemoSessionUser } from "@/lib/types";
+import { SessionUser } from "@/lib/types";
 
 interface SessionContextValue {
-  user: DemoSessionUser;
-  users: DemoSessionUser[];
-  switchUser: (userId: string) => Promise<void>;
+  user: SessionUser | null;
+  users: SessionUser[];
   refreshSession: () => Promise<void>;
-  isSwitching: boolean;
 }
 
 const SessionContext = createContext<SessionContextValue>({
-  user: DEMO_USERS[0],
-  users: DEMO_USERS,
-  switchUser: async () => {},
+  user: null,
+  users: [],
   refreshSession: async () => {},
-  isSwitching: false,
 });
 
 export function SessionProvider({
   initialUser,
   children,
 }: {
-  initialUser: DemoSessionUser;
+  initialUser: SessionUser | null;
   children: React.ReactNode;
 }) {
-  const [user, setUser] = useState<DemoSessionUser>(initialUser);
-  const [users, setUsers] = useState<DemoSessionUser[]>(DEMO_USERS);
-  const [isSwitching, setIsSwitching] = useState(false);
+  const [user, setUser] = useState<SessionUser | null>(initialUser);
+  const [users, setUsers] = useState<SessionUser[]>(initialUser ? [initialUser] : []);
 
   const refreshSession = useCallback(async () => {
     try {
       const res = await fetch("/api/session", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (data?.user) setUser(data.user);
-      if (Array.isArray(data?.availableUsers) && data.availableUsers.length > 0) {
+      setUser(data?.user ?? null);
+      if (Array.isArray(data?.availableUsers)) {
         setUsers(data.availableUsers);
+      } else {
+        setUsers([]);
       }
     } catch {
       // ignore transient network errors
@@ -48,28 +45,8 @@ export function SessionProvider({
     void refreshSession();
   }, [refreshSession]);
 
-  const switchUser = useCallback(async (userId: string) => {
-    setIsSwitching(true);
-    try {
-      const res = await fetch("/api/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.user) setUser(data.user);
-        await refreshSession();
-      }
-    } finally {
-      setIsSwitching(false);
-    }
-  }, [refreshSession]);
-
   return (
-    <SessionContext.Provider
-      value={{ user, users, switchUser, refreshSession, isSwitching }}
-    >
+    <SessionContext.Provider value={{ user, users, refreshSession }}>
       {children}
     </SessionContext.Provider>
   );

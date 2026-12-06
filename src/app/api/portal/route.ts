@@ -6,7 +6,10 @@ import { MODULE_PRICING_CATALOG } from "@/lib/types";
 export async function GET() {
   try {
     const user = await getActiveUser();
-    const orgId = user.organizationId || "org-acme";
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    const orgId = user.organizationId;
 
     const [org, modules, apiKeys, teamMembers, usageLogs, externalRequests, webhookDeliveries] =
       await Promise.all([
@@ -92,6 +95,9 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
         { error: "Only Admin role can modify modules, webhooks, or billing settings." },
@@ -99,7 +105,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const orgId = user.organizationId || "org-acme";
+    const orgId = user.organizationId;
     const body = (await request.json().catch(() => ({}))) as {
       webhookUrl?: string;
       websiteUrl?: string;

@@ -148,7 +148,7 @@ export default function ReviewsPage() {
       ) : invoices.length === 0 ? (
         <EmptyState
           title="No invoices match this filter"
-          description="Try selecting 'All' or upload a demo invoice to inspect its verification pipeline."
+          description="Try selecting 'All' or upload an invoice to inspect its verification pipeline."
           actionLabel="Upload Invoice"
           actionHref="/upload"
         />

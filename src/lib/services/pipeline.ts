@@ -26,7 +26,7 @@ export async function processUploadedInvoice(params: {
     ? await prisma.organization.findUnique({ where: { id: organizationId } })
     : await prisma.organization.findFirst();
   if (!org) {
-    throw new Error("Organization not found. Run database seed first.");
+    throw new Error("Organization not found. Please register a company account first.");
   }
 
   const policy =

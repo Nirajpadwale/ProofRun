@@ -7,7 +7,6 @@ import {
   ArrowLeftThinIcon,
   ArrowRightThinIcon,
   BriefcaseDealIcon,
-  CheckCircleOutlineIcon,
   ChevronDownThinIcon,
   CloseThinIcon,
   DatabaseSyncIcon,
@@ -160,7 +159,7 @@ function getInitials(name: string): string {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, users, switchUser, refreshSession, isSwitching } = useSession();
+  const { user, refreshSession } = useSession();
   const { addToast } = useToast();
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
@@ -206,18 +205,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const handleSelectUser = async (userId: string) => {
-    setRoleMenuOpen(false);
-    await switchUser(userId);
-    const chosen = users.find((u) => u.id === userId);
-    if (chosen) {
-      addToast({
-        title: `Active role: ${chosen.name}`,
-        description: formatRoleLabel(chosen.role),
-        variant: "info",
-      });
-    }
-  };
+  const displayName = user?.name || "Workspace User";
+  const displayEmail = user?.email || "";
+  const displayRole = user?.role ? formatRoleLabel(user.role) : "Member";
+  const displayOrg = user?.organizationName || "ProofRun Workspace";
 
   const handleSignOut = async () => {
     setRoleMenuOpen(false);
@@ -429,48 +420,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {collapsed ? (
           <Link
             href="/portal"
-            title={user.organizationName || "Workspace Portal"}
+            title={displayOrg}
             className="flex h-10 w-full items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-[#2563EB]"
           >
-            {getInitials(user.organizationName || "PR")}
+            {getInitials(displayOrg)}
           </Link>
         ) : (
           <div className="rounded-2xl border border-slate-200/90 bg-[#FAFBFF] p-3">
             <div className="flex items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  user.isAuthenticatedUser
-                    ? "bg-green-50 text-[#15803D]"
-                    : "bg-amber-50 text-amber-800"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    user.isAuthenticatedUser ? "bg-[#16A34A]" : "bg-amber-500"
-                  }`}
-                />
-                {user.isAuthenticatedUser ? "Live Workspace" : "Sample Sandbox"}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                Active Workspace
               </span>
             </div>
             <p className="mt-1.5 truncate text-xs font-bold text-slate-900">
-              {user.organizationName || "Acme Manufacturing Pvt. Ltd."}
+              {displayOrg}
             </p>
             <div className="mt-2.5 flex items-center gap-2">
-              {user.isAuthenticatedUser ? (
-                <Link
-                  href="/portal"
-                  className="inline-flex h-7 w-full items-center justify-center rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  API Keys & Billing →
-                </Link>
-              ) : (
-                <Link
-                  href="/register"
-                  className="inline-flex h-7 w-full items-center justify-center rounded-lg bg-[#2563EB] text-[11px] font-semibold text-white hover:bg-blue-700"
-                >
-                  Register Company →
-                </Link>
-              )}
+              <Link
+                href="/portal"
+                className="inline-flex h-7 w-full items-center justify-center rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                API Keys & Billing →
+              </Link>
             </div>
           </div>
         )}
@@ -566,11 +538,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>{primaryCta.label}</span>
               </Link>
 
-              {/* Profile & Role Menu */}
+              {/* Profile & Account Menu */}
               <div ref={roleMenuRef} className="relative">
                 <button
                   type="button"
-                  disabled={isSwitching}
                   onClick={() => setRoleMenuOpen((prev) => !prev)}
                   aria-expanded={roleMenuOpen}
                   aria-haspopup="listbox"
@@ -578,12 +549,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1 text-left transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
                   <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[11px] font-bold text-[#2563EB]">
-                    {getInitials(user.name)}
+                    {getInitials(displayName)}
                   </span>
                   <div className="hidden max-w-[140px] leading-tight sm:block">
-                    <p className="truncate text-xs font-bold text-slate-900">{user.name}</p>
+                    <p className="truncate text-xs font-bold text-slate-900">{displayName}</p>
                     <p className="truncate text-[10px] font-medium text-slate-500">
-                      {formatRoleLabel(user.role)}
+                      {displayRole}
                     </p>
                   </div>
                   <ChevronDownThinIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -596,14 +567,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="animate-fade-slide absolute right-0 mt-2 max-h-[30rem] w-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/8"
                   >
                     <div className="rounded-xl bg-[#FAFBFF] px-3 py-2.5 text-xs">
-                      <p className="font-bold text-slate-900">{user.name}</p>
-                      <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+                      <p className="font-bold text-slate-900">{displayName}</p>
+                      {displayEmail && (
+                        <p className="truncate text-[11px] text-slate-500">{displayEmail}</p>
+                      )}
                       <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-1.5 text-[11px]">
                         <span className="truncate font-semibold text-slate-700">
-                          {user.organizationName || "ProofRun Organization"}
+                          {displayOrg}
                         </span>
                         <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
-                          {formatRoleLabel(user.role)}
+                          {displayRole}
                         </span>
                       </div>
                     </div>
@@ -635,72 +608,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </Link>
                     </div>
 
-                    {!user.isAuthenticatedUser && (
-                      <div className="mb-1.5 border-b border-slate-100 pb-1.5">
-                        <p className="px-3 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                          Demo Role Switcher
-                        </p>
-                        {users.map((u) => {
-                          const selected = u.id === user.id;
-                          return (
-                            <button
-                              key={u.id}
-                              type="button"
-                              role="option"
-                              aria-selected={selected}
-                              onClick={() => void handleSelectUser(u.id)}
-                              className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-xs transition-colors ${
-                                selected
-                                  ? "bg-blue-50 font-semibold text-[#1D4ED8]"
-                                  : "text-slate-700 hover:bg-slate-50"
-                              }`}
-                            >
-                              <div className="min-w-0">
-                                <p className="truncate font-semibold text-slate-900">
-                                  {u.name}
-                                </p>
-                                <p className="truncate text-[10px] text-slate-500">
-                                  {formatRoleLabel(u.role)}
-                                </p>
-                              </div>
-                              {selected && (
-                                <CheckCircleOutlineIcon className="h-4 w-4 shrink-0 text-[#2563EB]" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <div className="space-y-1">
-                      {!user.isAuthenticatedUser && (
-                        <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                          <Link
-                            href="/login"
-                            onClick={() => setRoleMenuOpen(false)}
-                            className="inline-flex h-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            Company Sign In
-                          </Link>
-                          <Link
-                            href="/register"
-                            onClick={() => setRoleMenuOpen(false)}
-                            className="inline-flex h-8 items-center justify-center rounded-lg bg-[#2563EB] text-[11px] font-semibold text-white hover:bg-blue-700"
-                          >
-                            Register Company
-                          </Link>
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => void handleSignOut()}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
-                      >
-                        <LockGuardIcon className="h-3.5 w-3.5" />
-                        <span>{user.isAuthenticatedUser ? "Sign Out" : "Exit Sample Workspace"}</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                    >
+                      <LockGuardIcon className="h-3.5 w-3.5" />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
                 )}
               </div>

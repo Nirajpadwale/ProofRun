@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateCrmUpdateRequest, getActiveUser } from "@/lib/auth";
-import { DEMO_CRM_PRESETS } from "@/lib/demo-crm-presets";
 import { crmCreateUpdateSchema } from "@/lib/schemas";
 import { processCrmUpdatePipeline } from "@/lib/services/crm-pipeline";
 
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canCreateCrmUpdateRequest(user.role)) {
       return NextResponse.json(
         { error: "Current role is not authorized to submit CRM update requests." },
@@ -24,14 +26,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const { demoId } = parsed.data;
-    const preset = demoId ? DEMO_CRM_PRESETS.find((p) => p.id === demoId) : null;
-
-    const rawInputText = preset ? preset.rawInputText : parsed.data.rawInputText.trim();
-    const updateType = preset ? preset.updateType : parsed.data.updateType.trim();
-    const accountHint = preset ? preset.accountHint : parsed.data.accountHint.trim();
-    const contactHint = preset ? preset.contactHint : parsed.data.contactHint.trim();
-    const dealIdHint = preset ? preset.dealIdHint : parsed.data.dealIdHint.trim();
+    const rawInputText = parsed.data.rawInputText.trim();
+    const updateType = parsed.data.updateType.trim();
+    const accountHint = parsed.data.accountHint.trim();
+    const contactHint = parsed.data.contactHint.trim();
+    const dealIdHint = parsed.data.dealIdHint.trim();
 
     if (!rawInputText) {
       return NextResponse.json(
@@ -64,6 +63,9 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();

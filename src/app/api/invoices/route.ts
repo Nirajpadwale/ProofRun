@@ -5,12 +5,15 @@ import { prisma } from "@/lib/db";
 export async function GET(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
 
     const invoices = await prisma.invoice.findMany({
-      where: user.organizationId ? { organizationId: user.organizationId } : undefined,
+      where: { organizationId: user.organizationId },
       include: {
         vendor: true,
         purchaseOrder: true,

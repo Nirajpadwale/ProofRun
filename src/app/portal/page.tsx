@@ -109,7 +109,7 @@ export default function ApiBillingPortalPage() {
 
   useEffect(() => {
     void loadPortal();
-  }, [loadPortal, user.id, user.organizationId]);
+  }, [loadPortal, user?.id, user?.organizationId]);
 
   const handleToggleModule = async (moduleKey: WorkflowType, enabled: boolean) => {
     const res = await fetch("/api/portal", {
@@ -243,7 +243,7 @@ export default function ApiBillingPortalPage() {
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
-  const displayKey = freshRawKey || (data.organization.isDemo ? "pr_live_demo_proofrun_acme_2026" : "YOUR_PROOFRUN_API_KEY");
+  const displayKey = freshRawKey || "YOUR_PROOFRUN_API_KEY";
   const scriptTag = `<script src="${origin}/api/sdk/guard.js" data-proofrun-key="${displayKey}"></script>`;
 
   return (

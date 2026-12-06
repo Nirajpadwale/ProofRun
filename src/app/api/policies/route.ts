@@ -6,14 +6,13 @@ import { policyUpdateSchema } from "@/lib/schemas";
 export async function GET() {
   try {
     const user = await getActiveUser();
-    const org = user.organizationId
-      ? await prisma.organization.findUnique({
-          where: { id: user.organizationId },
-          include: { policy: true },
-        })
-      : await prisma.organization.findFirst({
-          include: { policy: true },
-        });
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    const org = await prisma.organization.findUnique({
+      where: { id: user.organizationId },
+      include: { policy: true },
+    });
 
     if (!org || !org.policy) {
       return NextResponse.json({ error: "Policy not found" }, { status: 404 });
@@ -38,9 +37,12 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
-        { error: "Only Admins can modify verification policies. Switch to Admin role in the top bar." },
+        { error: "Only Admins can modify verification policies." },
         { status: 403 }
       );
     }

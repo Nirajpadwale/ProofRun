@@ -78,9 +78,7 @@ Running `npm run db:seed` seeds 8 vendors, 10 purchase orders, 12 historical inv
 3. Build Command: `npm install && npx prisma generate && npx prisma db push --accept-data-loss && npm run build`
 4. Start Command: `npm run start`
 5. Health Check Path: `/api/health`
-6. After first deploy, seed MongoDB once from Render Shell (or locally against the same `DATABASE_URL`):
-   `npm run db:seed`
-7. Copy your Render service URL (e.g. `https://proofrun-backend.onrender.com`).
+6. Copy your Render service URL (e.g. `https://proofrun-backend.onrender.com`). Then register your company directly via `/register`.
 
 ### Step 2: Deploy Frontend on Vercel (No DB or AI Keys Needed on Vercel)
 1. In Vercel, import `https://github.com/Nirajpadwale/ProofRun`.

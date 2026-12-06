@@ -7,9 +7,10 @@ import { getOrCreateDefaultCrmPolicy } from "@/lib/services/crm-pipeline";
 export async function GET() {
   try {
     const user = await getActiveUser();
-    const org = user.organizationId
-      ? await prisma.organization.findUnique({ where: { id: user.organizationId } })
-      : await prisma.organization.findFirst();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    const org = await prisma.organization.findUnique({ where: { id: user.organizationId } });
     if (!org) {
       return NextResponse.json({ error: "No organization configured" }, { status: 404 });
     }
@@ -24,6 +25,9 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
         { error: "Only Admin role can modify CRM Update Guard policy settings." },
@@ -31,9 +35,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const org = user.organizationId
-      ? await prisma.organization.findUnique({ where: { id: user.organizationId } })
-      : await prisma.organization.findFirst();
+    const org = await prisma.organization.findUnique({ where: { id: user.organizationId } });
     if (!org) {
       return NextResponse.json({ error: "No organization configured" }, { status: 404 });
     }

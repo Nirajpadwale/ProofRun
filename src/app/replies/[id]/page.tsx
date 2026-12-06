@@ -244,7 +244,7 @@ export default function ReplyDetailPage() {
 
   const failedValidations = reply.validationResults.filter((v) => v.status === "FAILED");
   const warningValidations = reply.validationResults.filter((v) => v.status === "WARNING");
-  const isComplianceReadOnly = user.role === "COMPLIANCE_OFFICER";
+  const isComplianceReadOnly = user?.role === "COMPLIANCE_OFFICER";
   const isSent = reply.status === "SENT";
 
   return (

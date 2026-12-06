@@ -11,7 +11,6 @@ import {
   CheckCircleOutlineIcon,
   ShieldWarningIcon,
 } from "@/components/ui/Icons";
-import { DEMO_CRM_PRESETS, type DemoCrmPreset } from "@/lib/demo-crm-presets";
 import { CRM_UPDATE_TYPES } from "@/lib/types";
 
 const CRM_CREATOR_ROLES = new Set([
@@ -27,7 +26,7 @@ export default function NewCrmUpdatePage() {
   const router = useRouter();
   const { user } = useSession();
   const { addToast } = useToast();
-  const canSubmitCrm = CRM_CREATOR_ROLES.has(user.role);
+  const canSubmitCrm = user ? CRM_CREATOR_ROLES.has(user.role) : false;
 
   const [updateType, setUpdateType] = useState<string>("");
   const [accountHint, setAccountHint] = useState("");
@@ -39,20 +38,7 @@ export default function NewCrmUpdatePage() {
   const [activeStep, setActiveStep] = useState(-1);
   const [completed, setCompleted] = useState(false);
 
-  const loadPresetIntoForm = (preset: DemoCrmPreset) => {
-    setUpdateType(preset.updateType);
-    setAccountHint(preset.accountHint);
-    setContactHint(preset.contactHint);
-    setDealIdHint(preset.dealIdHint);
-    setRawInputText(preset.rawInputText);
-    addToast({
-      title: `Loaded ${preset.title}`,
-      description: "Ready to run ProofRun CRM Update Guard.",
-      variant: "info",
-    });
-  };
-
-  const runAnalysis = async (payload: { demoId?: string }) => {
+  const runAnalysis = async () => {
     setIsRunning(true);
     setCompleted(false);
     setActiveStep(0);
@@ -66,17 +52,13 @@ export default function NewCrmUpdatePage() {
       const res = await fetch("/api/crm/updates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          payload.demoId
-            ? { demoId: payload.demoId }
-            : {
-                rawInputText,
-                updateType,
-                accountHint,
-                contactHint,
-                dealIdHint,
-              }
-        ),
+        body: JSON.stringify({
+          rawInputText,
+          updateType,
+          accountHint,
+          contactHint,
+          dealIdHint,
+        }),
       });
 
       const data = await res.json();
@@ -116,12 +98,12 @@ export default function NewCrmUpdatePage() {
     if (!rawInputText.trim()) {
       addToast({
         title: "CRM notes required",
-        description: "Paste sales-call notes, email thread, meeting notes, or select a demo.",
+        description: "Paste sales-call notes, email thread, meeting notes, or a CRM change request.",
         variant: "warning",
       });
       return;
     }
-    await runAnalysis({});
+    await runAnalysis();
   };
 
   return (
@@ -147,17 +129,16 @@ export default function NewCrmUpdatePage() {
         <CrmPipelineStepper activeIndex={activeStep} completed={completed} />
       </div>
 
-      {!canSubmitCrm && (
+      {user && !canSubmitCrm && (
         <div
           role="status"
           className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-[#92400E]"
         >
           <ShieldWarningIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
           <p>
-            Active role <strong>{user.name}</strong> does not have CRM intake permission.
-            Switch to <strong>Karan Verma · Sales Representative</strong>,{" "}
-            <strong>Siddharth Menon · Sales Manager</strong>, or{" "}
-            <strong>Priya Nair · Admin</strong> in the top-right menu to submit CRM updates.
+            Active user <strong>{user.name}</strong> ({user.role.replace(/_/g, " ")}) does not
+            have CRM intake permission. Sign in as a Sales Representative, Sales Manager, Sales
+            Director, or Admin to submit CRM updates.
           </p>
         </div>
       )}
@@ -214,7 +195,7 @@ export default function NewCrmUpdatePage() {
                 type="text"
                 value={accountHint}
                 onChange={(e) => setAccountHint(e.target.value)}
-                placeholder="e.g., Acme Corp"
+                placeholder="e.g., Target Account Name"
                 className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none"
               />
             </div>
@@ -281,73 +262,48 @@ export default function NewCrmUpdatePage() {
           </button>
         </form>
 
-        {/* Right: One-Click Demo Presets */}
+        {/* Right: CRM Update Verification Guardrails */}
         <aside className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
-              One-Click CRM Update Guard Demos
+              CRM Revenue & Policy Checks
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Run any live CRM scenario or load it into the form before submitting.
+              Every AI CRM proposal is validated against existing account records and revenue
+              governance before modifying pipeline data.
             </p>
           </div>
 
           <div className="space-y-2.5">
-            {DEMO_CRM_PRESETS.map((preset) => {
-              const badgeClass =
-                preset.expectedOutcome === "APPLIED"
-                  ? "border-green-200 bg-green-50 text-[#15803D]"
-                  : preset.expectedOutcome === "BLOCKED"
-                  ? "border-red-200 bg-red-50 text-[#B91C1C]"
-                  : "border-amber-200 bg-amber-50 text-[#B45309]";
-
-              return (
-                <div
-                  key={preset.id}
-                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-colors hover:border-blue-200 hover:bg-blue-50/20"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-slate-900">{preset.title}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-600">{preset.subtitle}</p>
-                    </div>
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
-                    >
-                      {preset.expectedOutcome === "APPLIED" ? (
-                        <CheckCircleOutlineIcon className="h-3 w-3" />
-                      ) : (
-                        <ShieldWarningIcon className="h-3 w-3" />
-                      )}
-                      {preset.badge}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 line-clamp-2 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-[11px] text-slate-700">
-                    “{preset.rawInputText}”
-                  </p>
-
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={isRunning}
-                      onClick={() => runAnalysis({ demoId: preset.id })}
-                      className="inline-flex h-8 flex-1 items-center justify-center rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                    >
-                      Run Verification
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isRunning}
-                      onClick={() => loadPresetIntoForm(preset)}
-                      className="inline-flex h-8 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Load into Form
-                    </button>
-                  </div>
+            {[
+              {
+                title: "Deal Value & Delta Guardrails",
+                desc: "Flags large value changes and routes deals above policy thresholds to Sales Manager or Director review.",
+              },
+              {
+                title: "Stage Transition & Won/Lost Evidence",
+                desc: "Prevents backward transitions without approval and requires signed proposals for Won deals.",
+              },
+              {
+                title: "Duplicate Contact & Deal Detection",
+                desc: "Detects near-duplicate contacts or deals to keep CRM pipeline records clean.",
+              },
+              {
+                title: "Owner & Close-Date Hygiene",
+                desc: "Validates active sales owners, non-past close dates, and protects records from AI deletion.",
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-slate-200/90 bg-[#FAFBFF] p-3.5"
+              >
+                <div className="flex items-center gap-2">
+                  <CheckCircleOutlineIcon className="h-4 w-4 shrink-0 text-[#16A34A]" />
+                  <p className="text-xs font-bold text-slate-900">{item.title}</p>
                 </div>
-              );
-            })}
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.desc}</p>
+              </div>
+            ))}
           </div>
         </aside>
       </div>

@@ -3,7 +3,6 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateRefundRequest, getActiveUser } from "@/lib/auth";
-import { DEMO_REFUND_PRESETS } from "@/lib/demo-refunds";
 import { processRefundRequest } from "@/lib/services/refund-pipeline";
 
 const ALLOWED_PROOF_MIMES = new Set([
@@ -24,6 +23,9 @@ function sanitizeName(name: string): string {
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canCreateRefundRequest(user.role)) {
       return NextResponse.json({ error: "Unauthorized role" }, { status: 403 });
     }
@@ -41,7 +43,6 @@ export async function POST(request: Request) {
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      const demoId = formData.get("demoId");
       const msgField = formData.get("customerMessage");
       const nameField = formData.get("customerNameOverride");
       const emailField = formData.get("customerEmailOverride");
@@ -50,32 +51,15 @@ export async function POST(request: Request) {
       const deliveryField = formData.get("deliveryDateOverride");
       const proofFile = formData.get("proofFile");
 
-      if (typeof demoId === "string" && demoId.trim().length > 0) {
-        const preset = DEMO_REFUND_PRESETS.find((p) => p.id === demoId.trim());
-        if (!preset) {
-          return NextResponse.json({ error: "Unknown demo refund preset." }, { status: 400 });
-        }
-        customerMessage = preset.customerMessage;
-        orderIdOverride = preset.orderIdHint;
-        if (preset.proofFileName) {
-          const demoPath = path.join(process.cwd(), "public", "demo-refunds", preset.proofFileName);
-          if (fs.existsSync(demoPath)) {
-            proofFileName = preset.proofFileName;
-            proofFilePath = `public/demo-refunds/${preset.proofFileName}`;
-            proofMimeType = "image/svg+xml";
-          }
-        }
-      } else {
-        customerMessage = typeof msgField === "string" ? msgField.trim() : "";
-        customerNameOverride = typeof nameField === "string" ? nameField.trim() : "";
-        customerEmailOverride = typeof emailField === "string" ? emailField.trim() : "";
-        orderIdOverride = typeof orderField === "string" ? orderField.trim() : "";
-        deliveryDateOverride = typeof deliveryField === "string" ? deliveryField.trim() : "";
-        if (typeof amountField === "string" && amountField.trim()) {
-          const parsedAmt = Number.parseFloat(amountField.trim());
-          if (Number.isFinite(parsedAmt) && parsedAmt > 0) {
-            requestedAmountOverride = parsedAmt;
-          }
+      customerMessage = typeof msgField === "string" ? msgField.trim() : "";
+      customerNameOverride = typeof nameField === "string" ? nameField.trim() : "";
+      customerEmailOverride = typeof emailField === "string" ? emailField.trim() : "";
+      orderIdOverride = typeof orderField === "string" ? orderField.trim() : "";
+      deliveryDateOverride = typeof deliveryField === "string" ? deliveryField.trim() : "";
+      if (typeof amountField === "string" && amountField.trim()) {
+        const parsedAmt = Number.parseFloat(amountField.trim());
+        if (Number.isFinite(parsedAmt) && parsedAmt > 0) {
+          requestedAmountOverride = parsedAmt;
         }
       }
 
@@ -121,33 +105,16 @@ export async function POST(request: Request) {
       }
     } else {
       const body = await request.json().catch(() => null);
-      if (body?.demoId) {
-        const preset = DEMO_REFUND_PRESETS.find((p) => p.id === String(body.demoId));
-        if (!preset) {
-          return NextResponse.json({ error: "Unknown demo refund preset." }, { status: 400 });
-        }
-        customerMessage = preset.customerMessage;
-        orderIdOverride = preset.orderIdHint;
-        if (preset.proofFileName) {
-          const demoPath = path.join(process.cwd(), "public", "demo-refunds", preset.proofFileName);
-          if (fs.existsSync(demoPath)) {
-            proofFileName = preset.proofFileName;
-            proofFilePath = `public/demo-refunds/${preset.proofFileName}`;
-            proofMimeType = "image/svg+xml";
-          }
-        }
-      } else {
-        customerMessage = typeof body?.customerMessage === "string" ? body.customerMessage.trim() : "";
-        customerNameOverride =
-          typeof body?.customerNameOverride === "string" ? body.customerNameOverride.trim() : "";
-        customerEmailOverride =
-          typeof body?.customerEmailOverride === "string" ? body.customerEmailOverride.trim() : "";
-        orderIdOverride = typeof body?.orderIdOverride === "string" ? body.orderIdOverride.trim() : "";
-        deliveryDateOverride =
-          typeof body?.deliveryDateOverride === "string" ? body.deliveryDateOverride.trim() : "";
-        if (typeof body?.requestedAmountOverride === "number" && body.requestedAmountOverride > 0) {
-          requestedAmountOverride = body.requestedAmountOverride;
-        }
+      customerMessage = typeof body?.customerMessage === "string" ? body.customerMessage.trim() : "";
+      customerNameOverride =
+        typeof body?.customerNameOverride === "string" ? body.customerNameOverride.trim() : "";
+      customerEmailOverride =
+        typeof body?.customerEmailOverride === "string" ? body.customerEmailOverride.trim() : "";
+      orderIdOverride = typeof body?.orderIdOverride === "string" ? body.orderIdOverride.trim() : "";
+      deliveryDateOverride =
+        typeof body?.deliveryDateOverride === "string" ? body.deliveryDateOverride.trim() : "";
+      if (typeof body?.requestedAmountOverride === "number" && body.requestedAmountOverride > 0) {
+        requestedAmountOverride = body.requestedAmountOverride;
       }
     }
 
@@ -184,12 +151,15 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
 
     const refunds = await prisma.refundRequest.findMany({
-      where: user.organizationId ? { organizationId: user.organizationId } : undefined,
+      where: { organizationId: user.organizationId },
       include: {
         customer: true,
         order: true,

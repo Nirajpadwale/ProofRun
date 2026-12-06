@@ -243,7 +243,7 @@ export default function RefundDashboardPage() {
       {kpis.totalRequests === 0 ? (
         <EmptyState
           title="No refund requests analyzed yet"
-          description="Submit a customer support message or run one of the seeded demo refund scenarios."
+          description="Submit a customer support message (or send via API) to run ProofRun refund verification."
           actionLabel="New Refund Request"
           actionHref="/refunds/new"
         />

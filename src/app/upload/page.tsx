@@ -7,9 +7,7 @@ import { RiskBadge, StatusBadge, ValidationBadge } from "@/components/ui/Badge";
 import { PipelineStepper } from "@/components/upload/PipelineStepper";
 import { useToast } from "@/components/layout/ToastProvider";
 import {
-  AlertTriangleOutlineIcon,
   ArrowRightThinIcon,
-  BanShieldIcon,
   CheckCircleOutlineIcon,
   DocLedgerIcon,
   UploadArrowIcon,
@@ -59,42 +57,6 @@ interface UploadPipelineResponse {
   extractorMode: string;
 }
 
-const DEMO_CARDS = [
-  {
-    id: "safe" as const,
-    fileName: "INV-3001-safe.pdf",
-    badge: "Safe Invoice",
-    badgeClass: "bg-green-50 text-[#15803D] border-green-200",
-    title: "INV-3001 · Sharma Enterprises",
-    details: "₹43,300 · PO-8891 (₹43,300) · Verified Bank",
-    expected: "Expected outcome: Auto-approved",
-    icon: CheckCircleOutlineIcon,
-    iconColor: "text-[#16A34A]",
-  },
-  {
-    id: "incorrect" as const,
-    fileName: "INV-3002-incorrect.pdf",
-    badge: "Over-PO Variance",
-    badgeClass: "bg-amber-50 text-[#B45309] border-amber-200",
-    title: "INV-3002 · Sharma Enterprises",
-    details: "₹48,300 · Exceeds PO-8891 by ₹5,000",
-    expected: "Expected outcome: Needs human review",
-    icon: AlertTriangleOutlineIcon,
-    iconColor: "text-[#F59E0B]",
-  },
-  {
-    id: "fraudulent" as const,
-    fileName: "INV-2041-fraudulent.pdf",
-    badge: "Fraud Risk",
-    badgeClass: "bg-red-50 text-[#B91C1C] border-red-200",
-    title: "INV-2041 · Sharma Enterprises",
-    details: "Duplicate INV-2041 + Changed Bank Account",
-    expected: "Expected outcome: Blocked",
-    icon: BanShieldIcon,
-    iconColor: "text-[#DC2626]",
-  },
-];
-
 export default function UploadPage() {
   const router = useRouter();
   const { addToast } = useToast();
@@ -108,7 +70,7 @@ export default function UploadPage() {
   const [result, setResult] = useState<UploadPipelineResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const runPipeline = async (payload: { file?: File; demoId?: string }) => {
+  const runPipeline = async (payload: { file: File }) => {
     setProcessing(true);
     setErrorMsg(null);
     setResult(null);
@@ -122,11 +84,7 @@ export default function UploadPage() {
 
     try {
       const formData = new FormData();
-      if (payload.file) {
-        formData.append("file", payload.file);
-      } else if (payload.demoId) {
-        formData.append("demoId", payload.demoId);
-      }
+      formData.append("file", payload.file);
 
       const res = await fetch("/api/invoices/upload", {
         method: "POST",
@@ -283,65 +241,53 @@ export default function UploadPage() {
           )}
         </Card>
 
-        {/* Seeded Demo Invoices */}
+        {/* Verification Coverage Guide */}
         <Card className="p-6 lg:col-span-5">
           <div className="flex items-center gap-2">
             <VerifyPulseIcon className="h-4 w-4 text-[#2563EB]" />
             <h2 className="text-base font-bold text-slate-900">
-              Seeded Live Demo Invoices
+              Automated Invoice Verification Checks
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            Run any seeded scenario immediately or download its PDF to upload manually.
+            Every uploaded PDF or image invoice runs through deterministic validation against your
+            vendor master, purchase orders, and payment policies.
           </p>
 
-          <div className="mt-4 space-y-3">
-            {DEMO_CARDS.map((demo) => {
-              const Icon = demo.icon;
-              return (
-                <div
-                  key={demo.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-blue-200 hover:shadow-xs"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2.5">
-                      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${demo.iconColor}`} />
-                      <div>
-                        <p className="text-sm font-bold text-slate-900">{demo.title}</p>
-                        <p className="mt-0.5 text-xs text-slate-600">{demo.details}</p>
-                        <p className="mt-1 text-[11px] font-semibold text-slate-500">
-                          {demo.expected}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${demo.badgeClass}`}
-                    >
-                      {demo.badge}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={processing}
-                      onClick={() => runPipeline({ demoId: demo.id })}
-                      className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
-                    >
-                      <span>Upload & Verify</span>
-                      <ArrowRightThinIcon className="h-3.5 w-3.5" />
-                    </button>
-                    <a
-                      href={`/demo-invoices/${demo.fileName}`}
-                      download={demo.fileName}
-                      className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                    >
-                      Download PDF
-                    </a>
-                  </div>
+          <div className="mt-4 space-y-2.5">
+            {[
+              {
+                title: "Vendor & GST Verification",
+                desc: "Matches vendor legal name and GSTIN against approved organization vendor records.",
+              },
+              {
+                title: "PO & Line-Item Reconciliation",
+                desc: "Verifies purchase order linkage, quantities, unit pricing, and tax totals.",
+              },
+              {
+                title: "Bank Account & Payout Integrity",
+                desc: "Detects changed bank account / IFSC details to prevent vendor payout fraud.",
+              },
+              {
+                title: "Duplicate Invoice Screening",
+                desc: "Blocks duplicate invoice numbers or repeated payouts across prior submissions.",
+              },
+              {
+                title: "Policy-Enforced Routing",
+                desc: "Auto-approves clean invoices under policy limits and escalates variances to Finance.",
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-slate-200/90 bg-[#FAFBFF] p-3.5"
+              >
+                <div className="flex items-center gap-2">
+                  <CheckCircleOutlineIcon className="h-4 w-4 shrink-0 text-[#16A34A]" />
+                  <p className="text-xs font-bold text-slate-900">{item.title}</p>
                 </div>
-              );
-            })}
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.desc}</p>
+              </div>
+            ))}
           </div>
         </Card>
       </div>

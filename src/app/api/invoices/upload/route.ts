@@ -3,7 +3,6 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { getActiveUser } from "@/lib/auth";
 import { processUploadedInvoice } from "@/lib/services/pipeline";
-import { DEMO_INVOICE_SPECS, buildSimplePdfBuffer } from "@/lib/demo-pdf-generator";
 
 const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
@@ -22,26 +21,17 @@ function sanitizeFilename(name: string): string {
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const formData = await request.formData();
     const file = formData.get("file");
-    const demoId = formData.get("demoId");
 
     let buffer: Buffer;
     let originalName: string;
     let mimeType: string;
 
-    if (typeof demoId === "string" && demoId.trim().length > 0 && !(file instanceof File)) {
-      const spec = DEMO_INVOICE_SPECS.find((s) => s.id === demoId.trim());
-      if (!spec) {
-        return NextResponse.json({ error: "Unknown demo invoice preset." }, { status: 400 });
-      }
-      const demoFilePath = path.join(process.cwd(), "public", "demo-invoices", spec.fileName);
-      buffer = fs.existsSync(demoFilePath)
-        ? fs.readFileSync(demoFilePath)
-        : buildSimplePdfBuffer(spec.lines);
-      originalName = spec.fileName;
-      mimeType = "application/pdf";
-    } else if (file instanceof File) {
+    if (file instanceof File) {
       if (file.size === 0) {
         return NextResponse.json({ error: "Uploaded file is empty." }, { status: 400 });
       }
@@ -78,7 +68,7 @@ export async function POST(request: Request) {
       mimeType = inferredMime;
     } else {
       return NextResponse.json(
-        { error: "No invoice file or demo preset provided." },
+        { error: "No invoice file provided." },
         { status: 400 }
       );
     }

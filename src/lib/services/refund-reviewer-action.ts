@@ -45,6 +45,9 @@ export async function handleRefundReviewerDecision(
 ) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const refund = await prisma.refundRequest.findUnique({
       where: { id: refundId },
     });

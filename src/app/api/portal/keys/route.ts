@@ -7,6 +7,9 @@ import { generateRawApiKey } from "@/lib/services/saas-gateway";
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
         { error: "Only Admin users can generate API keys." },
@@ -14,7 +17,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const orgId = user.organizationId || "org-acme";
+    const orgId = user.organizationId;
     const body = await request.json().catch(() => null);
     const parsed = apiKeyCreateSchema.safeParse(body);
     if (!parsed.success) {
@@ -62,6 +65,9 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
         { error: "Only Admin users can revoke API keys." },
@@ -69,7 +75,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const orgId = user.organizationId || "org-acme";
+    const orgId = user.organizationId;
     const { searchParams } = new URL(request.url);
     const keyId = searchParams.get("keyId");
     if (!keyId) {

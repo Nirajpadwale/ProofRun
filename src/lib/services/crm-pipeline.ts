@@ -36,7 +36,7 @@ export async function processCrmUpdatePipeline(params: {
     : await prisma.organization.findFirst();
 
   if (!org) {
-    throw new Error("No organization configured. Run database seed first.");
+    throw new Error("No organization configured. Please register a company account first.");
   }
 
   const policy = await getOrCreateDefaultCrmPolicy(org.id);

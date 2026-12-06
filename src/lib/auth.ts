@@ -1,9 +1,8 @@
 import crypto from "crypto";
 import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
-import { DEMO_USERS, DemoSessionUser, UserRole } from "@/lib/types";
+import { SessionUser, UserRole } from "@/lib/types";
 
-export const SESSION_COOKIE_NAME = "proofrun_user_id";
 export const AUTH_COOKIE_NAME = "proofrun_auth_session";
 
 function getSessionSecret(): string {
@@ -56,77 +55,61 @@ export function verifyAuthCookie(token: string | undefined): string | null {
   }
 }
 
-export async function getActiveUser(): Promise<DemoSessionUser> {
-  let requestedId: string | undefined;
-  let isAuthenticatedUser = false;
+export async function getActiveUser(): Promise<SessionUser | null> {
+  let targetId: string | null = null;
 
   try {
-    const hdrs = await headers();
-    requestedId = hdrs.get("x-proofrun-user-id") ?? undefined;
+    const cookieStore = await cookies();
+    const authToken = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+    targetId = verifyAuthCookie(authToken);
   } catch {
-    // ignore outside request scope
+    return null;
   }
 
-  if (!requestedId) {
-    try {
-      const cookieStore = await cookies();
-      const authToken = cookieStore.get(AUTH_COOKIE_NAME)?.value;
-      const verifiedId = verifyAuthCookie(authToken);
-      if (verifiedId) {
-        requestedId = verifiedId;
-        isAuthenticatedUser = true;
-      } else {
-        requestedId = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-      }
-    } catch {
-      // ignore outside request scope
-    }
+  if (!targetId) {
+    return null;
   }
 
-  const fallback = DEMO_USERS[0];
-  const targetId = requestedId || fallback.id;
-
-  // On Vercel frontend-only deployments without DATABASE_URL, skip Prisma and hydrate via Render BACKEND_URL if configured
+  // On frontend-only Vercel deployments without DATABASE_URL, hydrate session via Render BACKEND_URL
   if (!process.env.DATABASE_URL) {
     const backendUrl = (
       process.env.BACKEND_URL ||
       process.env.NEXT_PUBLIC_BACKEND_URL ||
       ""
-    ).replace(/\/+$/, "");
+    )
+      .trim()
+      .replace(/\/+$/, "");
 
     if (backendUrl) {
+      const normalizedBackend = /^https?:\/\//i.test(backendUrl)
+        ? backendUrl
+        : `https://${backendUrl}`;
       try {
         const hdrs = await headers();
         const cookieHdr = hdrs.get("cookie") || "";
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2000);
-        const res = await fetch(`${backendUrl}/api/session`, {
+        const timer = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch(`${normalizedBackend}/api/session`, {
           headers: cookieHdr ? { cookie: cookieHdr } : undefined,
           cache: "no-store",
           signal: controller.signal,
         });
         clearTimeout(timer);
         if (res.ok) {
-          const json = (await res.json()) as { user?: DemoSessionUser };
+          const json = (await res.json()) as { user?: SessionUser | null };
           if (json?.user) return json.user;
         }
       } catch {
         // fallback cleanly to client SessionProvider hydration
       }
     }
-
-    return {
-      ...(DEMO_USERS.find((u) => u.id === targetId) ?? fallback),
-      organizationId: "org-acme",
-      organizationName: "Acme Manufacturing Pvt. Ltd.",
-      isAuthenticatedUser: false,
-    };
+    return null;
   }
 
   try {
     const dbUser = await prisma.user.findUnique({
       where: { id: targetId },
-      include: { organization: { select: { id: true, name: true, isDemo: true } } },
+      include: { organization: { select: { id: true, name: true } } },
     });
     if (dbUser) {
       return {
@@ -136,19 +119,14 @@ export async function getActiveUser(): Promise<DemoSessionUser> {
         role: (dbUser.role as UserRole) || "FINANCE_REVIEWER",
         organizationId: dbUser.organizationId,
         organizationName: dbUser.organization?.name || "ProofRun Organization",
-        isAuthenticatedUser: isAuthenticatedUser || !dbUser.isDemoUser,
+        isAuthenticatedUser: true,
       };
     }
   } catch {
-    // fall back to static demo user if DB is unavailable
+    return null;
   }
 
-  return {
-    ...(DEMO_USERS.find((u) => u.id === targetId) ?? fallback),
-    organizationId: "org-acme",
-    organizationName: "Acme Manufacturing Pvt. Ltd.",
-    isAuthenticatedUser: false,
-  };
+  return null;
 }
 
 export function canPerformReviewerAction(

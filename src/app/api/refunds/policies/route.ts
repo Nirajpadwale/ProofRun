@@ -6,14 +6,13 @@ import { refundPolicyUpdateSchema } from "@/lib/schemas";
 export async function GET() {
   try {
     const user = await getActiveUser();
-    const org = user.organizationId
-      ? await prisma.organization.findUnique({
-          where: { id: user.organizationId },
-          include: { refundPolicy: true },
-        })
-      : await prisma.organization.findFirst({
-          include: { refundPolicy: true },
-        });
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    const org = await prisma.organization.findUnique({
+      where: { id: user.organizationId },
+      include: { refundPolicy: true },
+    });
 
     if (!org) {
       return NextResponse.json({ error: "Organization not found" }, { status: 404 });
@@ -39,9 +38,12 @@ export async function GET() {
 export async function PATCH(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
-        { error: "Only Admins can modify refund policies. Switch to Priya Nair · Admin in the top bar." },
+        { error: "Only Admins can modify refund policies." },
         { status: 403 }
       );
     }

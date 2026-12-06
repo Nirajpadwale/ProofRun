@@ -5,7 +5,10 @@ import { prisma } from "@/lib/db";
 export async function GET() {
   try {
     const user = await getActiveUser();
-    const orgFilter = user.organizationId ? { organizationId: user.organizationId } : undefined;
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    const orgFilter = { organizationId: user.organizationId };
 
     const [refunds, recentEvents] = await Promise.all([
       prisma.refundRequest.findMany({

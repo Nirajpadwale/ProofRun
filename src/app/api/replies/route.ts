@@ -3,7 +3,6 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { canCreateReplyRequest, getActiveUser } from "@/lib/auth";
-import { DEMO_REPLY_PRESETS } from "@/lib/demo-reply-presets";
 import { extractTextFromBuffer } from "@/lib/pdf";
 import { processCustomerReplyPipeline } from "@/lib/services/reply-pipeline";
 
@@ -26,6 +25,9 @@ function sanitizeName(name: string): string {
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canCreateReplyRequest(user.role)) {
       return NextResponse.json(
         { error: "Current role is not authorized to submit customer reply checks." },
@@ -49,29 +51,13 @@ export async function POST(request: Request) {
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      const demoId = formData.get("demoId");
-      const preset =
-        typeof demoId === "string" && demoId.trim()
-          ? DEMO_REPLY_PRESETS.find((p) => p.id === demoId.trim())
-          : null;
-
-      if (preset) {
-        channel = preset.channel;
-        ticketReference = preset.ticketReference;
-        customerName = "";
-        customerEmail = preset.customerEmail;
-        orderNumber = preset.orderId;
-        messageText = preset.customerMessage;
-        simulatedDraft = preset.simulatedDraft || "";
-      } else {
-        channel = String(formData.get("channel") || "EMAIL").trim() || "EMAIL";
-        ticketReference = String(formData.get("ticketReference") || "").trim();
-        customerName = String(formData.get("customerName") || "").trim();
-        customerEmail = String(formData.get("customerEmail") || "").trim();
-        orderNumber = String(formData.get("orderNumber") || "").trim();
-        messageText = String(formData.get("messageText") || "").trim();
-        simulatedDraft = String(formData.get("simulatedDraft") || "").trim();
-      }
+      channel = String(formData.get("channel") || "EMAIL").trim() || "EMAIL";
+      ticketReference = String(formData.get("ticketReference") || "").trim();
+      customerName = String(formData.get("customerName") || "").trim();
+      customerEmail = String(formData.get("customerEmail") || "").trim();
+      orderNumber = String(formData.get("orderNumber") || "").trim();
+      messageText = String(formData.get("messageText") || "").trim();
+      simulatedDraft = String(formData.get("simulatedDraft") || "").trim();
 
       const attachment = formData.get("attachment");
       if (attachment instanceof File && attachment.size > 0) {
@@ -128,28 +114,13 @@ export async function POST(request: Request) {
       }
     } else {
       const body = (await request.json()) as Record<string, unknown>;
-      const demoId = typeof body.demoId === "string" ? body.demoId.trim() : "";
-      const preset = demoId
-        ? DEMO_REPLY_PRESETS.find((p) => p.id === demoId)
-        : null;
-
-      if (preset) {
-        channel = preset.channel;
-        ticketReference = preset.ticketReference;
-        customerName = "";
-        customerEmail = preset.customerEmail;
-        orderNumber = preset.orderId;
-        messageText = preset.customerMessage;
-        simulatedDraft = preset.simulatedDraft || "";
-      } else {
-        channel = typeof body.channel === "string" && body.channel.trim() ? body.channel.trim() : "EMAIL";
-        ticketReference = typeof body.ticketReference === "string" ? body.ticketReference.trim() : "";
-        customerName = typeof body.customerName === "string" ? body.customerName.trim() : "";
-        customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim() : "";
-        orderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim() : "";
-        messageText = typeof body.messageText === "string" ? body.messageText.trim() : "";
-        simulatedDraft = typeof body.simulatedDraft === "string" ? body.simulatedDraft.trim() : "";
-      }
+      channel = typeof body.channel === "string" && body.channel.trim() ? body.channel.trim() : "EMAIL";
+      ticketReference = typeof body.ticketReference === "string" ? body.ticketReference.trim() : "";
+      customerName = typeof body.customerName === "string" ? body.customerName.trim() : "";
+      customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim() : "";
+      orderNumber = typeof body.orderNumber === "string" ? body.orderNumber.trim() : "";
+      messageText = typeof body.messageText === "string" ? body.messageText.trim() : "";
+      simulatedDraft = typeof body.simulatedDraft === "string" ? body.simulatedDraft.trim() : "";
     }
 
     if (!messageText) {
@@ -189,12 +160,15 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const { searchParams } = new URL(request.url);
     const filter = (searchParams.get("filter") || "all").toLowerCase();
     const search = (searchParams.get("search") || "").trim().toLowerCase();
 
     const replies = await prisma.customerReply.findMany({
-      where: user.organizationId ? { organizationId: user.organizationId } : undefined,
+      where: { organizationId: user.organizationId },
       include: {
         customerMessage: true,
         customer: true,

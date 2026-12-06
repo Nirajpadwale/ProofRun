@@ -229,7 +229,7 @@ export default function DashboardPage() {
       {kpis.totalProcessed === 0 ? (
         <EmptyState
           title="No invoices processed yet"
-          description="Upload one of the seeded demo invoices or any PDF/image invoice to run ProofRun verification."
+          description="Upload a PDF or image invoice (or send via API) to run ProofRun verification."
           actionLabel="Upload First Invoice"
           actionHref="/upload"
         />

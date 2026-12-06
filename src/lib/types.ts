@@ -257,15 +257,17 @@ export interface RiskBreakdownItem {
   reason: string;
 }
 
-export interface DemoSessionUser {
+export interface SessionUser {
   id: string;
   name: string;
   email: string;
   role: UserRole;
-  organizationId?: string;
-  organizationName?: string;
-  isAuthenticatedUser?: boolean;
+  organizationId: string;
+  organizationName: string;
+  isAuthenticatedUser: boolean;
 }
+
+export type DemoSessionUser = SessionUser;
 
 export interface ProofRunModulePricing {
   key: WorkflowType;
@@ -303,65 +305,6 @@ export const MODULE_PRICING_CATALOG: ProofRunModulePricing[] = [
     description: "Validates proposed CRM deal stage, value, owner, close date, and duplicate contacts before updating.",
     pricePerCallInr: 4,
     dashboardHref: "/crm",
-  },
-];
-
-export const DEMO_USERS: DemoSessionUser[] = [
-  {
-    id: "user-reviewer-1",
-    name: "Aarav Mehta",
-    email: "aarav.mehta@proofrun.demo",
-    role: "FINANCE_REVIEWER",
-    organizationId: "org-acme",
-    organizationName: "Acme Manufacturing Pvt. Ltd.",
-  },
-  {
-    id: "user-support-agent-1",
-    name: "Neha Kapoor",
-    email: "neha.kapoor@proofrun.demo",
-    role: "SUPPORT_AGENT",
-  },
-  {
-    id: "user-support-lead-1",
-    name: "Vikram Rao",
-    email: "vikram.rao@proofrun.demo",
-    role: "SUPPORT_LEAD",
-  },
-  {
-    id: "user-finance-manager-1",
-    name: "Rohan Deshmukh",
-    email: "rohan.deshmukh@proofrun.demo",
-    role: "FINANCE_MANAGER",
-  },
-  {
-    id: "user-compliance-1",
-    name: "Meera Iyer",
-    email: "meera.iyer@proofrun.demo",
-    role: "COMPLIANCE_OFFICER",
-  },
-  {
-    id: "user-sales-rep-1",
-    name: "Karan Verma",
-    email: "karan.verma@proofrun.demo",
-    role: "SALES_REPRESENTATIVE",
-  },
-  {
-    id: "user-sales-mgr-1",
-    name: "Siddharth Menon",
-    email: "siddharth.menon@proofrun.demo",
-    role: "SALES_MANAGER",
-  },
-  {
-    id: "user-sales-dir-1",
-    name: "Ananya Deshmukh",
-    email: "ananya.deshmukh@proofrun.demo",
-    role: "SALES_DIRECTOR",
-  },
-  {
-    id: "user-admin-1",
-    name: "Priya Nair",
-    email: "priya.nair@proofrun.demo",
-    role: "ADMIN",
   },
 ];
 

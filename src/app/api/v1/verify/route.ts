@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-import { buildSimplePdfBuffer } from "@/lib/demo-pdf-generator";
+import { buildSimplePdfBuffer } from "@/lib/pdf-builder";
 import { externalVerifySchema } from "@/lib/schemas";
 import { processUploadedInvoice } from "@/lib/services/pipeline";
 import { processRefundRequest } from "@/lib/services/refund-pipeline";

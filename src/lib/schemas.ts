@@ -195,7 +195,6 @@ export const aiCrmVerificationSchema = z.object({
 });
 
 export const crmCreateUpdateSchema = z.object({
-  demoId: z.string().optional(),
   rawInputText: z.string().optional().default(""),
   updateType: z.string().optional().default(""),
   accountHint: z.string().optional().default(""),
@@ -250,7 +249,6 @@ export const companyRegisterSchema = z.object({
       ])
     )
     .min(1, "Select at least one ProofRun module"),
-  preloadSampleData: z.boolean().optional().default(true),
 });
 
 export const companyLoginSchema = z.object({

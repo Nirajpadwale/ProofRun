@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import {
   AUTH_COOKIE_NAME,
-  SESSION_COOKIE_NAME,
   signAuthCookie,
   verifyPassword,
 } from "@/lib/auth";
@@ -44,7 +43,6 @@ export async function POST(request: Request) {
       },
     });
 
-    response.cookies.delete(SESSION_COOKIE_NAME);
     response.cookies.set(AUTH_COOKIE_NAME, signAuthCookie(user.id), {
       path: "/",
       httpOnly: true,

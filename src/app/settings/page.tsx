@@ -75,7 +75,7 @@ export default function PolicySettingsPage() {
   const { user } = useSession();
   const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<"invoice" | "refund" | "reply" | "crm">("invoice");
-  const [organizationName, setOrganizationName] = useState("Acme Manufacturing Pvt. Ltd.");
+  const [organizationName, setOrganizationName] = useState("Your Organization");
   const [policy, setPolicy] = useState<PolicyState | null>(null);
   const [refundPolicy, setRefundPolicy] = useState<RefundPolicyState | null>(null);
   const [replyPolicy, setReplyPolicy] = useState<ReplyPolicyState | null>(null);
@@ -98,7 +98,7 @@ export default function PolicySettingsPage() {
     ])
       .then(([invData, refData, repData, crmData]) => {
         if (invData?.policy) {
-          setOrganizationName(invData.organizationName || "Acme Manufacturing Pvt. Ltd.");
+          setOrganizationName(invData.organizationName || "Your Organization");
           setPolicy({
             maxAutoApprovalAmount: invData.policy.maxAutoApprovalAmount,
             humanApprovalThreshold: invData.policy.humanApprovalThreshold,
@@ -304,7 +304,7 @@ export default function PolicySettingsPage() {
     return <div className="h-96 animate-pulse rounded-2xl bg-slate-200/70" />;
   }
 
-  const isAdmin = user.role === "ADMIN";
+  const isAdmin = user?.role === "ADMIN";
 
   return (
     <div className="animate-fade-slide mx-auto max-w-4xl space-y-6">
@@ -376,7 +376,7 @@ export default function PolicySettingsPage() {
         </button>
       </div>
 
-      {!isAdmin && (
+      {user && !isAdmin && (
         <div
           role="status"
           className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-[#92400E]"
@@ -385,9 +385,8 @@ export default function PolicySettingsPage() {
           <div>
             <p className="font-bold">Read-only view for {formatRoleLabel(user.role)}</p>
             <p className="mt-0.5 text-xs">
-              You are currently signed in as <strong>{user.name}</strong>. Switch to{" "}
-              <strong>Priya Nair · Admin</strong> in the top navigation bar to edit and
-              save policy rules.
+              You are currently signed in as <strong>{user.name}</strong>. Sign in with an{" "}
+              <strong>Admin</strong> account to edit and save policy rules.
             </p>
           </div>
         </div>

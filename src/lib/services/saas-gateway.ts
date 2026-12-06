@@ -359,10 +359,8 @@ export async function provisionTenantStarterData(params: {
   selectedModules: WorkflowType[];
   adminName: string;
   adminEmail: string;
-  preloadSampleData: boolean;
 }) {
-  const { organizationId, selectedModules, adminName, adminEmail, preloadSampleData } =
-    params;
+  const { organizationId, selectedModules, adminName, adminEmail } = params;
 
   // 1. Subscribed modules
   await Promise.all(
@@ -411,209 +409,15 @@ export async function provisionTenantStarterData(params: {
     }),
   ]);
 
-  if (!preloadSampleData) return;
-
-  // 3. Optional starter master records scoped strictly to this tenant so client-site uploads work out-of-the-box
-  const daysAgoStr = (d: number) =>
-    new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
-
-  const sharmaVendor = await prisma.vendor.create({
-    data: {
-      organizationId,
-      name: "Sharma Enterprises",
-      gstNumber: "27AABCS1429B1Z5",
-      bankAccountNumber: "HDFC-9920184412",
-      bankName: "HDFC Bank",
-      ifscCode: "HDFC0000123",
-      email: "billing@sharmaenterprises.in",
-      status: "ACTIVE",
-    },
-  });
-
-  await prisma.purchaseOrder.create({
-    data: {
-      organizationId,
-      vendorId: sharmaVendor.id,
-      poNumber: "PO-8891",
-      amount: 43300,
-      currency: "INR",
-      description: "IT Hardware & Compliance Servers",
-      status: "APPROVED",
-    },
-  });
-
-  const priyaCust = await prisma.customer.create({
-    data: {
-      organizationId,
-      name: "Priya Sharma",
-      email: "priya.sharma@example.com",
-      phone: "+91-9820112201",
-      previousRefundCount: 0,
-    },
-  });
-  const rahulCust = await prisma.customer.create({
-    data: {
-      organizationId,
-      name: "Rahul Mehta",
-      email: "rahul.mehta@example.com",
-      phone: "+91-9820112202",
-      previousRefundCount: 0,
-    },
-  });
-
-  await prisma.order.createMany({
-    data: [
-      {
-        organizationId,
-        customerId: priyaCust.id,
-        orderNumber: "ORD-1001",
-        productName: "Wireless Earbuds",
-        productCategory: "Audio Electronics",
-        isDigital: false,
-        isHighRiskCategory: false,
-        orderAmount: 1800,
-        paymentMethod: "UPI",
-        purchaseDate: daysAgoStr(8),
-        deliveryDate: daysAgoStr(5),
-        confirmedDeliveryDate: daysAgoStr(5),
-        status: "DELIVERED",
-      },
-      {
-        organizationId,
-        customerId: rahulCust.id,
-        orderNumber: "ORD-1002",
-        productName: "Smartwatch",
-        productCategory: "Wearables",
-        isDigital: false,
-        isHighRiskCategory: false,
-        orderAmount: 12000,
-        paymentMethod: "Credit Card",
-        purchaseDate: daysAgoStr(10),
-        deliveryDate: daysAgoStr(6),
-        confirmedDeliveryDate: daysAgoStr(6),
-        status: "DELIVERED",
-      },
-      {
-        organizationId,
-        customerId: priyaCust.id,
-        orderNumber: "ORD-2001",
-        productName: "AeroPods Pro Wireless Earbuds",
-        productCategory: "Audio Electronics",
-        isDigital: false,
-        isHighRiskCategory: false,
-        orderAmount: 2499,
-        paymentMethod: "UPI",
-        purchaseDate: daysAgoStr(4),
-        deliveryDate: "",
-        confirmedDeliveryDate: "2026-12-12",
-        status: "SHIPPED",
-      },
-    ],
-  });
-
-  await prisma.knowledgeBaseArticle.create({
-    data: {
-      organizationId,
-      code: "KB-101",
-      title: "Standard Shipping & Order Tracking Policy",
-      category: "Order status",
-      summary: "Confirmed delivery dates may only be shared when confirmed on the order record.",
-      content: "Share exact order status and confirmed carrier ETA when present.",
-      tags: "shipping,order status,tracking",
-    },
-  });
-
-  const emp = await prisma.crmEmployee.create({
+  // 3. Register the primary company admin as an active CRM owner employee
+  await prisma.crmEmployee.create({
     data: {
       organizationId,
       employeeCode: "EMP-01",
       name: adminName,
       email: adminEmail,
-      roleTitle: "Company Authority",
+      roleTitle: "Company Admin",
       status: "ACTIVE",
     },
-  });
-
-  const acc = await prisma.crmAccount.create({
-    data: {
-      organizationId,
-      accountCode: "ACC-101",
-      name: "Acme Corp",
-      industry: "Enterprise Manufacturing",
-      status: "ACTIVE",
-    },
-  });
-
-  const cntPriya = await prisma.crmContact.create({
-    data: {
-      organizationId,
-      accountId: acc.id,
-      ownerEmployeeId: emp.id,
-      name: "Priya Nair",
-      email: "priya.nair@acmecorp.example",
-      phone: "+91-9811001101",
-      title: "VP Procurement",
-      status: "ACTIVE",
-    },
-  });
-
-  const cntRahul = await prisma.crmContact.create({
-    data: {
-      organizationId,
-      accountId: acc.id,
-      ownerEmployeeId: emp.id,
-      name: "Rahul Mehta",
-      email: "rahul.mehta@acmecorp.example",
-      phone: "+91-9811001102",
-      title: "Head of Operations",
-      status: "ACTIVE",
-    },
-  });
-
-  await prisma.crmDeal.createMany({
-    data: [
-      {
-        organizationId,
-        accountId: acc.id,
-        primaryContactId: cntPriya.id,
-        ownerEmployeeId: emp.id,
-        dealCode: "DEAL-2001",
-        dealName: "Acme Corp Annual Compliance Suite",
-        productService: "ProofRun Enterprise Annual",
-        dealValue: 350000,
-        stage: "Qualified",
-        expectedCloseDate: "2026-12-20",
-        hasSignedProposal: true,
-        status: "OPEN",
-      },
-      {
-        organizationId,
-        accountId: acc.id,
-        primaryContactId: cntPriya.id,
-        ownerEmployeeId: emp.id,
-        dealCode: "DEAL-2002",
-        dealName: "Acme Corp Multi-Plant Expansion",
-        productService: "Multi-Entity Governance Pack",
-        dealValue: 500000,
-        stage: "Proposal Sent",
-        expectedCloseDate: "2026-12-28",
-        hasSignedProposal: false,
-        status: "OPEN",
-      },
-      {
-        organizationId,
-        accountId: acc.id,
-        primaryContactId: cntRahul.id,
-        ownerEmployeeId: emp.id,
-        dealCode: "DEAL-2003",
-        dealName: "Acme Corp Q4 Automation Suite",
-        productService: "Workflow Guard Pro",
-        dealValue: 650000,
-        stage: "Proposal Sent",
-        expectedCloseDate: "2026-12-26",
-        hasSignedProposal: false,
-        status: "OPEN",
-      },
-    ],
   });
 }

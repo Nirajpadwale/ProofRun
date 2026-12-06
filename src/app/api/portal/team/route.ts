@@ -6,6 +6,9 @@ import { teamMemberCreateSchema } from "@/lib/schemas";
 export async function POST(request: Request) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     if (!canManagePolicies(user.role)) {
       return NextResponse.json(
         { error: "Only Admin users can add company authorities." },
@@ -13,7 +16,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const orgId = user.organizationId || "org-acme";
+    const orgId = user.organizationId;
     const body = await request.json().catch(() => null);
     const parsed = teamMemberCreateSchema.safeParse(body);
     if (!parsed.success) {

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const AUTH_COOKIE_NAME = "proofrun_auth_session";
-const SESSION_COOKIE_NAME = "proofrun_user_id";
 
 function getBackendUrl(): string {
   const raw = (
@@ -38,7 +37,6 @@ export function middleware(request: NextRequest) {
   // 2. Allow static assets and public auth routes
   if (
     pathname.startsWith("/_next") ||
-    pathname.startsWith("/demo-") ||
     pathname === "/login" ||
     pathname === "/register" ||
     /\.(png|jpg|jpeg|gif|svg|ico|webp|pdf|css|js|woff2?|map)$/i.test(pathname)
@@ -46,11 +44,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Require either authenticated company session or explicit demo workspace session
-  const hasAuthCookie = request.cookies.has(AUTH_COOKIE_NAME);
-  const hasDemoCookie = request.cookies.has(SESSION_COOKIE_NAME);
-
-  if (!hasAuthCookie && !hasDemoCookie) {
+  // 3. Require authenticated company session
+  if (!request.cookies.has(AUTH_COOKIE_NAME)) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     if (pathname !== "/") {

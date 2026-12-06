@@ -10,6 +10,9 @@ export async function POST(
   try {
     const { id } = await context.params;
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const raw = await request.json().catch(() => ({}));
     const parsed = replyEditSendSchema.safeParse(raw);
 

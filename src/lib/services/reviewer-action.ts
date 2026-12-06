@@ -60,6 +60,9 @@ export async function handleReviewerDecision(
 ) {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const invoice = await prisma.invoice.findUnique({
       where: { id: invoiceId },
     });

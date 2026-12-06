@@ -248,11 +248,11 @@ export default function CrmDetailPage() {
 
   const flaggedChecks = crmUpdate.validationResults.filter((v) => v.status !== "PASSED");
   const isApplied = crmUpdate.status === "APPLIED";
-  const isSalesRep = user.role === "SALES_REPRESENTATIVE";
+  const isSalesRep = user?.role === "SALES_REPRESENTATIVE";
   const isReadOnlyRole =
-    user.role === "COMPLIANCE_OFFICER" ||
-    user.role === "SUPPORT_AGENT" ||
-    user.role === "FINANCE_REVIEWER";
+    user?.role === "COMPLIANCE_OFFICER" ||
+    user?.role === "SUPPORT_AGENT" ||
+    user?.role === "FINANCE_REVIEWER";
 
   return (
     <div className="space-y-6">

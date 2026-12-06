@@ -4,7 +4,6 @@ import { prisma } from "@/lib/db";
 import {
   AUTH_COOKIE_NAME,
   hashPassword,
-  SESSION_COOKIE_NAME,
   signAuthCookie,
 } from "@/lib/auth";
 import { companyRegisterSchema } from "@/lib/schemas";
@@ -68,7 +67,6 @@ export async function POST(request: Request) {
       selectedModules: parsed.data.modules as WorkflowType[],
       adminName: user.name,
       adminEmail: user.email,
-      preloadSampleData: parsed.data.preloadSampleData,
     });
 
     const keyPair = generateRawApiKey();
@@ -105,7 +103,6 @@ export async function POST(request: Request) {
       { status: 201 }
     );
 
-    response.cookies.delete(SESSION_COOKIE_NAME);
     response.cookies.set(AUTH_COOKIE_NAME, signAuthCookie(user.id), {
       path: "/",
       httpOnly: true,

@@ -7,7 +7,6 @@ import { RiskBadge, StatusBadge, ValidationBadge } from "@/components/ui/Badge";
 import { RefundSubNav } from "@/components/refunds/RefundSubNav";
 import { RefundPipelineStepper } from "@/components/refunds/RefundPipelineStepper";
 import { useToast } from "@/components/layout/ToastProvider";
-import { DEMO_REFUND_PRESETS } from "@/lib/demo-refund-presets";
 import {
   ArrowRightThinIcon,
   CheckCircleOutlineIcon,
@@ -62,12 +61,6 @@ interface RefundPipelineResponse {
   };
   extractorMode: string;
 }
-
-const BADGE_CLASSES: Record<string, string> = {
-  AUTO_APPROVED: "bg-green-50 text-[#15803D] border-green-200",
-  NEEDS_REVIEW: "bg-amber-50 text-[#B45309] border-amber-200",
-  BLOCKED: "bg-red-50 text-[#B91C1C] border-red-200",
-};
 
 function detectCategoryClient(text: string, fileName = ""): string {
   const lower = `${text} ${fileName}`.toLowerCase();
@@ -136,7 +129,7 @@ export default function NewRefundRequestPage() {
     }
   };
 
-  const runAnalysis = async (opts: { demoId?: string }) => {
+  const runAnalysis = async () => {
     setProcessing(true);
     setErrorMsg(null);
     setResult(null);
@@ -151,28 +144,24 @@ export default function NewRefundRequestPage() {
 
     try {
       const formData = new FormData();
-      if (opts.demoId) {
-        formData.append("demoId", opts.demoId);
-      } else {
-        formData.append("customerMessage", customerMessage);
-        if (customerNameOverride.trim()) {
-          formData.append("customerNameOverride", customerNameOverride.trim());
-        }
-        if (customerEmailOverride.trim()) {
-          formData.append("customerEmailOverride", customerEmailOverride.trim());
-        }
-        if (orderIdOverride.trim()) {
-          formData.append("orderIdOverride", orderIdOverride.trim());
-        }
-        if (requestedAmountOverride.trim()) {
-          formData.append("requestedAmountOverride", requestedAmountOverride.trim());
-        }
-        if (deliveryDateOverride.trim()) {
-          formData.append("deliveryDateOverride", deliveryDateOverride.trim());
-        }
-        if (proofFile) {
-          formData.append("proofFile", proofFile);
-        }
+      formData.append("customerMessage", customerMessage);
+      if (customerNameOverride.trim()) {
+        formData.append("customerNameOverride", customerNameOverride.trim());
+      }
+      if (customerEmailOverride.trim()) {
+        formData.append("customerEmailOverride", customerEmailOverride.trim());
+      }
+      if (orderIdOverride.trim()) {
+        formData.append("orderIdOverride", orderIdOverride.trim());
+      }
+      if (requestedAmountOverride.trim()) {
+        formData.append("requestedAmountOverride", requestedAmountOverride.trim());
+      }
+      if (deliveryDateOverride.trim()) {
+        formData.append("deliveryDateOverride", deliveryDateOverride.trim());
+      }
+      if (proofFile) {
+        formData.append("proofFile", proofFile);
       }
 
       const res = await fetch("/api/refunds", {
@@ -220,7 +209,7 @@ export default function NewRefundRequestPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    runAnalysis({});
+    runAnalysis();
   };
 
   return (
@@ -299,13 +288,13 @@ export default function NewRefundRequestPage() {
                   id="order-id-override"
                   name="orderIdOverride"
                   type="text"
-                  list="seeded-order-options"
+                  list="tenant-order-options"
                   value={orderIdOverride}
                   onChange={(e) => handleOrderChange(e.target.value)}
                   placeholder="e.g. ORD-1001"
                   className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
-                <datalist id="seeded-order-options">
+                <datalist id="tenant-order-options">
                   {orders.map((o) => (
                     <option key={o.id} value={o.orderNumber}>
                       {o.productName} ({o.productCategory}) · {o.customerName}
@@ -437,60 +426,51 @@ export default function NewRefundRequestPage() {
           </form>
         </Card>
 
-        {/* 6 Demo Refund Scenarios */}
+        {/* Refund Verification Checks */}
         <Card className="p-6 lg:col-span-5">
           <div className="flex items-center gap-2">
             <VerifyPulseIcon className="h-4 w-4 text-[#7C3AED]" />
             <h2 className="text-base font-bold text-slate-900">
-              Seeded Demo Refund Scenarios (6)
+              Refund Guard Verification Checks
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            Load a scenario into the form or run its verification pipeline in one click.
+            Every refund claim is checked against order history, eligibility policy, and fraud signals
+            before payout approval.
           </p>
 
-          <div className="mt-4 max-h-[470px] space-y-2.5 overflow-y-auto pr-1">
-            {DEMO_REFUND_PRESETS.map((preset) => (
+          <div className="mt-4 space-y-2.5">
+            {[
+              {
+                title: "Order & Amount Verification",
+                desc: "Confirms the order exists and requested refund does not exceed the paid order amount.",
+              },
+              {
+                title: "Return Window & Category Policy",
+                desc: "Checks delivery date against policy return window and digital/non-returnable exclusions.",
+              },
+              {
+                title: "Proof Attachment Inspection",
+                desc: "Validates damage or defect proof uploads before authorizing physical product refunds.",
+              },
+              {
+                title: "Repeat Refund & Abuse Detection",
+                desc: "Flags duplicate refund claims and elevated customer return frequency.",
+              },
+              {
+                title: "Role-Gated Approval Limits",
+                desc: "Routes high-value payouts above policy caps to Finance Manager or Admin review.",
+              },
+            ].map((item) => (
               <div
-                key={preset.id}
-                className="rounded-xl border border-slate-200 bg-white p-3.5 transition-all hover:border-blue-200 hover:shadow-xs"
+                key={item.title}
+                className="rounded-xl border border-slate-200/90 bg-[#FAFBFF] p-3.5"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">{preset.title}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-600">{preset.subtitle}</p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                      BADGE_CLASSES[preset.expectedOutcome]
-                    }`}
-                  >
-                    {preset.badge}
-                  </span>
+                <div className="flex items-center gap-2">
+                  <CheckCircleOutlineIcon className="h-4 w-4 shrink-0 text-[#16A34A]" />
+                  <p className="text-xs font-bold text-slate-900">{item.title}</p>
                 </div>
-
-                <div className="mt-2.5 flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={processing}
-                    onClick={() => runAnalysis({ demoId: preset.id })}
-                    className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg bg-slate-900 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50"
-                  >
-                    <span>Analyze Refund</span>
-                    <ArrowRightThinIcon className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={processing}
-                    onClick={() => {
-                      setCustomerMessage(preset.customerMessage);
-                      handleOrderChange(preset.orderIdHint);
-                    }}
-                    className="inline-flex h-7 items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
-                  >
-                    Fill Form
-                  </button>
-                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.desc}</p>
               </div>
             ))}
           </div>

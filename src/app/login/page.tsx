@@ -19,14 +19,13 @@ function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/";
-  const { switchUser, refreshSession } = useSession();
+  const { refreshSession } = useSession();
   const { addToast } = useToast();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [enteringDemo, setEnteringDemo] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,23 +58,6 @@ function LoginFormContent() {
       });
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleExploreDemo = async () => {
-    setEnteringDemo(true);
-    try {
-      await switchUser("user-reviewer-1");
-      addToast({
-        title: "Interactive Demo Workspace Ready",
-        description: "Loaded Acme Manufacturing sample records across all 4 guard modules.",
-        variant: "info",
-      });
-      const safeTarget =
-        nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
-      router.push(safeTarget);
-    } finally {
-      setEnteringDemo(false);
     }
   };
 
@@ -251,23 +233,6 @@ function LoginFormContent() {
               </Link>
             </div>
           </div>
-
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-slate-400">
-              OR PREVIEW PRODUCT
-            </span>
-            <div className="h-px flex-1 bg-slate-200" />
-          </div>
-
-          <button
-            type="button"
-            disabled={enteringDemo}
-            onClick={handleExploreDemo}
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
-          >
-            Explore Interactive Sample Workspace (Acme Manufacturing)
-          </button>
         </div>
       </div>
     </div>

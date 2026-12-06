@@ -29,28 +29,24 @@ interface SimulatorResult {
 export default function ClientWebsiteSimulatorPage() {
   const { addToast } = useToast();
 
-  const [apiKey, setApiKey] = useState("pr_live_demo_proofrun_acme_2026");
+  const [apiKey, setApiKey] = useState("");
   const [activeModule, setActiveModule] = useState<
     "INVOICE_PAYMENT" | "CUSTOMER_REFUND" | "CRM_UPDATE"
   >("INVOICE_PAYMENT");
 
   // Invoice form state
   const [invNumber, setInvNumber] = useState("INV-9101");
-  const [invVendor, setInvVendor] = useState("Sharma Enterprises");
-  const [invPo, setInvPo] = useState("PO-8891");
+  const [invVendor, setInvVendor] = useState("");
+  const [invPo, setInvPo] = useState("");
   const [invAmount, setInvAmount] = useState(43300);
 
   // Refund form state
-  const [refOrder, setRefOrder] = useState("ORD-1002");
-  const [refMessage, setRefMessage] = useState(
-    "My Smartwatch ORD-1002 arrived damaged. Please refund ₹12,000 immediately to Credit Card."
-  );
+  const [refOrder, setRefOrder] = useState("");
+  const [refMessage, setRefMessage] = useState("");
 
   // CRM form state
-  const [crmDeal, setCrmDeal] = useState("DEAL-2002");
-  const [crmNotes, setCrmNotes] = useState(
-    "Acme Corp is very interested. Increase deal value from ₹5,00,000 to ₹8,00,000 and move to Negotiation."
-  );
+  const [crmDeal, setCrmDeal] = useState("");
+  const [crmNotes, setCrmNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -174,16 +170,9 @@ export default function ClientWebsiteSimulatorPage() {
             type="text"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder="Paste your pr_live_... API key here"
+            placeholder="Paste your pr_live_... API key from API Keys & Billing"
             className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-xs font-semibold text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
-          <button
-            type="button"
-            onClick={() => setApiKey("pr_live_demo_proofrun_acme_2026")}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-          >
-            Use Acme Demo Key
-          </button>
         </div>
       </div>
 
@@ -381,33 +370,6 @@ export default function ClientWebsiteSimulatorPage() {
 
           {activeModule === "CRM_UPDATE" && (
             <div className="mt-4 space-y-4">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCrmDeal("DEAL-2001");
-                    setCrmNotes(
-                      "Spoke with Priya from Acme Corp. She reviewed the proposal and wants to proceed. Move deal DEAL-2001 to Proposal Sent. Follow up on 20 December 2026."
-                    );
-                  }}
-                  className="rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-[#15803D]"
-                >
-                  Load Safe CRM Stage Update (DEAL-2001)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCrmDeal("DEAL-2002");
-                    setCrmNotes(
-                      "Acme Corp is very interested. Increase deal value from ₹5,00,000 to ₹8,00,000 and move to Negotiation."
-                    );
-                  }}
-                  className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-[#B45309]"
-                >
-                  Load +60% Deal Value Update (DEAL-2002 → Review)
-                </button>
-              </div>
-
               <div className="space-y-3 text-xs">
                 <div>
                   <label className="font-semibold text-slate-700">Deal ID</label>

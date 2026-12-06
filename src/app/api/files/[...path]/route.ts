@@ -12,14 +12,8 @@ export async function GET(
     const rootDir = process.cwd();
     const targetPath = path.resolve(rootDir, ...safeSegments);
     const uploadsRoot = path.resolve(rootDir, "uploads");
-    const demoInvoicesRoot = path.resolve(rootDir, "public", "demo-invoices");
-    const demoRefundsRoot = path.resolve(rootDir, "public", "demo-refunds");
 
-    if (
-      !targetPath.startsWith(uploadsRoot) &&
-      !targetPath.startsWith(demoInvoicesRoot) &&
-      !targetPath.startsWith(demoRefundsRoot)
-    ) {
+    if (!targetPath.startsWith(uploadsRoot)) {
       return NextResponse.json({ error: "Forbidden path" }, { status: 403 });
     }
 

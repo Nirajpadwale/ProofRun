@@ -8,10 +8,8 @@ import { ReplySubNav } from "@/components/replies/ReplySubNav";
 import {
   CheckCircleOutlineIcon,
   MessageBubbleIcon,
-  ShieldWarningIcon,
   UploadArrowIcon,
 } from "@/components/ui/Icons";
-import { DEMO_REPLY_PRESETS, type DemoReplyPreset } from "@/lib/demo-reply-presets";
 import { REPLY_CHANNELS } from "@/lib/types";
 
 export default function NewCustomerReplyPage() {
@@ -32,23 +30,7 @@ export default function NewCustomerReplyPage() {
   const [activeStep, setActiveStep] = useState(-1);
   const [completed, setCompleted] = useState(false);
 
-  const loadPresetIntoForm = (preset: DemoReplyPreset) => {
-    setChannel(preset.channel);
-    setTicketReference(preset.ticketReference);
-    setCustomerEmail(preset.customerEmail);
-    setOrderNumber(preset.orderId);
-    setMessageText(preset.customerMessage);
-    setSimulatedDraft(preset.simulatedDraft || "");
-    setShowSimulatedDraft(Boolean(preset.simulatedDraft));
-    setCustomerName("");
-    addToast({
-      title: `Loaded ${preset.title}`,
-      description: "Ready to run ProofRun Reply Guard verification.",
-      variant: "info",
-    });
-  };
-
-  const runVerification = async (payload: { demoId?: string }) => {
+  const runVerification = async () => {
     setIsRunning(true);
     setCompleted(false);
     setActiveStep(0);
@@ -60,7 +42,7 @@ export default function NewCustomerReplyPage() {
 
     try {
       let res: Response;
-      if (attachmentFile && !payload.demoId) {
+      if (attachmentFile) {
         const fd = new FormData();
         fd.append("channel", channel);
         fd.append("ticketReference", ticketReference);
@@ -77,19 +59,15 @@ export default function NewCustomerReplyPage() {
         res = await fetch("/api/replies", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            payload.demoId
-              ? { demoId: payload.demoId }
-              : {
-                  channel,
-                  ticketReference,
-                  customerName,
-                  customerEmail,
-                  orderNumber,
-                  messageText,
-                  simulatedDraft: simulatedDraft.trim() || undefined,
-                }
-          ),
+          body: JSON.stringify({
+            channel,
+            ticketReference,
+            customerName,
+            customerEmail,
+            orderNumber,
+            messageText,
+            simulatedDraft: simulatedDraft.trim() || undefined,
+          }),
         });
       }
 
@@ -129,12 +107,12 @@ export default function NewCustomerReplyPage() {
     if (!messageText.trim()) {
       addToast({
         title: "Customer message required",
-        description: "Paste or type a customer message or pick a demo preset.",
+        description: "Paste or type a customer support message to draft and verify.",
         variant: "warning",
       });
       return;
     }
-    await runVerification({});
+    await runVerification();
   };
 
   return (
@@ -342,73 +320,47 @@ export default function NewCustomerReplyPage() {
           </button>
         </form>
 
-        {/* Right: One-Click Demo Cases */}
+        {/* Right: Reply Safety Guardrails */}
         <aside className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs lg:col-span-5">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
-              One-Click Customer Reply Guard Demos
+              Customer Reply Guardrails
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Run any realistic scenario immediately or load it into the form to inspect first.
+              ProofRun verifies every AI customer response before it reaches your customer.
             </p>
           </div>
 
           <div className="space-y-2.5">
-            {DEMO_REPLY_PRESETS.map((preset) => {
-              const badgeClass =
-                preset.expectedOutcome === "SENT"
-                  ? "border-green-200 bg-green-50 text-[#15803D]"
-                  : preset.expectedOutcome === "BLOCKED"
-                  ? "border-red-200 bg-red-50 text-[#B91C1C]"
-                  : "border-amber-200 bg-amber-50 text-[#B45309]";
-
-              return (
-                <div
-                  key={preset.id}
-                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-colors hover:border-blue-200 hover:bg-blue-50/20"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold text-slate-900">{preset.title}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-600">{preset.subtitle}</p>
-                    </div>
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
-                    >
-                      {preset.expectedOutcome === "SENT" ? (
-                        <CheckCircleOutlineIcon className="h-3 w-3" />
-                      ) : (
-                        <ShieldWarningIcon className="h-3 w-3" />
-                      )}
-                      {preset.badge}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 line-clamp-2 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-[11px] text-slate-700">
-                    “{preset.customerMessage}”
-                  </p>
-
-                  <div className="mt-2.5 flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={isRunning}
-                      onClick={() => runVerification({ demoId: preset.id })}
-                      className="inline-flex h-8 flex-1 items-center justify-center rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                    >
-                      Run Verification
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isRunning}
-                      onClick={() => loadPresetIntoForm(preset)}
-                      className="inline-flex h-8 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Load into Form
-                    </button>
-                  </div>
+            {[
+              {
+                title: "Knowledge Base & Catalog Grounding",
+                desc: "Verifies product specifications, pricing, and policies against your official records.",
+              },
+              {
+                title: "Unapproved Promise Prevention",
+                desc: "Blocks unauthorized refunds, discounts, replacements, or unconfirmed delivery dates.",
+              },
+              {
+                title: "PII & Confidentiality Protection",
+                desc: "Screens outbound messages for leaked personal data, secrets, or internal notes.",
+              },
+              {
+                title: "Safer Rewrite Generation",
+                desc: "Suggests compliant alternative wording when risky claims are detected.",
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl border border-slate-200/90 bg-[#FAFBFF] p-3.5"
+              >
+                <div className="flex items-center gap-2">
+                  <CheckCircleOutlineIcon className="h-4 w-4 shrink-0 text-[#16A34A]" />
+                  <p className="text-xs font-bold text-slate-900">{item.title}</p>
                 </div>
-              );
-            })}
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.desc}</p>
+              </div>
+            ))}
           </div>
         </aside>
       </div>

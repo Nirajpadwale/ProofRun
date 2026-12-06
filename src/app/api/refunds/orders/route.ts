@@ -5,8 +5,11 @@ import { prisma } from "@/lib/db";
 export async function GET() {
   try {
     const user = await getActiveUser();
+    if (!user) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
     const orders = await prisma.order.findMany({
-      where: user.organizationId ? { organizationId: user.organizationId } : undefined,
+      where: { organizationId: user.organizationId },
       include: { customer: true },
       orderBy: { orderNumber: "asc" },
     });

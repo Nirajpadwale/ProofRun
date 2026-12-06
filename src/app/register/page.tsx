@@ -32,7 +32,6 @@ export default function CompanyRegisterPage() {
     "CUSTOMER_REPLY",
     "CRM_UPDATE",
   ]);
-  const [preloadSampleData, setPreloadSampleData] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   const [generatedKey, setGeneratedKey] = useState("");
@@ -70,7 +69,6 @@ export default function CompanyRegisterPage() {
           email,
           password,
           modules: selectedModules,
-          preloadSampleData,
         }),
       });
       const data = await res.json();
@@ -522,18 +520,6 @@ export default function CompanyRegisterPage() {
                   );
                 })}
               </div>
-
-              <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={preloadSampleData}
-                  onChange={(e) => setPreloadSampleData(e.target.checked)}
-                  className="h-4 w-4 accent-[#2563EB]"
-                />
-                <span>
-                  Preload starter Vendor, PO, Order & CRM reference records for instant testing
-                </span>
-              </label>
             </div>
 
             <button
