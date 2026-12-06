@@ -56,7 +56,10 @@ export default function DashboardPage() {
   const loadStats = useCallback(async () => {
     try {
       const res = await fetch("/api/dashboard/stats", { cache: "no-store" });
-      if (!res.ok) throw new Error("Could not load dashboard metrics.");
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.error || "Could not load dashboard metrics.");
+      }
       const json: DashboardStatsResponse = await res.json();
       setData(json);
       setError(null);

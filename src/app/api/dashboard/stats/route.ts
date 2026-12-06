@@ -3,6 +3,16 @@ import { getActiveUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 export async function GET() {
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json(
+      {
+        error:
+          "Backend database is not connected on this frontend host. Set BACKEND_URL to your Render service URL in Vercel Environment Variables and redeploy.",
+      },
+      { status: 503 }
+    );
+  }
+
   try {
     const user = await getActiveUser();
     const orgFilter = user.organizationId ? { organizationId: user.organizationId } : undefined;
@@ -90,10 +100,10 @@ export async function GET() {
       recentActivity: recentEvents.map((ev) => ({
         id: ev.id,
         invoiceId: ev.invoiceId,
-        invoiceNumber: ev.invoice.invoiceNumber,
-        vendorName: ev.invoice.vendorNameRaw,
-        invoiceStatus: ev.invoice.status,
-        totalAmount: ev.invoice.totalAmount,
+        invoiceNumber: ev.invoice?.invoiceNumber ?? "N/A",
+        vendorName: ev.invoice?.vendorNameRaw ?? "Unknown Vendor",
+        invoiceStatus: ev.invoice?.status ?? "NEEDS_REVIEW",
+        totalAmount: ev.invoice?.totalAmount ?? 0,
         actorType: ev.actorType,
         actorName: ev.actorName,
         action: ev.action,
