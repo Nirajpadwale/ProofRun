@@ -86,6 +86,43 @@ export async function getActiveUser(): Promise<DemoSessionUser> {
   const fallback = DEMO_USERS[0];
   const targetId = requestedId || fallback.id;
 
+  // On Vercel frontend-only deployments without DATABASE_URL, skip Prisma and hydrate via Render BACKEND_URL if configured
+  if (!process.env.DATABASE_URL) {
+    const backendUrl = (
+      process.env.BACKEND_URL ||
+      process.env.NEXT_PUBLIC_BACKEND_URL ||
+      ""
+    ).replace(/\/+$/, "");
+
+    if (backendUrl) {
+      try {
+        const hdrs = await headers();
+        const cookieHdr = hdrs.get("cookie") || "";
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2000);
+        const res = await fetch(`${backendUrl}/api/session`, {
+          headers: cookieHdr ? { cookie: cookieHdr } : undefined,
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const json = (await res.json()) as { user?: DemoSessionUser };
+          if (json?.user) return json.user;
+        }
+      } catch {
+        // fallback cleanly to client SessionProvider hydration
+      }
+    }
+
+    return {
+      ...(DEMO_USERS.find((u) => u.id === targetId) ?? fallback),
+      organizationId: "org-acme",
+      organizationName: "Acme Manufacturing Pvt. Ltd.",
+      isAuthenticatedUser: false,
+    };
+  }
+
   try {
     const dbUser = await prisma.user.findUnique({
       where: { id: targetId },

@@ -59,3 +59,31 @@ Running `npm run db:seed` seeds 8 vendors, 10 purchase orders, 12 historical inv
 - `/crm/reviews` — CRM Review Inbox with 9 filters
 - `/crm/[id]` — CRM Verification Detail (current vs proposed comparison, 16 claims, 14 checks, role-gated approve/edit-apply/reject/escalate actions)
 - `/crm/[id]/audit` — Chronological CRM Audit Trail
+
+### SaaS Company Portal & API Gateway
+- `/register` — Company sign-up, module selection, starter credits, & API key generation
+- `/login` — Credentialed company / authority sign-in (or switch to Acme Demo)
+- `/portal` — Subscribed modules, API keys, drop-in `<script>` tag, authority accounts, metered billing ledger, & webhook delivery log
+- `/portal/simulator` — Simulated external company website testing API key interception & callback revert
+- `/api/v1/verify` & `/api/v1/requests/[requestId]` & `/api/sdk/guard.js` — Public client website gateway & drop-in guard script
+
+## Deploying Frontend on Vercel + Backend on Render
+
+### Step 1: Deploy Backend on Render (Holds All Secrets)
+1. In Render, click **New + -> Blueprint** (or **Web Service**) and connect `https://github.com/Nirajpadwale/ProofRun` (`render.yaml` is pre-configured).
+2. Add all environment variables on Render:
+   - `DATABASE_URL` (MongoDB Atlas connection string)
+   - `GROQ_API_KEY` (and optional `GROQ_MODEL=openai/gpt-oss-120b`, `OPENAI_API_KEY`, `GEMINI_API_KEY`)
+   - `SESSION_SECRET` (random secret string, auto-generated via `render.yaml`)
+3. Build Command: `npm install && npx prisma generate && npx prisma db push --accept-data-loss && npm run build`
+4. Start Command: `npm run start`
+5. Health Check Path: `/api/health`
+6. After first deploy, seed MongoDB once from Render Shell (or locally against the same `DATABASE_URL`):
+   `npm run db:seed`
+7. Copy your Render service URL (e.g. `https://proofrun-backend.onrender.com`).
+
+### Step 2: Deploy Frontend on Vercel (No DB or AI Keys Needed on Vercel)
+1. In Vercel, import `https://github.com/Nirajpadwale/ProofRun`.
+2. Add **only one** environment variable in Vercel Project Settings:
+   - `BACKEND_URL` = `https://proofrun-backend.onrender.com` (no trailing slash)
+3. Deploy! Next.js rewrites in `next.config.ts` transparently proxy `/api/*` and session cookies to your Render backend.
